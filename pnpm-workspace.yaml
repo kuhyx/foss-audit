@@ -3,3 +3,5 @@ overrides:
   '@emnapi/core': 1.11.3
 minimumReleaseAgeExclude:
   - astro@7.4.6
+allowBuilds:
+  pnpm@12.24.0: true
