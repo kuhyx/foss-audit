@@ -10,6 +10,7 @@ import {
   navigate,
   openHelp,
   openItem,
+  rescan,
   setFilter,
   setQuery,
   setRowsChecked,
@@ -17,6 +18,7 @@ import {
   setView,
   toggleHelp,
 } from "./actions.ts";
+import { refresh } from "./scan.ts";
 import { selectBannerMessages } from "./selectors.ts";
 import { resetStore, store } from "./store.ts";
 
@@ -24,6 +26,11 @@ beforeEach(() => {
   globalThis.history.replaceState(null, "", "/");
   resetStore();
 });
+
+vi.mock("./scan.ts", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./scan.ts")>()),
+  refresh: vi.fn(),
+}));
 
 describe("navigate", () => {
   it("writes the URL and the store together", () => {
@@ -116,5 +123,12 @@ describe("selection and help actions", () => {
     expect(selectBannerMessages(store.getState())).toEqual([]);
     store.set({ scan: { kind: "ready", refreshError: "boom", refreshing: false, scan: scan as never } });
     expect(selectBannerMessages(store.getState())).toEqual(["pacman: denied", "Rescan failed: boom"]);
+  });
+});
+
+describe("rescan", () => {
+  it("asks the scan module for a fresh scan", () => {
+    rescan();
+    expect(refresh).toHaveBeenCalledOnce();
   });
 });

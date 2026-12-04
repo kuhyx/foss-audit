@@ -14,6 +14,7 @@ function click(element: CopyButton): void {
 
 afterEach(() => {
   document.body.replaceChildren();
+  vi.useRealTimers();
 });
 
 describe("copy-button", () => {
@@ -77,6 +78,30 @@ describe("copy-button", () => {
     const none = mount();
     expect(none.querySelector('span[aria-label="No remove command"]')).not.toBeNull();
     expect(none.querySelector("button")).toBeNull();
+  });
+
+  it("removes its spoken message a second after it is said", async () => {
+    vi.useFakeTimers();
+    vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
+    const element = mount({ command: "rm x" });
+    click(element);
+    await vi.waitFor(() => {
+      expect(document.querySelector('[role="status"]')).not.toBeNull();
+    });
+    vi.advanceTimersByTime(1000);
+    expect(document.querySelector('[role="status"]')).toBeNull();
+  });
+
+  it("copies an empty string when the build hook is withdrawn after the button was drawn", async () => {
+    const writeText = vi.spyOn(navigator.clipboard, "writeText").mockResolvedValue();
+    const element = document.createElement("copy-button");
+    element.build = (): Promise<string> => Promise.resolve("x");
+    document.body.append(element);
+    element.build = null;
+    click(element);
+    await vi.waitFor(() => {
+      expect(writeText).toHaveBeenCalledWith("");
+    });
   });
 
   it("names its icon in one hover word", () => {
