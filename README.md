@@ -23,3 +23,10 @@ button reruns it).
   commands itself.
 
 API: `DOCS-api-contract.md`. Dev commands: `CLAUDE.md`.
+
+## Banned packages
+
+`data/curated.json` `banned` is the one list (patterns, exempt names, the CPU-torch command). Pip/uv/pipx/poetry/pacman
+shims, the Claude Bash hook, the pacman hook and the scan all read it. `python -m foss_audit.banned --help` shows
+`check`, `approve` (typed name, real terminal, one package, one hour), `ban`, `install` and `print-pacman-hook`.
+`python -m foss_audit.scan --strict` prints the same JSON and exits 2 while `banned_present` is not empty.
