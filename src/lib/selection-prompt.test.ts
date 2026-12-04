@@ -1,6 +1,6 @@
 import { CHROME, FIRMWARE, ITEMS, makeItem, PARTIAL, STEAM_GAME, UNRAR } from "../test/fixtures.ts";
 import { buildBulkPrompt } from "./claude-prompt.ts";
-import { buildSelectionPrompt, groupItems } from "./selection-prompt.ts";
+import { buildSelectionPrompt, groupItems, LINE_CHARS, MAX_PROMPT_BYTES } from "./selection-prompt.ts";
 
 const BASH = makeItem();
 const CHROME_BETA = { ...CHROME, id: "aur:google-chrome-beta", name: "google-chrome-beta" };
@@ -130,5 +130,34 @@ describe("the summary view's bulk prompt", () => {
     const text = buildBulkPrompt(ITEMS);
     expect(text).not.toContain("already FOSS");
     expect(text).not.toContain("(`pacman:bash`)");
+  });
+});
+
+describe("the 15 KB note cap", () => {
+  const encoder = new TextEncoder();
+  const bytes = (text: string): number => encoder.encode(text).length;
+  const long = (n: number) =>
+    makeItem({ id: `pacman:big${String(n)}`, name: `big${String(n)}`, reason: "e".repeat(2000), verdict: "nonfree" });
+
+  it("cuts a long fact line and names a shared alternative once per group", () => {
+    const text = buildSelectionPrompt([{ ...CHROME, reason: "x".repeat(5000) }, CHROME_BETA]);
+    expect(text).not.toContain("x".repeat(LINE_CHARS));
+    expect(text).toContain("…");
+    expect(text.match(/- curated alternatives:/gu)).toHaveLength(1);
+    expect(headings(text)[0]).toBe("### Group 1 of 1: shared alternative Chromium, Firefox (2 items)");
+  });
+
+  it("keeps the first items of a selection over 15 KB and says how many were left out", () => {
+    const items = Array.from({ length: 200 }, (_, n) => long(n));
+    const text = buildSelectionPrompt(items);
+    expect(bytes(text)).toBeLessThanOrEqual(MAX_PROMPT_BYTES);
+    const kept = text.match(/^#### /gmu)?.length ?? 0;
+    expect(kept).toBeGreaterThan(5);
+    expect(text).toContain(`### ${String(200 - kept)} more selected items left out`);
+    expect(text.split("\n", 1)[0]).toBe(`Work through ${String(kept)} selected items: ${String(kept)} to replace, 0 already FOSS`);
+  });
+
+  it("leaves a small selection whole", () => {
+    expect(buildSelectionPrompt([CHROME, BASH])).not.toContain("left out");
   });
 });
