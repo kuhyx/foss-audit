@@ -4,4 +4,4 @@ overrides:
 minimumReleaseAgeExclude:
   - astro@7.4.6
 allowBuilds:
-  pnpm@12.24.0: true
+  pnpm@12.26.0: true
