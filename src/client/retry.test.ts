@@ -65,4 +65,13 @@ describe("startRetry", () => {
     vi.advanceTimersByTime(10_000);
     expect(load).not.toHaveBeenCalled();
   });
+
+  it("retries at once when there is no delay table (fallback delay 0)", () => {
+    const load = vi.fn(() => Promise.resolve());
+    const stop = startRetry(load, []);
+    fail("a");
+    vi.advanceTimersByTime(0);
+    expect(load).toHaveBeenCalledTimes(1);
+    stop();
+  });
 });

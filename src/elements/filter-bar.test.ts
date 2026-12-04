@@ -157,4 +157,19 @@ describe("filter-bar", () => {
     click(find(bar, ".filters"));
     expect(filterNow()).toEqual(DEFAULT_FILTER);
   });
+
+  it("ignores a click that lands on bare text rather than an element", () => {
+    showTable(ITEMS);
+    const bar = mount("filter-bar");
+    find(bar, ".result-count strong").firstChild?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    expect(filterNow()).toEqual(DEFAULT_FILTER);
+  });
+
+  it("keeps the same bar when an unrelated part of the state changes", () => {
+    showTable(ITEMS);
+    const bar = mount("filter-bar");
+    const root = find(bar, ".filters");
+    store.set({ helpOpen: true });
+    expect(find(bar, ".filters")).toBe(root);
+  });
 });

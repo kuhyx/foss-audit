@@ -1,7 +1,7 @@
 import { CHROME, makeItem } from "../test/fixtures.ts";
 import { postedIds, stubRemove } from "../test/remove-stub.ts";
 import { respond } from "../test/route.ts";
-import { fetchRemove, invalidateRemoveCache, withRemove, withRemoves } from "./remove-api.ts";
+import { fetchRemove, invalidateRemoveCache, removeEpoch, withRemove, withRemoves } from "./remove-api.ts";
 
 const BASH = makeItem();
 
@@ -82,5 +82,13 @@ describe("withRemove(s)", () => {
     stubRemove([]);
     const joined = await withRemove(CHROME);
     expect([joined.removeCommand, joined.removeVia]).toEqual([null, ""]);
+  });
+});
+
+describe("removeEpoch", () => {
+  it("counts up each time the cache is invalidated", () => {
+    const before = removeEpoch();
+    invalidateRemoveCache();
+    expect(removeEpoch()).toBe(before + 1);
   });
 });

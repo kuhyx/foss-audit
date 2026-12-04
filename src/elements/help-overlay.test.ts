@@ -63,6 +63,13 @@ describe("help-overlay", () => {
     expect(element).toBeEmptyDOMElement();
   });
 
+  it("does nothing for unrelated changes while the sheet stays shut", () => {
+    const element = mount("help-overlay");
+    store.set({ url: { ...store.getState().url, selected: null } });
+    expect(element).toBeEmptyDOMElement();
+    expect(scrim()).toBeNull();
+  });
+
   it("closes the dialog when the element leaves the page", () => {
     const element = mount("help-overlay");
     store.set({ helpOpen: true });

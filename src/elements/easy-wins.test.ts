@@ -122,4 +122,18 @@ describe("easy-wins", () => {
     await Promise.resolve();
     expect(element).toBeEmptyDOMElement();
   });
+
+  it("ignores unrelated state changes in the wins view and outside it", async () => {
+    const mock = stubRemove([UNRAR, STEAM_GAME, CHROME]);
+    showScan("wins", WINS);
+    const element = mount("easy-wins");
+    await screen.findAllByRole("button", { name: "Copy remove command" });
+    const before = cards()[0];
+    store.set({ helpOpen: true });
+    expect(cards()[0]).toBe(before);
+    expect(mock).toHaveBeenCalledOnce();
+    showScan("table", WINS);
+    store.set({ helpOpen: false });
+    expect(element).toBeEmptyDOMElement();
+  });
 });

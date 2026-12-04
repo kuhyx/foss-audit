@@ -6,7 +6,7 @@ repos:
     hooks:
       - id: ruff-format
         name: ruff format (backend)
-        entry: .venv/bin/ruff format
+        entry: scripts/ruff_format.sh
         language: system
         types: [python]
 

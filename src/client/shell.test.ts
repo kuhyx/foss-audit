@@ -1,7 +1,13 @@
 import { CHROME, makeItem, makeScan } from "../test/fixtures.ts";
 import { setView } from "./actions.ts";
+import { refresh } from "./scan.ts";
 import { searchInput, startShell } from "./shell.ts";
 import { resetStore, store } from "./store.ts";
+
+vi.mock("./scan.ts", async (importOriginal) => ({
+  ...(await importOriginal<typeof import("./scan.ts")>()),
+  refresh: vi.fn(),
+}));
 
 const FIXTURE = `
 <main id="home">homepage</main>
@@ -45,6 +51,7 @@ beforeEach(() => {
 
 afterEach(() => {
   handle.stop();
+  vi.restoreAllMocks();
 });
 
 describe("startShell", () => {
@@ -108,5 +115,40 @@ describe("startShell", () => {
     expect(isHidden('.view[data-view="wins"]')).toBe(true);
     document.querySelector<HTMLElement>("#rescan")?.click();
     expect(store.getState().scan.kind).toBe("loading");
+  });
+
+  it("asks for a rescan when the button is pressed", () => {
+    ready();
+    document.querySelector<HTMLElement>("#rescan")?.click();
+    expect(refresh).toHaveBeenCalledOnce();
+  });
+
+  it("names the element the page is missing", () => {
+    document.body.replaceChildren();
+    expect(() => searchInput()).toThrow('pages/index.astro has no input[aria-label^="Search"]');
+  });
+
+  it("refuses a search box that is not an input", () => {
+    vi.spyOn(document, "querySelector").mockReturnValueOnce(document.createElement("div"));
+    expect(() => searchInput()).toThrow("the search box is not an <input>");
+  });
+
+  it("refuses a rescan control that is not a button", () => {
+    ready();
+    document.querySelector("#rescan")?.replaceWith(Object.assign(document.createElement("div"), { id: "rescan" }));
+    expect(() => {
+      startShell();
+    }).toThrow("#rescan is not a <button>");
+  });
+
+  it("shows an unparseable scan time as it came", () => {
+    store.set({ scan: { kind: "ready", refreshError: null, refreshing: false, scan: makeScan({ generatedAt: "last tuesday" }) } });
+    expect(document.querySelector('[data-meta="scanned"]')?.textContent).toBe("last tuesday");
+  });
+
+  it("updates the readable error when a later failure has a new message", () => {
+    store.set({ scan: { kind: "error", message: "HTTP 500 from /api/scan" } });
+    store.set({ scan: { kind: "error", message: "HTTP 503 from /api/scan" } });
+    expect(document.querySelector("#msg-error-text")?.textContent).toBe("HTTP 503 from /api/scan");
   });
 });

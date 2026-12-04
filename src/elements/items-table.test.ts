@@ -236,4 +236,34 @@ describe("items-table", () => {
     expect(rows(table)).toHaveLength(2);
     expect(find(table, ".tbody").style.height).toBe("80px");
   });
+
+  it("ignores clicks on bare text and on the header bar", () => {
+    showTable(ITEMS);
+    const table = mount("items-table");
+    const text = document.createTreeWalker(find(table, ".table-scroll"), NodeFilter.SHOW_TEXT).nextNode() as Text;
+    text.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    click(find(table, ".thead"));
+    expect(store.getState().url.selected).toBeNull();
+    expect(store.getState().selection.ids.size).toBe(0);
+  });
+
+  it("ignores a scroll that arrives after the table has gone", () => {
+    showTable(ITEMS);
+    const table = mount("items-table");
+    const scroller = find(table, ".table-scroll");
+    showTable(ITEMS, { view: "summary" });
+    scroller.dispatchEvent(new Event("scroll"));
+    expect(table.childElementCount).toBe(0);
+  });
+
+  it("a header button with no column id leaves the row order alone", () => {
+    showTable(ITEMS);
+    const table = mount("items-table");
+    const before = rows(table).map((row) => row.dataset.id);
+    const stray = document.createElement("button");
+    stray.className = "th-button";
+    find(table, ".thead").append(stray);
+    click(stray);
+    expect(rows(table).map((row) => row.dataset.id)).toEqual(before);
+  });
 });
