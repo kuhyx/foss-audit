@@ -24,6 +24,8 @@ jobs:
         run: ruff format --check foss_audit tests
       - name: Tests + 100% branch coverage
         run: pytest
+      - name: No banned package present (scan --strict exits 2 on one)
+        run: python -m foss_audit.scan --strict > /dev/null
 
   frontend:
     runs-on: ubuntu-latest

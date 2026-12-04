@@ -4,7 +4,8 @@ The scanners run concurrently in worker processes (`scan_runner`), so a cold
 scan takes as long as the slowest one (npm-cache, ~30 s), not their sum (~70 s).
 CLI: `python -m foss_audit.scan [--summary] [--progress] [--full]` prints the JSON (or
 just counts); --progress reports sources done and inner counts on stderr; --full
-ignores the license memo (memo.py).
+ignores the license memo (memo.py); --strict exits 2 when `banned_present` is not empty
+(the JSON is printed either way).
 """
 
 from __future__ import annotations
@@ -17,6 +18,7 @@ import time
 from collections import Counter
 from collections.abc import Callable
 from datetime import UTC, datetime
+from pathlib import Path
 from typing import Any, TextIO
 
 from foss_audit import (
@@ -36,12 +38,15 @@ from foss_audit import (
     scan_unowned,
     scan_userapp,
 )
+from foss_audit.banned import walk as banned_walk
+from foss_audit.banned.rules import Banned, BannedConfigError
 from foss_audit.curated import Curated, apply
-from foss_audit.model import Item
+from foss_audit.model import BANNED_VERDICT, Item, ScanError
 from foss_audit.progress import ScanProgress
 from foss_audit.scan_runner import run_sources
 
 PROGRESS_INTERVAL_S = 0.5
+HOME = Path.home()  # where banned.walk looks for venvs, manifests and wheel caches
 SCANNERS: dict[str, Callable[[], list[Item]]] = {
     "pacman": scan_pacman.scan,
     "pip-user": scan_python.scan_pip_user,
@@ -72,6 +77,24 @@ SCANNERS: dict[str, Callable[[], list[Item]]] = {
 }
 
 
+def banned_present(
+    items: list[Item], errors: list[ScanError], home: Path | None = None
+) -> list[dict[str, str]]:
+    """Banned packages found anywhere (banned.walk); flags scanned items. A broken list is an error."""
+    try:
+        banned = Banned.load()
+    except BannedConfigError as err:
+        errors.append(ScanError("banned", str(err)))
+        return []
+    present = banned_walk.find_present(banned, home or HOME, items)
+    flagged = {e["itemId"]: e for e in present if "itemId" in e}
+    for item in items:
+        if item.id in flagged:
+            item.verdict = BANNED_VERDICT
+            item.note = f"BANNED ({flagged[item.id]['rule']}): reinstalled, see data/curated.json banned"
+    return present
+
+
 def run_scan(
     scanners: dict[str, Callable[[], list[Item]]] = SCANNERS,
     progress: ScanProgress | None = None,
@@ -85,12 +108,14 @@ def run_scan(
     state.begin(len(scanners))
     items, errors = run_sources(scanners, state, full)
     apply(items, Curated.load())
+    present = banned_present(items, errors)
     return {
         "generatedAt": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "durationMs": round((time.monotonic() - start) * 1000),
         "host": socket.gethostname(),
         "items": [i.to_json() for i in items],
         "errors": [vars(e) for e in errors],
+        "banned_present": present,
     }
 
 
@@ -104,6 +129,7 @@ def summary(result: dict[str, Any]) -> str:
         f"verdicts: {dict(by_verdict)}",
     ]
     lines.append(f"sources: {dict(by_source)}")
+    lines.append(f"banned present: {len(result.get('banned_present', []))}")
     lines += [f"error {e['source']}: {e['message']}" for e in result["errors"]]
     return "\n".join(lines)
 
@@ -126,8 +152,10 @@ def report_progress(state: ScanProgress, stop: threading.Event, stream: TextIO) 
     stream.write(progress_line(state.snapshot()) + "\n")
 
 
-def main(argv: list[str]) -> None:
-    """Print the scan as JSON, or a summary with --summary; --progress reports on stderr."""
+def main(argv: list[str]) -> int:
+    """Print the scan as JSON, or a summary with --summary; --progress reports on stderr.
+
+    Returns 2 with --strict while banned packages are present, else 0."""
     state = ScanProgress()
     stop = threading.Event()
     reporter = threading.Thread(target=report_progress, args=(state, stop, sys.stderr))
@@ -140,7 +168,8 @@ def main(argv: list[str]) -> None:
         if reporter.is_alive():
             reporter.join()
     sys.stdout.write((summary(result) if "--summary" in argv else json.dumps(result)) + "\n")
+    return 2 if "--strict" in argv and result["banned_present"] else 0
 
 
 if __name__ == "__main__":
-    main(sys.argv[1:])
+    sys.exit(main(sys.argv[1:]))

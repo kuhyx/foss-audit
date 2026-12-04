@@ -72,6 +72,14 @@ def memo_off_the_machine(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Non
     monkeypatch.setenv(memo.ENV_DIR, str(tmp_path / "memo-dir"))
 
 
+@pytest.fixture(autouse=True)
+def scan_home_off_the_machine(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """The banned-package walk of a scan looks under an empty fake home, never the real ~/src."""
+    from foss_audit import scan
+
+    monkeypatch.setattr(scan, "HOME", tmp_path / "scan-home")
+
+
 def _no_live_scan(progress: object = None) -> dict[str, object]:
     raise AssertionError("a test reached the real run_scan: stub server.run_scan")
 
