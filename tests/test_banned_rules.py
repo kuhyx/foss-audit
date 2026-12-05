@@ -1,4 +1,4 @@
-"""Matcher, exemptions, torch rule and the curated.json loader."""
+"""Matcher, exemptions, torch rule and the data/curated/ loader."""
 
 from __future__ import annotations
 

@@ -9,7 +9,7 @@
 # happens to hold a port is never signalled.
 # ============================================================================
 
-# Paths the servers load: the scanner (foss_audit/, data/curated.json) and the
+# Paths the servers load: the scanner (foss_audit/, data/curated/) and the
 # UI build inputs. Untracked files count too (a new module is a code change).
 readonly -a WATCHED_PATHS=(foss_audit data src package.json pnpm-lock.yaml 'astro.config.*')
 readonly STOP_GRACE_TENTHS=50

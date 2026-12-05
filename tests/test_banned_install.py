@@ -64,8 +64,8 @@ def test_shim_runs_the_real_binary_and_fails_closed(tmp_path: Path) -> None:
     assert "BANNED PACKAGE REFUSED" in refused.stderr and "--index-url" in refused.stderr
     fake = tmp_path / "fake-repo"
     shutil.copytree(REPO / "foss_audit", fake / "foss_audit", ignore=shutil.ignore_patterns("__pycache__"))
-    (fake / "data").mkdir()
-    (fake / "data/curated.json").write_text("{ corrupt")
+    (fake / "data/curated").mkdir(parents=True)
+    (fake / "data/curated/30-banned.json").write_text("{ corrupt")
     install.run(fake, base=tmp_path)
     broken = pip("install", "requests")
     assert broken.returncode == 3 and "REAL" not in broken.stdout

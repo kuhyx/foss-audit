@@ -2,7 +2,7 @@
 ~/.local/bin (Wine and Waydroid are scan_games.py, Steam is scan_steam.py).
 
 Most of these carry no license metadata, so they default to "nonfree" (no
-license grant) and data/curated.json supplies the real verdict. Scripts are
+license grant) and data/curated/ supplies the real verdict. Scripts are
 traced to their pip distribution or their checkout's LICENSE instead.
 """
 
@@ -32,7 +32,7 @@ TOOL_ROOTS = (HOME / ".local/share/pipx", HOME / ".local/share/uv")
 
 
 def unknown(name: str, source: str, **kw: object) -> Item:
-    """An Item with no license evidence: nonfree until curated.json says otherwise."""
+    """An Item with no license evidence: nonfree until data/curated/ says otherwise."""
     kw.setdefault("reason", NO_LICENSE)
     return Item(name=name, source=source, verdict="nonfree", **kw)  # type: ignore[arg-type]
 

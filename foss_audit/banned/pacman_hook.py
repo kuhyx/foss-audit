@@ -20,7 +20,7 @@ def render(banned: Banned, repo: Path, approvals: Path, curated: Path) -> str:
     return (
         "[Trigger]\nOperation = Install\nType = Package\n"
         f"{targets}\n"
-        "[Action]\nDescription = foss-audit: refusing banned packages (data/curated.json banned)\n"
+        "[Action]\nDescription = foss-audit: refusing banned packages (data/curated/ banned)\n"
         f"When = PreTransaction\nExec = {exec_line}\nAbortOnFail\nNeedsTargets\n"
     )
 

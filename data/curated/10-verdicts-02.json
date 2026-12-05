@@ -1,0 +1,291 @@
+{
+  "verdicts": {
+    "gsm": [
+      "foss",
+      "TU Berlin permissive (manually verified custom license)"
+    ],
+    "krb5": [
+      "foss",
+      "MIT Kerberos (MIT/BSD) (manually verified custom license)"
+    ],
+    "lib32-krb5": [
+      "foss",
+      "MIT Kerberos (MIT/BSD) (manually verified custom license)"
+    ],
+    "l-smash": [
+      "foss",
+      "ISC (manually verified custom license)"
+    ],
+    "leptonica": [
+      "foss",
+      "BSD-2 (manually verified custom license)"
+    ],
+    "lib32-bzip2": [
+      "foss",
+      "bzip2 (BSD-like) (manually verified custom license)"
+    ],
+    "lib32-lib*": [
+      "foss",
+      "X11/MIT (manually verified custom license)"
+    ],
+    "lib32-xcb-util-keysyms": [
+      "foss",
+      "X11/MIT (manually verified custom license)"
+    ],
+    "libbsd": [
+      "foss",
+      "BSD/ISC (manually verified custom license)"
+    ],
+    "libldap": [
+      "foss",
+      "OpenLDAP Public License (manually verified custom license)"
+    ],
+    "libyuv": [
+      "foss",
+      "BSD-3 (manually verified custom license)"
+    ],
+    "lsof": [
+      "foss",
+      "BSD-like (manually verified custom license)"
+    ],
+    "netcdf": [
+      "foss",
+      "BSD-like (UCAR) (manually verified custom license)"
+    ],
+    "ocaml-integers": [
+      "foss",
+      "MIT (manually verified custom license)"
+    ],
+    "perl-xml-writer": [
+      "foss",
+      "Perl-style permissive (manually verified custom license)"
+    ],
+    "pigz": [
+      "foss",
+      "zlib (manually verified custom license)"
+    ],
+    "pngcrush": [
+      "foss",
+      "zlib/libpng (manually verified custom license)"
+    ],
+    "popt": [
+      "foss",
+      "MIT (manually verified custom license)"
+    ],
+    "python-hidapi": [
+      "foss",
+      "BSD/GPL (manually verified custom license)"
+    ],
+    "python-numpy": [
+      "foss",
+      "BSD-3 (manually verified custom license)"
+    ],
+    "sudo": [
+      "foss",
+      "ISC (manually verified custom license)"
+    ],
+    "ttf-dejavu": [
+      "foss",
+      "Bitstream Vera (free) (manually verified custom license)"
+    ],
+    "unzip": [
+      "foss",
+      "Info-ZIP (manually verified custom license)"
+    ],
+    "xorg-xinput": [
+      "foss",
+      "MIT (manually verified custom license)"
+    ],
+    "xsel": [
+      "foss",
+      "MIT-style (manually verified custom license)"
+    ],
+    "zsh": [
+      "foss",
+      "MIT-like (zsh license) (manually verified custom license)"
+    ],
+    "libklvanc-git*": [
+      "foss",
+      "LGPL-2.1 (upstream) (manually verified custom license)"
+    ],
+    "udiskie-systemd-git": [
+      "foss",
+      "MIT (udiskie) (manually verified custom license)"
+    ],
+    "vscodium-insiders-marketplace": [
+      "foss",
+      "VSCodium patch package (MIT) (manually verified custom license)"
+    ],
+    "_libgcc_mutex *": [
+      "foss",
+      "conda meta-package, no code (manually verified custom license)"
+    ],
+    "depotdownloader": [
+      "foss",
+      "SteamRE DepotDownloader, GPL-2.0 (manually verified custom license)"
+    ],
+    "rpcs3": [
+      "foss",
+      "RPCS3 PlayStation 3 emulator: GPL-2.0 (GitHub RPCS3/rpcs3)",
+      "GPL-2.0"
+    ],
+    "osu!*": [
+      "foss-partial",
+      "Code MIT (ppy/osu LICENCE); osu-resources (skins, samples, fonts) CC-BY-NC-4.0 (ppy/osu-resources LICENCE.md), both checked 2026-11-22",
+      "MIT",
+      {
+        "homepage": "https://github.com/ppy/osu",
+        "version": "2026.920.0-lazer"
+      }
+    ],
+    "cleanup-plate/bash32": [
+      "nonfree",
+      "Local test image built by cleanup-plate/scripts/test_bash32.sh (FROM bash:3.2, apk add python3). It has no licence label and the repo (private, Sepci0/cleanup-plate) has no LICENSE, so no licence is granted. Every layer is free: bash 3.2.57 GPL-2.0-or-later (shell.c in the GNU tarball), Alpine packages, python3 PSF-2.0; checked 2026-11-22",
+      {
+        "homepage": "https://github.com/Sepci0/cleanup-plate",
+        "license": "none declared; layers are bash 3.2.57 GPL-2.0-or-later, Alpine packages, python3 PSF-2.0"
+      }
+    ],
+    "Gale": [
+      "foss",
+      "Gale mod manager (Kesomannen/gale): GPL-3.0",
+      "GPL-3.0"
+    ],
+    "Firefox": [
+      "foss",
+      "Mozilla Firefox: MPL-2.0 (trademarked branding)",
+      "MPL-2.0"
+    ],
+    "Cloudflare Zero Trust CLI": [
+      "nonfree",
+      "Cloudflare WARP client (warp-cli): proprietary, Cloudflare terms of service",
+      "proprietary"
+    ],
+    "Unity Hub URL Handler": [
+      "nonfree",
+      "Unity Hub: proprietary, Unity EULA",
+      "proprietary"
+    ],
+    "mongo": [
+      "nonfree",
+      "SSPL-1.0: source-available, rejected by the OSI; the image has no license label",
+      "SSPL-1.0"
+    ],
+    "confluentinc/cp-*": [
+      "foss",
+      "Confluent's image reference lists the confluent-kafka package (cp-kafka) under Apache 2.0, not the Confluent Community License; cp-zookeeper installs the same package (not verified separately); no license label",
+      "Apache-2.0"
+    ],
+    "gitlab/gitlab-ce": [
+      "foss",
+      "GitLab Community Edition is MIT (gitlab-foss); the omnibus image also bundles other free components; no license label",
+      "MIT"
+    ],
+    "joplin/server": [
+      "nonfree",
+      "Joplin Server is under the Joplin Server Personal Use License (packages/server/LICENSE.md, v.1 2021), not AGPL like the Joplin apps",
+      "LicenseRef-Joplin-Server-Personal-Use"
+    ],
+    "ghcr.io/open-webui/open-webui": [
+      "nonfree",
+      "Open WebUI License: BSD-3-Clause plus a clause forbidding removal of the Open WebUI branding beyond 50 users per 30 days; not OSI-approved (label says NOASSERTION)",
+      "LicenseRef-Open-WebUI"
+    ],
+    "bbernhard/signal-cli-rest-api": [
+      "foss",
+      "REST wrapper is MIT (repository license); it bundles signal-cli, GPL-3.0 (from memory, not verified); no license label",
+      "MIT AND GPL-3.0"
+    ],
+    "provectuslabs/kafka-ui": [
+      "foss",
+      "Apache-2.0 per the repository license; no license label",
+      "Apache-2.0"
+    ],
+    "koalaman/shellcheck": [
+      "foss",
+      "ShellCheck is GPL-3.0 per the repository license; no license label",
+      "GPL-3.0"
+    ],
+    "barichello/godot-ci": [
+      "foss",
+      "Image recipe is MIT (abarichello/godot-ci LICENSE); bundles Godot (MIT) and its export templates; no license label",
+      "MIT"
+    ],
+    "valkey/valkey": [
+      "foss",
+      "BSD-3-Clause per the repository license; no license label",
+      "BSD-3-Clause"
+    ],
+    "roundcube/roundcubemail": [
+      "foss",
+      "GPL-3.0 per the repository license; no license label",
+      "GPL-3.0"
+    ],
+    "codeberg.org/endurain-project/endurain": [
+      "foss",
+      "AGPL-3.0 (LICENSE file on Codeberg); no license label",
+      "AGPL-3.0"
+    ],
+    "GitKrakenCLI": [
+      "nonfree",
+      "GitKraken CLI (gk): closed-source proprietary binary under the GitKraken EULA",
+      "LicenseRef-GitKraken-EULA"
+    ],
+    "Blender Launcher": [
+      "foss",
+      "Blender Launcher V2, GPL-3.0 upstream (Victor-IX/Blender-Launcher-V2); the PyInstaller bundle ships no license file",
+      "GPL-3.0"
+    ],
+    "Tachidesk": [
+      "foss",
+      "Suwayomi Tachidesk-Server, MPL-2.0; bundled KCEF is Apache-2.0 and wraps CEF/Chromium (BSD-3-Clause)",
+      "MPL-2.0 Apache-2.0 BSD-3-Clause"
+    ],
+    "gh-copilot": [
+      "nonfree",
+      "GitHub Copilot CLI: closed-source binary, no license grant (all rights reserved); service under GitHub's Copilot terms",
+      "LicenseRef-GitHub-Copilot-Terms"
+    ],
+    "android-sdk": [
+      "nonfree",
+      "Android SDK License (proprietary Google terms, accepted via licenses/android-sdk-license)"
+    ],
+    "GE-Proton*": [
+      "foss",
+      "BSD-3-Clause Proton glue + Wine (LGPL), DXVK (zlib), vkd3d-proton (LGPL); bundled fonts OFL-1.1, AV1 patent grant (PATENTS.AV1)",
+      "LGPL-2.1 Zlib OFL-1.1"
+    ],
+    "proton-cachyos-native": [
+      "foss-partial",
+      "CachyOS/proton-cachyos tag cachyos-11.0-20261015-native (commit 05ce581f, read 2026-11-22): LICENSE.proton BSD-3-Clause; Wine LGPL-2.1-or-later, DXVK zlib, vkd3d-proton LGPL-2.1-or-later, GStreamer LGPL-2.1, FFmpeg LGPL-2.1-or-later built without GPL or non-free flags, fonts OFL-1.1. Partial because lsteamclient/ vendors 91 versions of Valve's Steamworks SDK headers under the proprietary SDK licence in lsteamclient/LICENSE; protonfixes downloads non-free redistributables at run time for about 200 game fixes unless PROTONFIXES_DISABLE is set; wine-gecko, wine-mono, ICU, xalia and ZLUDA ship as prebuilt binaries. Not verified: wine-gecko's own licence file, unzip, cabextract, the nvapi headers, the gst-plugins-rs crates, Wine's bundled fluidsynth and sqlite3",
+      "BSD-3-Clause LGPL-2.1-or-later Zlib OFL-1.1 LicenseRef-Steamworks-SDK",
+      {
+        "homepage": "https://github.com/CachyOS/proton-cachyos"
+      }
+    ],
+    "godot export templates": [
+      "foss",
+      "MIT: Godot Engine export templates, built from the engine source; the folder ships no license file",
+      "MIT"
+    ],
+    "github actions-runner": [
+      "foss",
+      "MIT: actions/runner (upstream LICENSE); the installed runner folder ships no license file",
+      "MIT"
+    ],
+    "cz.adaptech.tesseract4android:tesseract4android": [
+      "foss",
+      "Apache-2.0: LICENSE of github.com/adaptech-cz/Tesseract4Android (release 4.9.0 2025-06-11, pushed 2026-02-05); the Maven pom has no <licenses> block. Checked 2026-11-20",
+      "Apache-2.0"
+    ],
+    "@anthropic-ai/claude-agent-sdk*": [
+      "nonfree",
+      "Accepted non-free (kuhy 2026-11-20): Anthropic PBC, all rights reserved, use per https://code.claude.com/docs/en/legal-and-compliance (package.json: SEE LICENSE IN README.md/LICENSE.md); Claude tooling, no FOSS replacement. Claude Code itself is installed separately; clearing this npm cache does not affect it. Re-checked 2026-11-22: LICENSE.md in github.com/anthropics/claude-agent-sdk-typescript says all rights reserved, use subject to Anthropic's Commercial Terms of Service"
+    ],
+    "dpage/pgadmin4": [
+      "foss",
+      "PostgreSQL License: LICENSE of github.com/pgadmin-org/pgadmin4 ('released under the PostgreSQL licence', pushed 2026-11-20); the image has no license label. Checked 2026-11-20",
+      "PostgreSQL"
+    ]
+  }
+}

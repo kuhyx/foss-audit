@@ -14,7 +14,7 @@ extension (`book_guard_desktop` ← `book_guard_desktop.dart`), else by the name
 directory a tracked file sits in, entry point first (`imageviewer` ← `C/imageViewer/main.c`). Outside a checkout,
 only a named package root (package.json / pyproject.toml with a name) can supply a
 license, so a stray `~/.local/share/COPYING` licenses nothing. No license is
-ever hand-assigned for kuhy's code in `data/curated.json`.
+ever hand-assigned for kuhy's code in `data/curated/`.
 
 pnpm global shims in `~/.local/bin` (a non-ELF `sh` file whose `exec` line runs
 `"$basedir…/…/node_modules/<pkg>/…"`) are traced to that package and licensed by its
@@ -64,7 +64,7 @@ Software no package manager tracks (`scan_unowned.py`):
 - `user-app` (`scan_userapp.py`): one item per `~/.local/share/<app>/` that holds an executable ELF
   (not `.so`) within three levels; node_modules/.git/cache trees are pruned and only the
   4-byte magic is read. The license is the directory's LICENSE/COPYING file, else `nonfree`
-  until `curated.json` says otherwise. Skipped: Steam, flatpak, pipx, uv, Wine/lutris
+  until `data/curated/` says otherwise. Skipped: Steam, flatpak, pipx, uv, Wine/lutris
   prefixes, apps a `~/.local/bin` symlink points into, and kuhy's own code. Special items:
   `gh-copilot`, `android-sdk` (`~/sdk/Android/Sdk`, nonfree "Android SDK License"),
   `PrismLauncher java runtimes` (foss when OpenJDK), `godot export templates`,
@@ -85,7 +85,7 @@ Software no package manager tracks (`scan_unowned.py`):
 `docker` (`scan_docker.py`): local Docker images, one item per repository (tags merged
 into `version`, `docker rmi <repo>:<tag> ...`). The license is the
 `org.opencontainers.image.licenses` label (read with ONE batched `docker image inspect`),
-else a built-in table for Docker Hub official images, else `curated.json`. Skipped: tag
+else a built-in table for Docker Hub official images, else `data/curated/`. Skipped: tag
 `local`, repositories ending `-mcp`, `kuhyx/` namespaces, `<none>`, and bare names that are
 neither official images nor carry a source/url label pointing outside kuhyx. No docker or
 unreachable daemon gives no items.

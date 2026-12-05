@@ -90,7 +90,7 @@ def banned_present(
     flagged = {e["itemId"]: e for e in present if "itemId" in e}
     for item in items:
         if item.id in flagged:
-            item.note = f"BANNED ({flagged[item.id]['rule']}): reinstalled, see data/curated.json banned"
+            item.note = f"BANNED ({flagged[item.id]['rule']}): reinstalled, see data/curated/30-banned.json"
     return present
 
 

@@ -34,7 +34,7 @@ export interface ItemGroup<T extends Item = Item> {
 }
 
 // Only for items the scanner flags `unranked`: a column is blank or the item is in neither ranking list.
-const RANK_STEP = `- 3. rank (only items marked \`unranked: yes\`): fill every column (version, licence, homepage, alternative, fit, effort, lock-in) from primary sources, then insert the id into \`ranking.fit\` and \`ranking.effort\` in ${REPO}/data/curated.json at the place that fits (1 = heaviest: worst fit, most effort ... last = lightest, no ties) with a one-line entry in \`ranking.reasons\`; renumber nothing by hand, the scanner counts list positions.`;
+const RANK_STEP = `- 3. rank (only items marked \`unranked: yes\`): fill every column (version, licence, homepage, alternative, fit, effort, lock-in) from primary sources, then insert the id into \`ranking.fit\` and \`ranking.effort\` in ${REPO}/data/curated/40-ranking.json at the place that fits (1 = heaviest: worst fit, most effort ... last = lightest, no ties) with a one-line entry in \`ranking.reasons\`; renumber nothing by hand, the scanner counts list positions.`;
 
 /**
  * A todo note's cap: 15 KB of UTF-8 (todoImplementer `notesize.MAX_BYTES`).
@@ -181,8 +181,8 @@ function render(items: readonly RemovableItem[], left: number): string {
     : [];
   const replaceDone = hasCandidates
     ? [
-        "- every group has a curated.json entry per item with verified licences, committed in that repo with `.venv/bin/python -m pytest -q` green.",
-        ...(hasUnranked ? ["- every unranked item is in `ranking.fit` and `ranking.effort` of data/curated.json with a reason, and its rescanned entry no longer says `unranked`."] : []),
+        "- every group has a data/curated/ entry per item with verified licences, committed in that repo with `.venv/bin/python -m pytest -q` green.",
+        ...(hasUnranked ? ["- every unranked item is in `ranking.fit` and `ranking.effort` of data/curated/40-ranking.json with a reason, and its rescanned entry no longer says `unranked`."] : []),
         `- every installable group I picked for shows its alternative under \`alternative.installed\` in \`${SCAN}\`.`,
       ]
     : [];
@@ -201,7 +201,7 @@ function render(items: readonly RemovableItem[], left: number): string {
     "## what",
     "I picked these items in foss-audit. For the non-FOSS and partly-FOSS ones (grouped under `## known`), research FOSS alternatives, suggest the best one per group, then install it unless an item is marked research only. For the already-FOSS ones, only check they are still used.",
     "## where",
-    `This Arch Linux machine. Scanner and curated verdicts: ${REPO} (data/curated.json).`,
+    `This Arch Linux machine. Scanner and curated verdicts: ${REPO} (data/curated/).`,
     "## must",
     ...replaceMust,
     ...fossMust,

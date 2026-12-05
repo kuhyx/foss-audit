@@ -44,7 +44,7 @@ describe("buildItemPrompt", () => {
     expect(prompt).toMatch(/2\. install/u);
     expect(prompt).toMatch(/stop and ask me which one to install/u);
     expect(prompt).toMatch(/must not: remove, disable or uninstall google-chrome/u);
-    expect(prompt).toContain("data/curated.json");
+    expect(prompt).toContain("data/curated/");
   });
 
   it("names dependants and says when there is no curated entry", () => {

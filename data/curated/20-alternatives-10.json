@@ -1,0 +1,127 @@
+{
+  "alternatives": {
+    "com.google.android.odml:image": {
+      "names": [
+        "Nothing on its own: ML Kit's MlImage wrapper, pulled only by com.google.mlkit:vision-common 17.3.0 via google_mlkit_commons 0.13.0 in book-guard; it leaves with the com.google.mlkit:* swap (fit good, effort S)"
+      ],
+      "candidates": [],
+      "fit": "good",
+      "effort": "S",
+      "effortReason": "No code uses it directly; replacing ML Kit in book-guard removes it",
+      "lockIn": "None",
+      "onlySource": "maven-cache"
+    },
+    "com.google.mlkit:*": {
+      "names": [
+        "Tesseract4Android 4.9.0 (Apache-2.0, GitHub adaptech-cz/Tesseract4Android LICENSE, release 2025-06-11) with tessdata_fast eng.traineddata (Apache-2.0) in assets: word boxes and per-word confidence via ResultIterator, so page_reader_mlkit.dart's SeenLine maps 1:1; the existing four-turn loop covers rotation (fit good, effort M)",
+        "RapidOCR PP-OCRv5 ONNX models (Apache-2.0, RapidAI/RapidOCR pushed 2026-11-01) on com.microsoft.onnxruntime:onnxruntime-android 1.31.1 (MIT): better on curved or dim photos, line boxes only (no per-word boxes), larger APK (fit partial, effort L)"
+      ],
+      "candidates": ["cz.adaptech.tesseract4android:tesseract4android", "com.github.adaptech-cz:tesseract4android", "com.microsoft.onnxruntime:onnxruntime-android"],
+      "fit": "good",
+      "effort": "M",
+      "effortReason": "google_mlkit_text_recognition 0.17.1 in book-guard only, Latin script only (CJK and Devanagari models are compileOnly); one new PageReader behind createPageReader() plus a Kotlin channel",
+      "lockIn": "None; Tesseract reads phone photos of book pages worse than ML Kit, so page-number hits need re-checking on real photos",
+      "onlySource": "maven-cache"
+    },
+    "@anthropic-ai/claude-agent-sdk-linux-x64*": {
+      "names": [
+        "@opencode-ai/sdk 1.19.6 (MIT, 2026-11-17): drives the opencode harness, closest to the Agent SDK",
+        "@openai/agents 0.22.0 (MIT, 2026-11-12)",
+        "@google/adk 2.5.0 (Apache-2.0, 2026-11-12)",
+        "ai 7.0.179, the Vercel AI SDK (Apache-2.0, 2026-11-20)"
+      ],
+      "candidates": [
+        "@opencode-ai/sdk",
+        "@openai/agents",
+        "@google/adk",
+        "ai"
+      ],
+      "fit": "partial",
+      "effort": "S",
+      "effortReason": "Native Claude Code binary fetched as the SDK's optional dependency; it goes when the SDK goes, and nothing under ~/src names the SDK (checked 2026-11-22)",
+      "lockIn": "Only runs the Claude models through Anthropic's service; the musl build never runs on glibc Arch"
+    },
+    "@anthropic-ai/claude-agent-sdk*": {
+      "names": [
+        "@opencode-ai/sdk 1.19.6 (MIT, 2026-11-17): drives the opencode harness, closest to the Agent SDK",
+        "@openai/agents 0.22.0 (MIT, 2026-11-12)",
+        "@google/adk 2.5.0 (Apache-2.0, 2026-11-12)",
+        "ai 7.0.179, the Vercel AI SDK (Apache-2.0, 2026-11-20)"
+      ],
+      "candidates": [
+        "@opencode-ai/sdk",
+        "@openai/agents",
+        "@google/adk",
+        "ai"
+      ],
+      "fit": "partial",
+      "effort": "S",
+      "effortReason": "The cache holds only the 0.2.128 tarballs and no project under ~/src names the SDK, so nothing needs a port; API shapes differ from the free SDKs (checked 2026-11-22)",
+      "lockIn": "Wraps the proprietary Claude Code binary and its agent loop; free SDKs take other models but lack its built-in tools and permission system"
+    },
+    "org.json:json": {
+      "names": [
+        "Nothing to replace: stleary/JSON-java is Public Domain (LICENSE says 'Public Domain.'; the 20240303 pom says Public Domain; pushed 2026-10-31, newest 20260814). Checked 2026-11-20",
+        "Only 20180813 and 20160810 are The JSON License (json.org/license.html, 'good, not evil' clause, non-free); both are stale cache: rm -rf ~/.gradle/caches/modules-2/files-2.1/org.json/json/20180813 ~/.gradle/caches/modules-2/files-2.1/org.json/json/20160810",
+        "In your own code: the Android framework's org.json (AOSP, Apache-2.0) on a device, or Gson / kotlinx.serialization (Apache-2.0); the artifact is not removable from builds"
+      ],
+      "candidates": [
+        "com.google.code.gson:gson",
+        "org.jetbrains.kotlinx:kotlinx-serialization-json"
+      ],
+      "fit": "drop-in",
+      "effort": "S",
+      "effortReason": "In use 20240303 is Public Domain. The scan graph shows AGP (com.android.tools.build:gradle) -> com.google.crypto.tink:tink -> org.json:json in every Android project, so only the two old versions can go; phone-focus-mode also declares it",
+      "lockIn": "None",
+      "onlySource": "maven-cache"
+    },
+    "A Space for the Unbound": {
+      "names": [
+        "ScummVM 2026.4.0 (GPL-3.0, release 2026-10-11): runs point-and-click adventures; the free games it hosts are freeware, not FOSS",
+        "Endless Sky 0.11.4 (GPL-3.0 code, CC art, release 2026-10-31): story-driven exploration"
+      ],
+      "candidates": [
+        "scummvm",
+        "endless-sky"
+      ],
+      "fit": "none",
+      "effort": "XL",
+      "effortReason": "A proprietary story game: no FOSS title offers its content, a substitute would be a new game (checked 2026-11-22)",
+      "lockIn": "Per-title proprietary content",
+      "onlySource": "steam"
+    },
+    "Librarian*": {
+      "names": [
+        "GNOME Mahjongg 51.1 (GPL-3.0 per COPYING, release 2026-09-20): tile-matching puzzle, the nearest free sorting game",
+        "KMahjongg 26.08.3 (GPL-2.0-or-later per LICENSES, assets CC0 or GFDL, release 2026-11-02)"
+      ],
+      "candidates": [
+        "gnome-mahjongg",
+        "kmahjongg"
+      ],
+      "fit": "none",
+      "effort": "XL",
+      "effortReason": "A proprietary puzzle game: no FOSS title shelves books by rule, a substitute would be a new game (checked 2026-11-22)",
+      "lockIn": "Per-title proprietary content under the Steam Subscriber Agreement; the Steam store page is blocked on this machine on purpose, so no per-game EULA was read (steam_appinfo lists none)",
+      "onlySource": "steam"
+    },
+    "*": {
+      "names": [
+        "FOSS games: OpenTTD, 0 A.D., Luanti, Xonotic, Wesnoth, Mindustry"
+      ],
+      "candidates": [
+        "openttd",
+        "0ad",
+        "0ad-git",
+        "luanti",
+        "wesnoth",
+        "mindustry"
+      ],
+      "fit": "none",
+      "effort": null,
+      "effortReason": "Specific games are not replaceable; FOSS clones cover genres",
+      "lockIn": "Per-title proprietary content",
+      "onlySource": "steam"
+    }
+  }
+}

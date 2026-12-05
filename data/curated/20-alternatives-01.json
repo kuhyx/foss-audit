@@ -1,0 +1,209 @@
+{
+  "alternatives": {
+    "claude-code": {
+      "names": [
+        "opencode",
+        "Goose",
+        "aider",
+        "qwen-code"
+      ],
+      "candidates": [
+        "opencode",
+        "aider",
+        "qwen-code",
+        "goose"
+      ],
+      "fit": "good",
+      "effort": "M",
+      "effortReason": "Harness is replaceable; porting hooks/skills/MCP setup is the work",
+      "lockIn": "The model itself is not replaceable; local Qwen3-Coder is clearly weaker"
+    },
+    "claude": {
+      "names": [
+        "opencode 2.3.2 (MIT, release 2026-11-18, installed)",
+        "Qwen Code 0.28.3 (Apache-2.0, release 2026-11-21, installed)",
+        "Goose 1.60.2 (Apache-2.0, release 2026-11-20)",
+        "Gemini CLI 0.70.0 (Apache-2.0, release 2026-11-19)"
+      ],
+      "candidates": [
+        "opencode",
+        "qwen-code",
+        "goose-cli-bin",
+        "goose-cli",
+        "goose-desktop-bin",
+        "gemini-cli"
+      ],
+      "fit": "good",
+      "effort": "M",
+      "effortReason": "Harness is replaceable and opencode and Qwen Code are already installed, so porting hooks, skills and MCP setup is the work (checked 2026-11-22)",
+      "lockIn": "The model itself is not replaceable"
+    },
+    "google-chrome": {
+      "names": [
+        "Chromium",
+        "ungoogled-chromium",
+        "Helium",
+        "Firefox"
+      ],
+      "candidates": [
+        "chromium",
+        "ungoogled-chromium-bin",
+        "helium-browser-bin",
+        "firefox",
+        "librewolf"
+      ],
+      "fit": "drop-in",
+      "effort": null,
+      "effortReason": "",
+      "lockIn": "Chrome adds only branding, codecs, Widevine and Google Sync"
+    },
+    "discord": {
+      "names": [
+        "Vesktop",
+        "Dorion",
+        "Abaddon"
+      ],
+      "candidates": [
+        "vesktop",
+        "vesktop-bin",
+        "dorion",
+        "dorion-bin",
+        "abaddon"
+      ],
+      "fit": "good",
+      "effort": "S",
+      "effortReason": "Same account and servers; only the client changes",
+      "lockIn": "FOSS shell around Discord's proprietary service (Vesktop/Dorion load Discord's own web JS); third-party clients break Discord ToS"
+    },
+    "steamcmd": {
+      "names": [
+        "DepotDownloader 3.4.0 (GPL-2.0, release 2025-05-09, last commit 2026-11-17): depot and workshop downloads over the Steam protocol",
+        "steam-game-installer: reads app info from Steam's local appinfo.vdf cache and writes the appmanifest itself"
+      ],
+      "candidates": [
+        "steamdepotdownloader-bin"
+      ],
+      "fit": "drop-in",
+      "effort": "S",
+      "effortReason": "Removed, not needed: steam-game-installer downloads with DepotDownloader, now reads app info from Steam's local appinfo.vdf cache and writes the appmanifest itself, so nothing calls steamcmd any more; only uninstalling it is left (checked 2026-11-22)",
+      "lockIn": "Both need a Steam account on the Steam network; steamctl (MIT) was dropped, last push 2023-12"
+    },
+    "steam*": {
+      "names": [
+        "Lutris 0.5.22 (GPL-3.0, release 2026-02-25, commit 2026-11-22): runs games from GOG, Epic, itch and local installs",
+        "Heroic 2.22.4 (GPL-3.0, release 2026-10-15): GOG, Epic and Amazon libraries, not Steam's",
+        "itch app 26.22.0 (MIT, release 2026-10-06)",
+        "umu-launcher 1.4.4 (GPL-3.0, release 2026-07-25): runs Proton games without the Steam client, but not Steamworks DRM titles"
+      ],
+      "candidates": [
+        "lutris",
+        "heroic-games-launcher",
+        "heroic-games-launcher-bin",
+        "itch-bin",
+        "itch-setup-bin",
+        "umu-launcher"
+      ],
+      "fit": "none",
+      "effort": "XL",
+      "effortReason": "Store, DRM and library are Valve's service; no FOSS client speaks to them except the download-only DepotDownloader (checked 2026-11-22)",
+      "lockIn": "Steam-DRM and Steamworks games only run through Steam; the client stays even with proton-cachyos-native: VAC anti-cheat runs inside it (54 of 1048 library games use anti-cheat), it runs its own helper in steamrt64/pv-runtime and injects its overlay (checked 2026-11-22)"
+    },
+    "nvidia-utils": {
+      "names": [
+        "Mesa RADV + radeonsi on an AMD Radeon RX 9070 XT (fit good, effort S + card swap): RDNA4 is CHIP_GFX1201 in Mesa's src/amd/common/amd_family.h; Mesa is MIT (docs/license.rst). Free userspace, already installed here as vulkan-radeon / lib32-vulkan-radeon 26.3.1 for the iGPU; needs the closed linux-firmware-amdgpu (checked 2026-12-05)",
+        "NVK + nouveau on the RTX 3090 (fit partial, effort S): vulkan-nouveau 26.3.1 (MIT AND BSD-3-Clause AND SGI-B-2.0, Mesa docs/license.rst) on the in-kernel nouveau driver, conformant Vulkan 1.4 per docs.mesa3d.org/drivers/nvk.html, OpenGL via Zink; loads the closed GSP blob from linux-firmware-nvidia 20261124-1 (LicenseRef-nvidia; nouveau lists 21 ga102 files)"
+      ],
+      "candidates": [
+        "vulkan-nouveau"
+      ],
+      "fit": "good",
+      "effort": "S",
+      "effortReason": "Nothing to build: Mesa covers both routes. NVK is a driver swap (nvidia-open-dkms out; nouveau, vulkan-nouveau and linux-firmware-nvidia in; reboot; about a day); the AMD route is a card swap plus the same NVIDIA package cleanup. vulkan-radeon is left out of candidates because it is installed for the iGPU and would mark this an easy win before the card is bought (checked 2026-12-05)",
+      "lockIn": "Lost on both routes: CUDA, OptiX, DLSS, nvidia-settings (CUDA/OptiX loss accepted by kuhy 2026-12-05; the CUDA wheels are banned anyway). NVK still trails the NVIDIA driver in newer games (Phoronix, Mesa 26.2) and has no NVENC. The RX 9070 XT has 16 GB vs 24 GB (accepted) and encodes via VCN/VA-API. GPU compute moves to HIP/ROCm on AMD (not checked for RDNA4 in Blender here), none on NVK"
+    },
+    "lib32-nvidia-utils": {
+      "names": [
+        "lib32-vulkan-radeon + lib32-mesa 26.3.1 (MIT, already installed) on an AMD Radeon RX 9070 XT (fit good, effort S)",
+        "lib32-vulkan-nouveau 26.3.1 (MIT AND BSD-3-Clause AND SGI-B-2.0, Arch multilib) with lib32-mesa on NVK (fit partial, effort S)"
+      ],
+      "candidates": [
+        "lib32-vulkan-nouveau"
+      ],
+      "fit": "good",
+      "effort": "S",
+      "effortReason": "Follows the nvidia-utils swap in the same transaction; Steam takes any lib32 Vulkan/GL driver (checked 2026-12-05)",
+      "lockIn": "Same trade-offs as nvidia-utils: NVK speed gap and the linux-firmware-nvidia blob, or the AMD card swap"
+    },
+    "opencl-nvidia": {
+      "names": [
+        "rusticl in opencl-mesa 26.3 (MIT AND BSD-3-Clause AND SGI-B-2.0) on the Radeon 610M iGPU via radeonsi (fit partial, effort S): free GPU OpenCL today, but a 2-CU iGPU, and the RTX 3090 needs the nouveau swap before rusticl can drive it",
+        "PoCL 7.2 (MIT, upstream LICENSE) on the 7900X3D CPU (fit partial, effort S): OpenCL 3.0 on 12 cores; its RTX 3090 device runs through PoCL's CUDA backend on NVIDIA's closed libcuda, so only the CPU device is free",
+        "rusticl on the RTX 3090 via nouveau (fit partial, effort M): only after the nvidia-utils swap to NVK"
+      ],
+      "candidates": [
+        "opencl-mesa",
+        "pocl"
+      ],
+      "fit": "partial",
+      "effort": "S",
+      "effortReason": "Both install next to opencl-nvidia through ocl-icd; only cuda requires opencl-nvidia. Checked 2026-11-21",
+      "lockIn": "Lose OpenCL on the RTX 3090 until the driver swap; rusticl needs RUSTICL_ENABLE=radeonsi"
+    },
+    "cuda": {
+      "names": [
+        "Vulkan backends on the RTX 3090: ollama-vulkan (MIT) for ollama-cuda, waifu2x-ncnn-vulkan (MIT, ncnn BSD-3-Clause) for waifu2x-converter-cpp-cuda-git; ggml-vulkan and stable-diffusion.cpp-vulkan are already installed (fit good, effort S): same GGUF models, no CUDA, but still the proprietary nvidia-utils Vulkan driver",
+        "chipStar (MIT): builds CUDA/HIP source to SPIR-V for OpenCL or Level Zero (fit partial, effort L): only for code you compile yourself, cannot run prebuilt CUDA binaries, needs a SPIR-V OpenCL driver",
+        "ZLUDA (Apache-2.0/MIT): runs CUDA binaries on AMD GPUs (fit none, effort XL): no use on an NVIDIA card"
+      ],
+      "candidates": [
+        "ollama-vulkan",
+        "waifu2x-ncnn-vulkan"
+      ],
+      "fit": "good",
+      "effort": "S",
+      "effortReason": "Swap ollama-cuda and waifu2x to Vulkan packages from extra; onnxruntime-cuda and opencv-cuda (cudnn group) also pull cuda. Licences checked 2026-11-21 from upstream LICENSE files",
+      "lockIn": "None for models; lose CUDA-only speed paths (speed on the 3090 is measured at install)"
+    },
+    "cuda-bindings": {
+      "names": [
+        "Drop the CUDA wheels and run CPU torch from the venv (BSD-3-Clause; fit partial, effort S): the PyPI CPU wheel still statically links Intel MKL, so the code is still non-free; nothing is installed system-wide",
+        "PyTorch built with BLAS=OpenBLAS (OpenBLAS BSD-3-Clause) via a custom build (fit good, effort L): the only fully free torch",
+        "Vulkan runtimes: stable-diffusion.cpp (MIT), ncnn (BSD-3-Clause), chatterbox ONNX/ggml (MIT)",
+        "tinygrad NV backend with Mesa NAK compiler (MIT)"
+      ],
+      "candidates": [
+        "python-pytorch",
+        "stable-diffusion.cpp-vulkan-bin",
+        "stable-diffusion.cpp-vulkan-git",
+        "ncnn",
+        "python-tinygrad"
+      ],
+      "fit": "partial",
+      "effort": "M",
+      "effortReason": "python-pytorch rejected 2026-11-20: pulls Intel MKL (non-free), removed. Installed CUDA wheels: only testsAndMisc/.venv (py3.13 torch 2.9.1, py3.14 torch 2.10.0, 15 nvidia-*-cu12 each); sufler/tts/.venv already runs torch 2.15.0+cpu, artgate-gen/.venv has no torch or nvidia-*. Pulled in by CUDA torch. cuda-bindings is Apache-2.0 from 13.4.1 / 12.9.8 (NVIDIA/cuda-python PR #2293); sufler/tts locks 13.4.4. Only stale cached 13.3.1, 13.2.0, 12.9.7, 12.9.4 are non-free. Dropping it means a torch without CUDA: CPU torch is an index/venv switch per repo; Vulkan runtimes need a model port",
+      "lockIn": "Binds proprietary libcuda; the real lock-in is the nvidia-* wheels. CPU torch loses the 3090 (diffusion/TTS much slower) and still shows as 'torch' in the scan; Vulkan runtimes drop diffusers/peft and chatterbox-tts 0.1.7; tinygrad needs every model rewritten",
+      "onlySource": "pip-cache"
+    },
+    "cuda-toolkit": {
+      "names": [
+        "Drop the CUDA wheels and run CPU torch from the venv (BSD-3-Clause; fit partial, effort S): the PyPI CPU wheel still statically links Intel MKL, so the code is still non-free; nothing is installed system-wide",
+        "PyTorch built with BLAS=OpenBLAS (OpenBLAS BSD-3-Clause) via a custom build (fit good, effort L): the only fully free torch",
+        "Vulkan runtimes: stable-diffusion.cpp (MIT), ncnn (BSD-3-Clause), chatterbox ONNX/ggml (MIT)",
+        "tinygrad NV backend with Mesa NAK compiler (MIT)"
+      ],
+      "candidates": [
+        "python-pytorch",
+        "stable-diffusion.cpp-vulkan-bin",
+        "stable-diffusion.cpp-vulkan-git",
+        "ncnn",
+        "python-tinygrad"
+      ],
+      "fit": "partial",
+      "effort": "M",
+      "effortReason": "python-pytorch rejected 2026-11-20: pulls Intel MKL (non-free), removed. Installed CUDA wheels: only testsAndMisc/.venv (py3.13 torch 2.9.1, py3.14 torch 2.10.0, 15 nvidia-*-cu12 each); sufler/tts/.venv already runs torch 2.15.0+cpu, artgate-gen/.venv has no torch or nvidia-*. PyPI: 13.2.2, 13.0.3.0, 13.0.2, 12.8.1 no licence metadata; newest 13.5.0 (2026-11-04) same. Pulled in by CUDA torch (artgate-gen, mangatl, sufler/tts); dropping it means a torch without CUDA (see cuda-bindings)",
+      "lockIn": "Proprietary NVIDIA runtime library; CPU torch loses the RTX 3090, Vulkan runtimes need a model port, tinygrad needs a rewrite",
+      "picked": "Drop the CUDA wheels and run CPU torch from the venv",
+      "onlySource": "pip-cache"
+    }
+  }
+}

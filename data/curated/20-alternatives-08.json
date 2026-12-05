@@ -1,0 +1,217 @@
+{
+  "alternatives": {
+    "proton-cachyos-native": {
+      "names": [
+        "PROTONFIXES_DISABLE=1 in the game's launch options (same build): stops protonfixes downloading non-free redistributables at run time; lsteamclient and the prebuilt wine-gecko, wine-mono, ICU, xalia and ZLUDA stay",
+        "Wine 11.22 (LGPL-2.1-or-later, release 2026-11-13) with DXVK 3.1.1 (Zlib, release 2026-09-15) and vkd3d-proton 3.1 (LGPL-2.1, release 2026-10-28) outside Steam: no lsteamclient, so a game that calls the Steamworks API does not start"
+      ],
+      "candidates": [
+        "wine",
+        "dxvk-bin",
+        "vkd3d-proton-bin"
+      ],
+      "fit": "partial",
+      "effort": "S",
+      "effortReason": "PROTONFIXES_DISABLE is one launch option; dropping lsteamclient means leaving Steam for plain Wine, which only suits games without Steamworks calls (checked 2026-11-22)",
+      "lockIn": "Steam launches it, and lsteamclient is the bridge between the game and the Steam client",
+      "onlySource": "steam"
+    },
+    "7zip": {
+      "names": [
+        "libarchive 3.8.11 (BSD-2-Clause, a few files BSD-3 or public domain per COPYING, release 2026-10-30, installed): bsdtar reads and writes 7z, zip and tar and reads RAR and RAR5 with its own decoder",
+        "The Unarchiver unar 1.10.8 (LGPL-2.1, release 2023-10-12, last push 2026-09-21, installed): extracts RAR, 7z, zip and older formats"
+      ],
+      "candidates": [
+        "libarchive",
+        "unarchiver"
+      ],
+      "fit": "good",
+      "effort": "S",
+      "effortReason": "Both replacements are already installed and no package requires 7zip; only scripts calling 7z or 7zz need new commands (checked 2026-11-22)",
+      "lockIn": "None: free tools only read RAR, as it is a closed format; p7zip was dropped, last release 2023-02 and it carries the same unRAR restriction"
+    },
+    "osu!*": {
+      "names": [
+        "osu!lazer with a CC0 resource set instead of osu-resources (code MIT, skins and samples from OpenGameArt and Freesound)",
+        "Etterna 0.75.1 (MIT per LICENSE, release 2026-09-08): keyboard rhythm game, bundled content not audited",
+        "OpenTaiko 0.7.0.18 (MIT, release 2026-11-22): taiko drum game that plays .tja charts"
+      ],
+      "candidates": [
+        "etterna",
+        "opentaiko"
+      ],
+      "fit": "partial",
+      "effort": "M",
+      "effortReason": "Skinning work for a CC0 resource set, or learning a different rhythm game that has none of osu!'s beatmaps (checked 2026-11-22)",
+      "lockIn": "Beatmaps, ranking and multiplayer live on ppy's servers; the NC licence only restricts commercial use"
+    },
+    "cleanup-plate/bash32": {
+      "names": [
+        "Docker Hub official bash:3.2 (bash 3.2.57 GPL-2.0-or-later, built by tianon/docker-bash, GPL-3.0, pushed 2026-11-10): already the base of this image, so the free base exists and is in use"
+      ],
+      "candidates": [],
+      "fit": "drop-in",
+      "effort": "S",
+      "effortReason": "Only the licence is missing: add LABEL org.opencontainers.image.licenses=\"GPL-2.0-or-later AND PSF-2.0\" and a source label to the two-line build in scripts/test_bash32.sh, or give cleanup-plate a LICENSE (checked 2026-11-22)",
+      "lockIn": "None"
+    },
+    "libfdk-aac": {
+      "names": [
+        "FFmpeg native AAC encoder",
+        "Opus"
+      ],
+      "candidates": [
+        "ffmpeg",
+        "opus"
+      ],
+      "fit": "good",
+      "effort": null,
+      "effortReason": "",
+      "lockIn": "Pulled in by gst-plugins-bad and pipewire-audio"
+    },
+    "mongo": {
+      "names": [
+        "FerretDB (Apache-2.0, MongoDB wire protocol on PostgreSQL)",
+        "PostgreSQL with JSONB"
+      ],
+      "candidates": [
+        "ferretdb",
+        "postgresql"
+      ],
+      "fit": "good",
+      "effort": "M",
+      "effortReason": "FerretDB speaks the Mongo protocol, but unsupported commands and the dump/restore need testing per app",
+      "lockIn": "Data must be exported and re-imported; the Mongo aggregation pipeline is only partly emulated",
+      "onlySource": "docker"
+    },
+    "joplin/server": {
+      "names": [
+        "Nextcloud (AGPL-3.0) or any WebDAV server as the Joplin sync target",
+        "Syncthing"
+      ],
+      "candidates": [
+        "nextcloud",
+        "syncthing"
+      ],
+      "fit": "good",
+      "effort": "S",
+      "effortReason": "The Joplin apps sync to WebDAV/Nextcloud natively; switch the sync target and re-sync",
+      "lockIn": "Joplin Server-only features (sharing, publishing notes) are lost; notes stay portable",
+      "onlySource": "docker"
+    },
+    "ghcr.io/open-webui/open-webui": {
+      "names": [
+        "LibreChat (MIT)",
+        "Ollama's own CLI/API with a FOSS front end"
+      ],
+      "candidates": [
+        "librechat",
+        "ollama"
+      ],
+      "fit": "good",
+      "effort": "M",
+      "effortReason": "Same OpenAI/Ollama back ends; chats and settings do not migrate",
+      "lockIn": "Stored chat history and RAG collections stay in Open WebUI's database",
+      "onlySource": "docker"
+    },
+    "GitKrakenCLI": {
+      "names": [
+        "lazygit",
+        "gitui",
+        "tig"
+      ],
+      "candidates": [
+        "lazygit",
+        "gitui",
+        "tig",
+        "git-cola",
+        "gitg"
+      ],
+      "fit": "good",
+      "effort": "S",
+      "effortReason": "Terminal Git UIs cover commits, branches and diffs; gk workspaces and Launchpad have no equivalent",
+      "lockIn": "Cloud workspaces and Launchpad data live in GitKraken's service"
+    },
+    "gh-copilot": {
+      "names": [
+        "opencode",
+        "aider",
+        "Goose",
+        "qwen-code"
+      ],
+      "candidates": [
+        "opencode",
+        "aider",
+        "goose",
+        "qwen-code"
+      ],
+      "fit": "good",
+      "effort": "S",
+      "effortReason": "The CLI is a thin client for command suggest/explain; any LLM CLI does the same",
+      "lockIn": "Copilot model access is the lock-in, not the binary"
+    },
+    "android-sdk": {
+      "names": [
+        "foss-android-sdk: scripts/foss_android_sdk.sh + foss_android_ndk.sh (fit good, effort M; Robolectric android-all platforms 34-37 + OpenJDK java.*, lzhiyong build-tools behind an aapt2 arg wrapper, Arch cmake/adb, NDK = Arch clang + AOSP bionic sysroot + LLVM libc++/compiler-rt for arm64-v8a, armeabi-v7a, x86_64, x86 (no riscv64); apksigner built from AOSP apksig; android-all has hidden APIs; verified: todo release APK on a Pixel 6a)",
+        "lzhiyong/android-sdk-tools: AOSP-built aapt2/aapt/zipalign/aidl/dexdump (Apache-2.0; fit partial, effort L; via android.aapt2FromMavenOverride, latest 35.0.2 lags; platforms/NDK still Google's)",
+        "AOSP source build, m sdk sdk_repo (Apache-2.0; fit good, effort XL; ~400 GB checkout and hours per release)",
+        "Debian android-sdk-meta rebuilds (Apache-2.0; fit none, effort L; frozen at platform 23 / build-tools 29, Flutter needs compileSdk 35+)",
+        "android-tools (adb, fastboot: Apache-2.0)"
+      ],
+      "candidates": [
+        "foss-android-sdk",
+        "android-sdk-tools",
+        "aosp-sdk",
+        "android-sdk-meta",
+        "android-tools",
+        "android-udev"
+      ],
+      "fit": "good",
+      "effort": "M",
+      "effortReason": "The scripts assemble platforms, build-tools and an NDK from free sources in minutes; armv7/x86_64 NDK targets and each new API level are still manual",
+      "lockIn": "Play Store targetSdk rules track Google's SDK releases; F-Droid's AGPL sdkmanager only fetches the same Google binaries"
+    },
+    "com.google.android.gms:play-services-measurement*": {
+      "names": [
+        "Nothing needed: Only consumer was an Android project that was removed; its artifacts were deleted from the Gradle cache on 2026-11-01; it was reached only through firebase-analytics. If analytics or crash reporting is ever wanted again:",
+        "ACRA ch.acra:acra-core 5.14.2 (Apache-2.0, GitHub ACRA/acra LICENSE, release 2026-10; fit good, effort S): crash reports only, posts to your own endpoint or mail",
+        "Countly ly.count.android:sdk 26.1.6 (MIT, GitHub Countly/countly-sdk-android LICENSE, release 2026-09; fit good, effort M): analytics + crashes to a self-hosted Countly server",
+        "Matomo matomo-sdk-android (BSD-3-Clause, GitHub matomo-org/matomo-sdk-android LICENSE, pushed 2026-09; fit partial, effort M): JitPack only, events to a self-hosted Matomo, no crash reports"
+      ],
+      "candidates": ["ch.acra:acra-core", "ch.acra:acra-http", "ly.count.android:sdk", "com.github.matomo-org:matomo-sdk-android"],
+      "fit": "drop-in",
+      "effort": "S",
+      "effortReason": "Only consumer was an Android project that was removed; its artifacts were deleted from the Gradle cache on 2026-11-01; no replacement needed",
+      "lockIn": "None",
+      "onlySource": "maven-cache"
+    },
+    "com.google.android.gms:play-services-ads-identifier": {
+      "names": [
+        "Nothing needed: Only consumer was an Android project that was removed; its artifacts were deleted from the Gradle cache on 2026-11-01; the advertising ID was pulled in only by firebase-analytics. If analytics or crash reporting is ever wanted again:",
+        "ACRA ch.acra:acra-core 5.14.2 (Apache-2.0, GitHub ACRA/acra LICENSE, release 2026-10; fit good, effort S): crash reports only, posts to your own endpoint or mail",
+        "Countly ly.count.android:sdk 26.1.6 (MIT, GitHub Countly/countly-sdk-android LICENSE, release 2026-09; fit good, effort M): analytics + crashes to a self-hosted Countly server",
+        "Matomo matomo-sdk-android (BSD-3-Clause, GitHub matomo-org/matomo-sdk-android LICENSE, pushed 2026-09; fit partial, effort M): JitPack only, events to a self-hosted Matomo, no crash reports"
+      ],
+      "candidates": ["ch.acra:acra-core", "ch.acra:acra-http", "ly.count.android:sdk", "com.github.matomo-org:matomo-sdk-android"],
+      "fit": "drop-in",
+      "effort": "S",
+      "effortReason": "Only consumer was an Android project that was removed; its artifacts were deleted from the Gradle cache on 2026-11-01; no replacement needed",
+      "lockIn": "None",
+      "onlySource": "maven-cache"
+    },
+    "com.google.android.gms:play-services-stats": {
+      "names": [
+        "Nothing needed: Only consumer was an Android project that was removed; its artifacts were deleted from the Gradle cache on 2026-11-01; internal stats helper of play-services-measurement. If analytics or crash reporting is ever wanted again:",
+        "ACRA ch.acra:acra-core 5.14.2 (Apache-2.0, GitHub ACRA/acra LICENSE, release 2026-10; fit good, effort S): crash reports only, posts to your own endpoint or mail",
+        "Countly ly.count.android:sdk 26.1.6 (MIT, GitHub Countly/countly-sdk-android LICENSE, release 2026-09; fit good, effort M): analytics + crashes to a self-hosted Countly server",
+        "Matomo matomo-sdk-android (BSD-3-Clause, GitHub matomo-org/matomo-sdk-android LICENSE, pushed 2026-09; fit partial, effort M): JitPack only, events to a self-hosted Matomo, no crash reports"
+      ],
+      "candidates": ["ch.acra:acra-core", "ch.acra:acra-http", "ly.count.android:sdk", "com.github.matomo-org:matomo-sdk-android"],
+      "fit": "drop-in",
+      "effort": "S",
+      "effortReason": "Only consumer was an Android project that was removed; its artifacts were deleted from the Gradle cache on 2026-11-01; no replacement needed",
+      "lockIn": "None",
+      "onlySource": "maven-cache"
+    }
+  }
+}

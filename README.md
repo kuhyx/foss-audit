@@ -17,7 +17,8 @@ Everything binds to localhost. The scan is live (about 1.5 s; the **Rescan**
 button reruns it).
 
 - **Verdicts:** the packager's license metadata decides first. Anything
-  ambiguous is settled by hand in `data/curated.json`.
+  ambiguous is settled by hand in `data/curated/` (small JSON files merged in
+  filename order).
 - **Easy wins view:** lists non-free items whose FOSS replacement is already
   installed, with a copy-to-clipboard removal command. The UI never runs
   commands itself.
@@ -26,7 +27,7 @@ API: `DOCS-api-contract.md` (per-source notes: `DOCS-sources.md`). Dev commands:
 
 ## Banned packages
 
-`data/curated.json` `banned` is the one list (patterns, exempt names, the CPU-torch command). Pip/uv/pipx/poetry/pacman
+`data/curated/30-banned.json` `banned` is the one list (patterns, exempt names, the CPU-torch command). Pip/uv/pipx/poetry/pacman
 shims, the Claude Bash hook, the pacman hook and the scan all read it. `python -m foss_audit.banned --help` shows
 `check`, `approve` (typed name, real terminal, one package, one hour), `ban`, `install` and `print-pacman-hook`.
 `python -m foss_audit.scan --strict` prints the same JSON and exits 2 while `banned_present` is not empty.

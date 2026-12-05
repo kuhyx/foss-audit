@@ -7,6 +7,7 @@ import json
 import sys
 from pathlib import Path
 
+from foss_audit import curated_files
 from foss_audit.banned import approvals, check, hook, install, pacman_hook, parse
 from foss_audit.banned.rules import CURATED_PATH, Banned, BannedConfigError, norm
 
@@ -52,12 +53,13 @@ def cmd_approve(args: argparse.Namespace) -> int:
 
 
 def cmd_ban(args: argparse.Namespace) -> int:
-    """Add one glob to data/curated.json `banned.patterns` (the only way a rule gets added)."""
+    """Add one glob to `banned.patterns` in data/curated/ (the only way a rule gets added)."""
     glob = args.glob.strip()
     if not glob or not args.reason.strip():
         sys.stderr.write("ban needs a glob and a --reason\n")
         return 2
-    text = args.curated.read_text()
+    target = curated_files.file_with(args.curated, "banned")
+    text = target.read_text()
     marker = '"patterns": [\n'
     start = text.index('"banned"')
     at = text.index(marker, start) + len(marker)
@@ -65,7 +67,7 @@ def cmd_ban(args: argparse.Namespace) -> int:
         sys.stdout.write(f"{glob} is already banned\n")
         return 0
     entry = f'      {{"glob": {json.dumps(glob)}, "reason": {json.dumps(args.reason)}}},\n'
-    args.curated.write_text(text[:at] + entry + text[at:])
+    target.write_text(text[:at] + entry + text[at:])
     Banned.load(args.curated)
     sys.stdout.write(f"banned {glob}\n")
     return 0

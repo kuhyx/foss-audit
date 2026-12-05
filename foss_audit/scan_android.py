@@ -3,7 +3,7 @@
 Google's SDK is one item for the whole tree: its license is accepted once,
 via the hash files in licenses/. The FOSS rebuild is what
 scripts/foss_android_sdk.sh and scripts/foss_android_ndk.sh assemble from
-AOSP, OpenJDK and LLVM sources; curated.json lists it as the alternative.
+AOSP, OpenJDK and LLVM sources; data/curated/ lists it as the alternative.
 """
 
 from __future__ import annotations

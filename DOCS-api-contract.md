@@ -78,7 +78,7 @@ Response body:
 | `url` | string \| null | upstream homepage |
 | `requiredBy` | string[] | pacman reverse deps; `*-cache` sources: the `~/src/<repo>` projects whose lockfile or build file names it; else `[]` |
 | `alternative` | `Alternative` \| null | only set for non-FOSS items with a curated entry |
-| `fitRank` | int \| null | 1-based place in `ranking.fit` of `data/curated.json` among the to-replace items (below) this scan contains; 1 = worst fit, N = best. Ids the scan lacks are skipped, so the numbers run 1..N without gaps. `null` for FOSS and own items and for an item missing from the list |
+| `fitRank` | int \| null | 1-based place in `ranking.fit` of `data/curated/` among the to-replace items (below) this scan contains; 1 = worst fit, N = best. Ids the scan lacks are skipped, so the numbers run 1..N without gaps. `null` for FOSS and own items and for an item missing from the list |
 | `effortRank` | int \| null | same for `ranking.effort`; 1 = most effort, N = least |
 | `rankReason` | string \| null | `ranking.reasons[id]`; the UI never paints it (aria and Claude prompt only) |
 | `unranked` | boolean | to-replace item that lacks `fitRank` or `effortRank`, or has a blank column: `version` empty or `unknown`, `license` empty, `url` empty or `unknown`, or no curated alternative entry matched (an explicit curated `null` counts as filled: researched, none). `false` for every other item. The UI tolerates a scan file without these four fields (`null`/`false`) |
@@ -96,7 +96,7 @@ Response body:
   (reason `no license (all rights reserved)` or `unrecognised license: …`)
 
 To-replace items (the ranked set) are `nonfree` and `foss-partial` items that are not `own`.
-`data/curated.json` ends with `"ranking": {"fit": [id, ...], "effort": [id, ...], "reasons": {id: "one line"}}`,
+`data/curated/40-ranking.json` holds `"ranking": {"fit": [id, ...], "effort": [id, ...], "reasons": {id: "one line"}}`,
 ids (`<source>:<name>`) ordered heaviest first; a repeated id counts once. The ranks are applied when the scan
 runs (`curated.apply`), so a saved scan keeps the old ranks until the next rescan. A new to-replace item
 appears in no list, so it is `unranked` until a Claude session researches it and inserts its id.

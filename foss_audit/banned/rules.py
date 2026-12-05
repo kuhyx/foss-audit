@@ -1,14 +1,15 @@
-"""The ban list: `banned` in data/curated.json, the one source every enforcement layer reads."""
+"""The ban list: `banned` in data/curated/ (30-banned.json), the one source every enforcement layer reads."""
 
 from __future__ import annotations
 
-import json
 import re
 from dataclasses import dataclass, field
 from fnmatch import fnmatchcase
 from pathlib import Path
 
-CURATED_PATH = Path(__file__).resolve().parents[2] / "data" / "curated.json"
+from foss_audit import curated_files
+
+CURATED_PATH = curated_files.CURATED_DIR
 
 
 class BannedConfigError(Exception):
@@ -52,7 +53,7 @@ class Banned:
     def load(cls, path: Path = CURATED_PATH) -> Banned:
         """Read the section; any problem becomes BannedConfigError."""
         try:
-            section = json.loads(path.read_text())["banned"]
+            section = curated_files.load(path)["banned"]
             torch = section.get("torch") or {}
             return cls(
                 patterns=[(str(p["glob"]), str(p["reason"])) for p in section["patterns"]],

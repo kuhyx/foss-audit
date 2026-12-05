@@ -1,0 +1,305 @@
+{
+  "alternatives": {
+    "nvidia-nvshmem-cu13": {
+      "names": [
+        "Drop the CUDA wheels and run CPU torch from the venv (BSD-3-Clause; fit partial, effort S): the PyPI CPU wheel still statically links Intel MKL, so the code is still non-free; nothing is installed system-wide",
+        "PyTorch built with BLAS=OpenBLAS (OpenBLAS BSD-3-Clause) via a custom build (fit good, effort L): the only fully free torch",
+        "Vulkan runtimes: stable-diffusion.cpp (MIT), ncnn (BSD-3-Clause), chatterbox ONNX/ggml (MIT)",
+        "tinygrad NV backend with Mesa NAK compiler (MIT)"
+      ],
+      "candidates": [
+        "python-pytorch",
+        "stable-diffusion.cpp-vulkan-bin",
+        "stable-diffusion.cpp-vulkan-git",
+        "ncnn",
+        "python-tinygrad"
+      ],
+      "fit": "partial",
+      "effort": "M",
+      "effortReason": "python-pytorch rejected 2026-11-20: pulls Intel MKL (non-free), removed. Installed CUDA wheels: only testsAndMisc/.venv (py3.13 torch 2.9.1, py3.14 torch 2.10.0, 15 nvidia-*-cu12 each); sufler/tts/.venv already runs torch 2.15.0+cpu, artgate-gen/.venv has no torch or nvidia-*. PyPI: 3.7.2, 3.4.5 no licence metadata; newest 3.8.0 (2026-09-22) same. Pulled in by CUDA torch (artgate-gen, mangatl, sufler/tts); dropping it means a torch without CUDA (see cuda-bindings)",
+      "lockIn": "Proprietary NVIDIA runtime library; CPU torch loses the RTX 3090, Vulkan runtimes need a model port, tinygrad needs a rewrite",
+      "picked": "Drop the CUDA wheels and run CPU torch from the venv",
+      "onlySource": "pip-cache"
+    },
+    "nvidia-nvtx": {
+      "names": [
+        "Drop the CUDA wheels and run CPU torch from the venv (BSD-3-Clause; fit partial, effort S): the PyPI CPU wheel still statically links Intel MKL, so the code is still non-free; nothing is installed system-wide",
+        "PyTorch built with BLAS=OpenBLAS (OpenBLAS BSD-3-Clause) via a custom build (fit good, effort L): the only fully free torch",
+        "Vulkan runtimes: stable-diffusion.cpp (MIT), ncnn (BSD-3-Clause), chatterbox ONNX/ggml (MIT)",
+        "tinygrad NV backend with Mesa NAK compiler (MIT)"
+      ],
+      "candidates": [
+        "python-pytorch",
+        "stable-diffusion.cpp-vulkan-bin",
+        "stable-diffusion.cpp-vulkan-git",
+        "ncnn",
+        "python-tinygrad"
+      ],
+      "fit": "partial",
+      "effort": "M",
+      "effortReason": "python-pytorch rejected 2026-11-20: pulls Intel MKL (non-free), removed. Installed CUDA wheels: only testsAndMisc/.venv (py3.13 torch 2.9.1, py3.14 torch 2.10.0, 15 nvidia-*-cu12 each); sufler/tts/.venv already runs torch 2.15.0+cpu, artgate-gen/.venv has no torch or nvidia-*. PyPI: 13.2.86 no licence metadata; 13.0.85 Apache 2.0; newest 13.5.25 (2026-11-04) LicenseRef-NVIDIA-Proprietary. FOSS: Apache 2.0 in 13.0.85. Pulled in by CUDA torch (artgate-gen, mangatl, sufler/tts); dropping it means a torch without CUDA (see cuda-bindings)",
+      "lockIn": "Proprietary NVIDIA runtime library; CPU torch loses the RTX 3090, Vulkan runtimes need a model port, tinygrad needs a rewrite",
+      "picked": "Drop the CUDA wheels and run CPU torch from the venv",
+      "onlySource": "pip-cache"
+    },
+    "cudnn": {
+      "names": [
+        "Non-CUDA builds from extra: opencv (Apache-2.0) for opencv-cuda, onnxruntime-cpu (MIT) for onnxruntime-cuda (fit good, effort S): both conflict with the CUDA builds, so the swap replaces them; nothing here (gmic, krita-plugin-gmic, vtk optional) needs GPU DNN",
+        "ncnn (BSD-3-Clause) on Vulkan for neural-net inference on the RTX 3090 (fit partial, effort L): models must be converted and callers rewritten",
+        "MIOpen (MIT, now in ROCm/rocm-libraries) (fit none, effort XL): AMD GPUs only"
+      ],
+      "candidates": [
+        "opencv",
+        "onnxruntime-cpu"
+      ],
+      "fit": "good",
+      "effort": "S",
+      "effortReason": "Package swap; licences checked 2026-11-21 from upstream LICENSE files",
+      "lockIn": "Lose CUDA-accelerated OpenCV and ONNX inference; CPU paths stay"
+    },
+    "nsight-*": {
+      "names": [
+        "RenderDoc",
+        "Tracy",
+        "perf"
+      ],
+      "candidates": [
+        "renderdoc",
+        "tracy",
+        "perf"
+      ],
+      "fit": "partial",
+      "effort": "XL",
+      "effortReason": "Kernel-level GPU profiling needs vendor counters",
+      "lockIn": "Hardware-locked"
+    },
+    "nvidia-cg-toolkit": {
+      "names": [
+        "Slang",
+        "glslang",
+        "DXC"
+      ],
+      "candidates": [
+        "shader-slang-bin",
+        "glslang",
+        "directx-shader-compiler"
+      ],
+      "fit": "good",
+      "effort": "S",
+      "effortReason": "Only punes-git needs it; port its shaders or drop the dep",
+      "lockIn": ""
+    },
+    "intel-oneapi-*": {
+      "names": [
+        "Keep: Arch's python-pytorch (and -opt, -cuda) depend on intel-oneapi-mkl; MKL runs on this AMD Ryzen 9 7900X3D, so there is no CPU need, only the licence (LicenseRef-Intel-Simplified, closed source)",
+        "Drop the system python-pytorch (explicit, nothing requires it) and use a venv torch per project (BSD-3-Clause; fit partial, effort S): the PyPI wheel statically links MKL inside libtorch_cpu.so, so the code is still Intel's, but nothing non-free is installed by pacman",
+        "PyTorch built with BLAS=OpenBLAS (cmake/Dependencies.cmake supports it; OpenBLAS BSD-3-Clause, pushed 2026-11-17) via a custom PKGBUILD (fit good, effort L): the only fully free route"
+      ],
+      "candidates": [
+        "openblas",
+        "onetbb",
+        "openmp"
+      ],
+      "fit": "partial",
+      "effort": "L",
+      "effortReason": "Checked 2026-11-20: the chain is python-pytorch 2.15.0-2 (explicit, installed 2026-11-20 16:39 by pacman -S --needed --noconfirm) -> intel-oneapi-mkl -> openmp, tbb, tcm, common; blender is blender-bin and python-tensorflow is not installed. Pending kuhy: whether the system python-pytorch is needed. To drop all five: sudo pacman -Rns python-pytorch",
+      "lockIn": "Only prebuilt binaries need the closed runtimes; torch without MKL is slower on CPU math",
+      "onlySource": "pacman"
+    },
+    "*unrar*": {
+      "names": [
+        "Keep calibre and accept libunrar (fit drop-in, effort none): the unRAR licence allows use and redistribution but not building a RAR-compatible compressor, so only a free-software purist cares; libunrar is a hard dep of python-unrardll, which calibre needs. Nothing to install",
+        "Custom calibre PKGBUILD without python-unrardll (calibre GPL-3.0-only; fit good, effort M): calibre loses RAR/CBR input only, ongoing rebuild on every calibre release",
+        "book-guard drops calibre for per-format extractors (fit partial, effort L; loses calibre's other formats such as lit, lrf, pml, chm, snb, tcr, rb): libarchive 3.8.11 (BSD-2-Clause, own RAR 3/5 reader, release 2026-10-30) or unarchiver 1.10.8 (unar, LGPL-2.1; XADMaster's RAR parser is MacPaw's own LGPL code, no unRAR text) for cbz/cbr/cb7; pandoc 3.11 (GPL-2.0-or-later, release 3.14 2026-11-12) for epub, fb2, docx, odt, rtf, html but not mobi; python mobi 0.4.1 (GPL-3.0, iscc/mobi, pushed 2025-09-14, slow) for mobi/azw",
+        "unrar-free 0.6.0 (GPL-2.0-or-later per Arch, gitlab.com/bgermann/unrar-free): CLI only, no libunrar API, so it does not satisfy python-unrardll",
+        "Not clean: 7zip on this box carries LicenseRef-UnRAR too"
+      ],
+      "candidates": [
+        "libarchive",
+        "unarchiver",
+        "pandoc-cli",
+        "python-mobi",
+        "unrar-free"
+      ],
+      "fit": "partial",
+      "effort": "M",
+      "effortReason": "Checked 2026-11-20: chain calibre -> python-unrardll -> libunrar (hard deps, installed 2026-11-10); calibre came from ~/src/book-guard/install.sh (ebook-convert for ~30 formats, app/lib/src/book_formats.dart) and libunrar is optional for mcomix. libunrar cannot go without dropping calibre or rebuilding it",
+      "lockIn": "RAR creation is proprietary-only; extraction is covered by libarchive and unarchiver",
+      "onlySource": "pacman"
+    },
+    "nmap": {
+      "names": [
+        "RustScan",
+        "masscan",
+        "naabu",
+        "zmap"
+      ],
+      "candidates": [
+        "rustscan",
+        "masscan",
+        "naabu",
+        "zmap"
+      ],
+      "fit": "partial",
+      "effort": "M",
+      "effortReason": "Port+service scanner is M; NSE scripts and OS-fingerprint DB are L",
+      "lockIn": "NPSL is source-available; fine for personal use"
+    },
+    "aseprite*": {
+      "names": [
+        "Pixelorama",
+        "LibreSprite"
+      ],
+      "candidates": [
+        "pixelorama",
+        "pixelorama-bin",
+        "libresprite"
+      ],
+      "fit": "good",
+      "effort": "M",
+      "effortReason": "Rebuilding the aseprite MCP/Lua tooling for Pixelorama",
+      "lockIn": "Source-available: you may build it yourself for personal use"
+    },
+    "reaper": {
+      "names": [
+        "Ardour",
+        "Zrythm",
+        "LMMS",
+        "Qtractor"
+      ],
+      "candidates": [
+        "ardour",
+        "zrythm",
+        "lmms",
+        "qtractor"
+      ],
+      "fit": "partial",
+      "effort": null,
+      "effortReason": "",
+      "lockIn": "No ReaScript equivalent"
+    },
+    "ttf-ms-win10*": {
+      "names": [
+        "Liberation",
+        "Carlito",
+        "Caladea",
+        "Selawik"
+      ],
+      "candidates": [
+        "ttf-liberation",
+        "ttf-carlito",
+        "ttf-caladea"
+      ],
+      "fit": "good",
+      "effort": null,
+      "effortReason": "",
+      "lockIn": "Metric-compatible, not pixel-identical"
+    },
+    "geoip-database": {
+      "names": [
+        "DB-IP Lite (mmdb)",
+        "iptoasn"
+      ],
+      "candidates": [
+        "dbip-lite-country-mmdb"
+      ],
+      "fit": "good",
+      "effort": "S",
+      "effortReason": "Country-level DB from RIR data; only python-geoip needs it",
+      "lockIn": "GeoLite2 EULA"
+    },
+    "flashplayer-standalone*": {
+      "names": [
+        "Ruffle",
+        "Lightspark"
+      ],
+      "candidates": [
+        "ruffle-nightly-bin",
+        "ruffle",
+        "lightspark"
+      ],
+      "fit": "good",
+      "effort": null,
+      "effortReason": "",
+      "lockIn": "Some heavy AS3/Stage3D content still fails in Ruffle"
+    },
+    "musictube": {
+      "names": [
+        "Pear Desktop",
+        "FreeTube",
+        "ytmusicapi + mpv"
+      ],
+      "candidates": [
+        "YouTube Music",
+        "pear-desktop",
+        "freetube",
+        "mpv"
+      ],
+      "fit": "good",
+      "effort": "S",
+      "effortReason": "ytmusicapi + mpv player",
+      "lockIn": "Still a YouTube client"
+    },
+    "ceserver": {
+      "names": [
+        "PINCE",
+        "scanmem/GameConqueror"
+      ],
+      "candidates": [
+        "pince-git",
+        "scanmem",
+        "gameconqueror"
+      ],
+      "fit": "good",
+      "effort": null,
+      "effortReason": "",
+      "lockIn": "Anti-cheat blocks all of them"
+    },
+    "crafty": {
+      "names": [
+        "Stockfish"
+      ],
+      "candidates": [
+        "stockfish"
+      ],
+      "fit": "drop-in",
+      "effort": null,
+      "effortReason": "",
+      "lockIn": ""
+    },
+    "CPLEX*": {
+      "names": [
+        "HiGHS",
+        "SCIP 10",
+        "CBC",
+        "OR-Tools CP-SAT"
+      ],
+      "candidates": [
+        "highs",
+        "scip",
+        "coin-or-cbc",
+        "python-highspy"
+      ],
+      "fit": "good",
+      "effort": "S",
+      "effortReason": "Port the model to PuLP/Pyomo/OR-Tools",
+      "lockIn": "CPLEX still wins on large hard MIPs"
+    },
+    "unity": {
+      "names": [
+        "Godot",
+        "Stride",
+        "Bevy"
+      ],
+      "candidates": [
+        "godot",
+        "godot-mono",
+        "godot-bin"
+      ],
+      "fit": "partial",
+      "effort": "M",
+      "effortReason": "Per-project port; Asset Store assets do not carry over",
+      "lockIn": "Engine ecosystem"
+    }
+  }
+}

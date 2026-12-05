@@ -43,7 +43,7 @@ const verdicts: Page = {
   blocks: [
     {
       kind: "paragraph",
-      text: "The packager's licence metadata decides first: pacman and AUR licence fields, PyPI classifiers, npm and cargo manifests, flatpak metainfo. Anything ambiguous is settled by hand in data/curated.json, which also carries the FOSS alternative, a fit rating and the effort it would take to build one.",
+      text: "The packager's licence metadata decides first: pacman and AUR licence fields, PyPI classifiers, npm and cargo manifests, flatpak metainfo. Anything ambiguous is settled by hand in data/curated/, which also carries the FOSS alternative, a fit rating and the effort it would take to build one.",
     },
     { kind: "heading", text: "Verdicts" },
     { items: VERDICTS.map((v) => [VERDICT_LABELS[v], VERDICT_HINTS[v]] as const), kind: "terms" },

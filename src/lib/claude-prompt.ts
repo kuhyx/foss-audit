@@ -82,7 +82,7 @@ export const RESEARCH_STEP =
   "- 0. research: find the current FOSS options for it (pacman, AUR, flatpak, upstream), including the curated ones listed for it. Verify each licence from a primary source (LICENSE file or upstream page) and check the project is still maintained.";
 
 export function suggestStep(stop: string): string {
-  return `- 1. suggest: rank up to 3 candidates with fit (drop-in / good / partial / none), build-it effort (S / M / L / XL), lock-in and what I would lose. Update the matching entry in ${REPO}/data/curated.json (or add one), run the backend tests, commit it in that repo, then ${stop}.`;
+  return `- 1. suggest: rank up to 3 candidates with fit (drop-in / good / partial / none), build-it effort (S / M / L / XL), lock-in and what I would lose. Update the matching entry in ${REPO}/data/curated/ (or add one), run the backend tests, commit it in that repo, then ${stop}.`;
 }
 
 export const INSTALL_STEP =
@@ -111,7 +111,7 @@ export function buildItemPrompt(item: RemovableItem): string {
     "## what",
     `\`${item.name}\` is ${VERDICT_LABELS[item.verdict].toLowerCase()} per foss-audit. Research FOSS alternatives, suggest the best one${isResearch ? " (research only: nothing gets installed)" : ", then install it"}.`,
     "## where",
-    `This Arch Linux machine. Scanner and curated verdicts: ${REPO} (data/curated.json).`,
+    `This Arch Linux machine. Scanner and curated verdicts: ${REPO} (data/curated/).`,
     "## known",
     ...factLines(item),
     "## must",
@@ -120,7 +120,7 @@ export function buildItemPrompt(item: RemovableItem): string {
     "- must not: install anything before I have picked from step 1.",
     "## done",
     "- 0: every candidate listed with its licence and a source link.",
-    `- 1: curated.json updated and committed, \`.venv/bin/python -m pytest -q\` green, and \`${SCAN} | jq '.items[] | select(.id == "${item.id}") | .alternative'\` shows the new entry.`,
+    `- 1: data/curated/ updated and committed, \`.venv/bin/python -m pytest -q\` green, and \`${SCAN} | jq '.items[] | select(.id == "${item.id}") | .alternative'\` shows the new entry.`,
     ...installDone,
     "## verify",
     `On this machine, from ${REPO}: the jq command above after a rescan.`,
@@ -144,7 +144,7 @@ export function buildBulkPrompt(items: readonly RemovableItem[]): string {
     "## what",
     "For every item listed under `## known`, research FOSS alternatives, suggest the best one, then install it unless the item is marked research only (firmware blobs, Steam library entries).",
     "## where",
-    `This Arch Linux machine. Scanner and curated verdicts: ${REPO} (data/curated.json).`,
+    `This Arch Linux machine. Scanner and curated verdicts: ${REPO} (data/curated/).`,
     "## must",
     "- Work one item at a time, in the order listed: steps 0 and 1 for an item, then wait for my pick before step 2.",
     RESEARCH_STEP,
@@ -154,7 +154,7 @@ export function buildBulkPrompt(items: readonly RemovableItem[]): string {
     "- must not: install anything before I have picked from step 1.",
     "- optional: skip items whose curated entry is already settled and whose alternative is already installed; list them at the end instead.",
     "## done",
-    "- every item has a curated.json entry with verified licences, committed in that repo with `.venv/bin/python -m pytest -q` green.",
+    "- every item has a data/curated/ entry with verified licences, committed in that repo with `.venv/bin/python -m pytest -q` green.",
     `- every installable item I picked shows its alternative under \`alternative.installed\` in \`${SCAN}\`.`,
     "## verify",
     `On this machine, from ${REPO}: \`${SCAN} | jq '.items[] | select(.verdict != "foss") | {id, alternative}'\`.`,

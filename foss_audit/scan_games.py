@@ -1,6 +1,6 @@
 """Scan Wine's Program Files and the Waydroid image (Steam is scan_steam.py).
 
-Neither records a license, so both are "nonfree" until data/curated.json says
+Neither records a license, so both are "nonfree" until data/curated/ says
 otherwise.
 """
 

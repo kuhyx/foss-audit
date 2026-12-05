@@ -56,4 +56,4 @@ def test_curated_image_skips_the_lookup(monkeypatch: pytest.MonkeyPatch) -> None
     install(monkeypatch, FakeDocker([row("gitlab/gitlab-ce", "latest", "aaa")], labels))
     (item,) = scan_docker.scan_docker()
     assert asked == []
-    assert item.license == ""  # curated.json settles it later, apply()
+    assert item.license == ""  # data/curated/ settles it later, apply()

@@ -21,5 +21,8 @@
 
 - `foss_audit/`: stdlib-only Python scanner and HTTP API (`DOCS-api-contract.md`)
 - `fixtures/e2e_scan.json`: small deterministic scan for the e2e (real rows + a 3-item npm @scope group + one unranked row)
-- `data/curated.json`: hand-verified verdicts and FOSS alternatives (fnmatch globs; `null` means no alternative)
+- `data/curated/`: hand-verified verdicts and FOSS alternatives (fnmatch globs; `null` means no alternative), split into
+  files of at most 15000 bytes (`10-verdicts-NN`, `20-alternatives-NN`, `30-banned`, `40-ranking`). `foss_audit/curated_files.py`
+  merges every `*.json` in filename order, so glob order (first match wins) runs across files; a full file gets a new
+  `-NN` part rather than growing past the cap
 - `src/`: Astro UI, custom elements (`DOCS-ui-contract.md`); `run.sh` starts both halves

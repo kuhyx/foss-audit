@@ -101,7 +101,7 @@ def test_groups_tags_batches_inspect_and_skips_own(docker: None, monkeypatch: py
     assert (kafka.source, kafka.id) == ("docker", "docker:confluentinc/cp-kafka")
     assert kafka.version == "7.3.2, latest"
     assert kafka.removeCommand == "docker rmi confluentinc/cp-kafka:7.3.2 confluentinc/cp-kafka:latest"
-    assert (kafka.verdict, kafka.license) == ("nonfree", "")  # no label: curated.json decides
+    assert (kafka.verdict, kafka.license) == ("nonfree", "")  # no label: data/curated/ decides
     ag = items["adguard/adguardhome"]
     assert ag.version == "latest, stable"
     assert (ag.verdict, ag.license, ag.url) == (
