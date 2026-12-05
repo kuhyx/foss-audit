@@ -39,7 +39,7 @@ describe("summary-view", () => {
   it("shows the headline split and verdict tiles that sum to the scan", () => {
     showScan("summary");
     mount("summary-view");
-    expect(screen.getByRole("img", { name: "44.4% free" })).toBeInTheDocument();
+    expect(screen.getByRole("img", { name: "44.44% free" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "4 free" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "5 not free" })).toBeInTheDocument();
     expect(screen.getByTestId("count-nonfree")).toHaveTextContent("5");
