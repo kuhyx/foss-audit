@@ -6,7 +6,7 @@ from Steam's app cache, the install root's own LICENSE files (Proton's BSD),
 and the free components a game bundles in a `licenses/` folder. Offline on
 purpose: the store site is blocked in /etc/hosts.
 
-Each folder in ~/.steam/steam/compatibilitytools.d (GE-Proton, proton-cachyos)
+Each folder in ~/.local/share/Steam/compatibilitytools.d (GE-Proton, proton-cachyos)
 is a Steam compat tool and an item here too; the user-app scanner skips it. The
 id is the folder name, never the display name, which embeds the version.
 """
@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import re
 import shlex
+import shutil
 from collections import defaultdict
 from pathlib import Path
 
@@ -24,7 +25,7 @@ from foss_audit.own_license import LICENSE_FILE, TEXT_IDS, identify
 from foss_audit.steam_appinfo import eulas_for
 
 STEAM_APPS = Path.home() / ".local/share/Steam/steamapps"
-COMPAT_TOOLS = Path.home() / ".steam/steam/compatibilitytools.d"
+COMPAT_TOOLS = STEAM_APPS.parent / "compatibilitytools.d"
 NO_TOOL_LICENSE = "no license file shipped (proprietary unless curated)"
 ACF_FIELD = re.compile(r'^\s*"(name|appid|buildid|installdir)"\s+"([^"]*)"', re.MULTILINE)
 SSA = "LicenseRef-Steam-Subscriber-Agreement"
@@ -76,6 +77,25 @@ def tool_version(tool: Path) -> str | None:
     return fields[-1] if fields else None
 
 
+def steam_client() -> bool:
+    """Whether the Steam client is on PATH (pacman `steam` can be gone while the library stays)."""
+    return shutil.which("steam") is not None
+
+
+def remove_command(appid: str, installdir: str, stem: str) -> str:
+    """The client's uninstall when it is installed, else rm of what that uninstall deletes:
+    game folder, manifest (and .bak), Proton prefix, shader cache and workshop content."""
+    if steam_client() and appid.isdigit():
+        return f"steam steam://uninstall/{appid}"
+    paths = [STEAM_APPS / f"{stem}.acf", STEAM_APPS / f"{stem}.acf.bak"]
+    paths += [STEAM_APPS / "common" / installdir] if installdir else []
+    if appid.isdigit():
+        paths += [STEAM_APPS / sub / appid for sub in ("compatdata", "shadercache", "workshop/content")]
+        paths.append(STEAM_APPS / f"workshop/appworkshop_{appid}.acf")
+    found = [p for p in paths if p.exists()]
+    return "rm -rf " + " ".join(shlex.quote(str(p)) for p in found)
+
+
 def scan_compat_tools() -> list[Item]:
     """One Item per compat tool folder; Steam does not ship these, so no Subscriber Agreement."""
     items = []
@@ -124,7 +144,7 @@ def scan_steam() -> list[Item]:
                 reason="Steam app (proprietary unless curated)",
                 note="; ".join(n for n in notes if n),
                 url=f"https://store.steampowered.com/app/{appid}",
-                removeCommand=f"steam steam://uninstall/{appid}",
+                removeCommand=remove_command(appid, fields.get("installdir", ""), fields["_stem"]),
             ),
         )
     return items + scan_compat_tools()

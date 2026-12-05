@@ -26,7 +26,8 @@ def steam(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     return tmp_path
 
 
-def test_licenses_eula_and_bundled_parts(steam: Path) -> None:
+def test_licenses_eula_and_bundled_parts(steam: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(scan_steam, "steam_client", lambda: True)
     (steam / "appmanifest_7.acf").write_text(acf("7", "Game", "Game"))
     (steam / "appmanifest_8.acf").write_text(acf("8", "Proton", "Proton"))
     (steam / "appmanifest_9.acf").write_text(acf("9", "Gone", "Gone"))
@@ -60,6 +61,32 @@ def test_licenses_eula_and_bundled_parts(steam: Path) -> None:
     assert by["Proton"].note == ""
     assert (by["Gone"].license, by["Gone"].note) == ("LicenseRef-Steam-Subscriber-Agreement", "")
     assert by["appmanifest_1"].license == "LicenseRef-Steam-Subscriber-Agreement"
+
+
+def test_without_the_client_remove_deletes_what_its_uninstall_would(
+    steam: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(scan_steam.shutil, "which", lambda _: None)
+    (steam / "appmanifest_7.acf").write_text(acf("7", "Game", "My Game"))
+    (steam / "appmanifest_7.acf.bak").write_text("")
+    (steam / "appmanifest_8.acf").write_text(acf("8", "Bare", None))
+    (steam / "appmanifest_x.acf").write_text("garbage")
+    for sub in ("common/My Game", "compatdata/7", "shadercache/7", "workshop/content/7"):
+        (steam / sub).mkdir(parents=True)
+    (steam / "workshop/appworkshop_7.acf").write_text("")
+    by = {i.name: i.removeCommand for i in scan_steam.scan_steam()}
+    assert by["Game"] == (
+        f"rm -rf {steam}/appmanifest_7.acf {steam}/appmanifest_7.acf.bak '{steam}/common/My Game' "
+        f"{steam}/compatdata/7 {steam}/shadercache/7 {steam}/workshop/content/7 "
+        f"{steam}/workshop/appworkshop_7.acf"
+    )
+    assert by["Bare"] == f"rm -rf {steam}/appmanifest_8.acf"
+    assert by["appmanifest_x"] == f"rm -rf {steam}/appmanifest_x.acf"
+
+
+def test_steam_client_is_looked_up_on_path(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(scan_steam.shutil, "which", lambda name: f"/usr/bin/{name}")
+    assert scan_steam.steam_client()
 
 
 def test_no_manifests_skips_the_cache(steam: Path, monkeypatch: pytest.MonkeyPatch) -> None:
