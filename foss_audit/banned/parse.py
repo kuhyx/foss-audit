@@ -11,6 +11,8 @@ import shlex
 from dataclasses import dataclass, field
 from pathlib import Path
 
+from foss_audit.banned import where
+
 PIP_LIKE = {"pip", "uv", "pipx", "poetry"}
 PACMAN_LIKE = {"pacman", "yay", "paru"}
 # Options that swallow the next token (union over pip, uv, pipx, poetry).
@@ -91,7 +93,16 @@ VALUE_OPTS = frozenset(
     ]
 )
 SPEC_OPTS = frozenset({"--with", "--from", "--with-editable"})
-FILE_OPTS = frozenset({"-r", "--requirement", "--with-requirements"})
+# Options whose value is a path the call reads: requirements files, editable dirs, the project dir.
+PATH_OPTS = {
+    "-r": "files",
+    "--requirement": "files",
+    "--with-requirements": "files",
+    "-e": "editables",
+    "--editable": "editables",
+    "--project": "project",
+    "--directory": "project",
+}
 SHORT_ATTACHED = frozenset({"-r", "-i", "-c", "-e", "-t", "-f", "-C", "-p", "-P"})
 LONG_OPS = {
     "--sync": "S",
@@ -183,6 +194,8 @@ class Request:
 
     names: list[str] = field(default_factory=list)
     indexes: list[str] = field(default_factory=list)
+    # Project dirs the call installs (uv sync/run/add, poetry install/add, pip install . / -e .).
+    projects: list[str] = field(default_factory=list)
 
 
 def program(token: str) -> str:
@@ -237,7 +250,7 @@ def parse_pip_like(manager: str, argv: list[str], cwd: str = ".") -> Request:
     """Names and index URLs of pip/uv/pipx/poetry install-type calls; empty for other subcommands."""
     words: list[str] = []
     req = Request()
-    files: list[str] = []
+    paths: dict[str, list[str]] = {"files": [], "editables": [], "project": []}
     it = iter(range(len(argv)))
     for i in it:
         tok = argv[i]
@@ -256,8 +269,10 @@ def parse_pip_like(manager: str, argv: list[str], cwd: str = ".") -> Request:
             req.indexes.append("torch-backend:cpu")
         elif key in SPEC_OPTS:
             req.names += [n for s in val.split(",") if (n := spec_name(s))]
-        elif key in FILE_OPTS:
-            files.append(val)
+        elif key in PATH_OPTS:
+            paths[PATH_OPTS[key]].append(val)
+    files = paths["files"]
+    req.projects += where.synced(manager, words, argv, cwd, (paths["project"] or [""])[-1])
     span = installs(manager, words)
     if span is None:
         return req
@@ -270,6 +285,9 @@ def parse_pip_like(manager: str, argv: list[str], cwd: str = ".") -> Request:
         chosen = []
     req.names += [n for w in chosen if (n := spec_name(w))]
     req.names += [n for f in files for n in requirement_names(f, cwd)]
+    # `pip install .[ml]`, `-e ../x`: a local project path installs what that project declares.
+    local = [p for p in [*chosen, *paths["editables"]] if spec_name(p) is None]
+    req.projects += where.installed_from(cwd, local)
     return req
 
 
