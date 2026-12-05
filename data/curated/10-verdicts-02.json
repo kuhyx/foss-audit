@@ -286,6 +286,10 @@
       "foss",
       "PostgreSQL License: LICENSE of github.com/pgadmin-org/pgadmin4 ('released under the PostgreSQL licence', pushed 2026-11-20); the image has no license label. Checked 2026-11-20",
       "PostgreSQL"
+    ],
+    "glmark2": [
+      "foss",
+      "GPL-3.0 (upstream COPYING) plus SGI-OpenGL for the 'ideas' scene: COPYING.SGI is the 1993 GLUT demo notice (use, copy, modify, distribute for any purpose), not the non-free SGI-B 1.x (manually verified custom license)"
     ]
   }
 }
