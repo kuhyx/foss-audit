@@ -41,7 +41,7 @@ from foss_audit import (
 from foss_audit.banned import walk as banned_walk
 from foss_audit.banned.rules import Banned, BannedConfigError
 from foss_audit.curated import Curated, apply
-from foss_audit.model import BANNED_VERDICT, Item, ScanError
+from foss_audit.model import Item, ScanError
 from foss_audit.progress import ScanProgress
 from foss_audit.scan_runner import run_sources
 
@@ -90,7 +90,6 @@ def banned_present(
     flagged = {e["itemId"]: e for e in present if "itemId" in e}
     for item in items:
         if item.id in flagged:
-            item.verdict = BANNED_VERDICT
             item.note = f"BANNED ({flagged[item.id]['rule']}): reinstalled, see data/curated.json banned"
     return present
 

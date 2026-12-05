@@ -140,8 +140,12 @@ def test_scan_flags_items_and_strict_exits_2(
     monkeypatch.setattr(scan, "HOME", home)
 
     result = scan.run_scan({"pip-cache": scanned_items})
-    flagged = {i["id"]: i["verdict"] for i in result["items"]}
-    assert flagged == {"pip-cache:nvidia-nvtx": "Banned: reinstalled", "pacman:vim": "foss"}
+    verdicts = {i["id"]: i["verdict"] for i in result["items"]}
+    # the ban never replaces the license verdict
+    assert verdicts == {"pip-cache:nvidia-nvtx": "nonfree", "pacman:vim": "foss"}
+    reasons = {i["id"]: i["reason"] for i in result["items"]}
+    assert reasons["pip-cache:nvidia-nvtx"].startswith("BANNED (")
+    assert "BANNED" not in reasons["pacman:vim"]
     assert {e["kind"] for e in result["banned_present"]} == {"venv", "item:pip-cache"}
     assert "banned present: 2" in scan.summary(result)
     monkeypatch.setattr(scan, "run_scan", lambda progress=None, full=False: result)

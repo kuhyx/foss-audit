@@ -33,9 +33,8 @@ Source = Literal[
     "cargo-cache",
     "pip-cache",
 ]
-# "Banned: reinstalled" is set by the scan, after curating, on a package the ban list refuses.
-Verdict = Literal["foss", "foss-partial", "nonfree", "Banned: reinstalled"]
-BANNED_VERDICT: Verdict = "Banned: reinstalled"
+# The license verdict only. A banned package keeps it; the ban shows in the note and `banned_present`.
+Verdict = Literal["foss", "foss-partial", "nonfree"]
 # Verdicts that get a curated FOSS alternative attached (not the "free" headline).
 NEEDS_ALTERNATIVE: frozenset[str] = frozenset({"nonfree", "foss-partial"})
 # No license grant at all is "all rights reserved", even for public code.
