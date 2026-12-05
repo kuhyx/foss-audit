@@ -22,7 +22,7 @@ button reruns it).
   installed, with a copy-to-clipboard removal command. The UI never runs
   commands itself.
 
-API: `DOCS-api-contract.md`. Dev commands: `CLAUDE.md`.
+API: `DOCS-api-contract.md` (per-source notes: `DOCS-sources.md`). Dev commands: `CLAUDE.md`.
 
 ## Banned packages
 
@@ -30,3 +30,7 @@ API: `DOCS-api-contract.md`. Dev commands: `CLAUDE.md`.
 shims, the Claude Bash hook, the pacman hook and the scan all read it. `python -m foss_audit.banned --help` shows
 `check`, `approve` (typed name, real terminal, one package, one hour), `ban`, `install` and `print-pacman-hook`.
 `python -m foss_audit.scan --strict` prints the same JSON and exits 2 while `banned_present` is not empty.
+Project syncs count too: `uv sync`/`run`/`add`, `poetry install`/`add` and `pip install .`/`-e .` are checked
+against every package the project's pyproject declares (all extras and groups) and its `uv.lock`/`poetry.lock`
+pins, so a project needing torch must name the CPU index in `[tool.uv.index]` (uv) or on the command line (pip).
+Nothing is enforced until `install` has run (and the pacman hook was copied to /etc). The scan also walks `~/vendor`.

@@ -8,12 +8,11 @@ from __future__ import annotations
 import json
 import os
 import re
-import tomllib
 from collections.abc import Iterator
 from pathlib import Path
-from typing import Any
 
-from foss_audit.banned.parse import requirement_names, spec_name
+from foss_audit.banned.parse import requirement_names
+from foss_audit.banned.project import toml_names
 from foss_audit.banned.rules import Banned, norm
 from foss_audit.model import Item
 
@@ -71,24 +70,6 @@ def venv_dists(venv: Path) -> Iterator[tuple[str, str]]:
             found = DIST_INFO.match(entry_name)
             if found:
                 yield found["name"], found["version"]
-
-
-def toml_names(path: Path) -> list[str]:
-    """Package names a lockfile lists or a pyproject declares."""
-    data = tomllib.loads(path.read_text())
-    if path.name != "pyproject.toml":
-        return [str(p["name"]) for p in data.get("package", []) if "name" in p]
-    project = data.get("project", {})
-    specs: list[Any] = list(project.get("dependencies", []))
-    for group in (project.get("optional-dependencies", {}), data.get("dependency-groups", {})):
-        specs += [s for items in group.values() for s in items]
-    poetry = data.get("tool", {}).get("poetry", {})
-    specs += list(poetry.get("dependencies", {})) + list(
-        data.get("tool", {}).get("uv", {}).get("dev-dependencies", [])
-    )
-    for group in poetry.get("group", {}).values():
-        specs += list(group.get("dependencies", {}))
-    return [n for s in specs if isinstance(s, str) and (n := spec_name(s))]
 
 
 def manifest_names(path: Path) -> list[str]:
@@ -178,6 +159,7 @@ def find_present(banned: Banned, home: Path, items: list[Item]) -> list[dict[str
     """Every banned package found on the machine, sorted and without repeats."""
     roots = [
         home / "src",
+        home / "vendor",  # third-party checkouts with their own venvs (kev, Mapperatorinator)
         home / ".local/share/pipx/venvs",
         home / ".local/share/uv/tools",
         home / ".virtualenvs",

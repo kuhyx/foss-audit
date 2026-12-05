@@ -8,7 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from foss_audit.banned import approvals, parse
+from foss_audit.banned import approvals, parse, project
 from foss_audit.banned.rules import Banned, Block
 
 RULE = "=" * 78
@@ -56,11 +56,12 @@ def request_indexes(
     if env.get("UV_TORCH_BACKEND") == "cpu":
         indexes.append("torch-backend:cpu")
     if manager == "uv" and banned.torch.cpu_index:
-        try:
-            if banned.torch.cpu_index in Path(cwd, "pyproject.toml").read_text():
-                indexes.append(banned.torch.cpu_index)
-        except OSError:
-            pass
+        for project in dict.fromkeys([cwd, *req.projects]):
+            try:
+                if banned.torch.cpu_index in Path(project, "pyproject.toml").read_text():
+                    indexes.append(banned.torch.cpu_index)
+            except OSError:
+                pass
     return indexes
 
 
@@ -70,7 +71,7 @@ def unapproved(
     """Blocks of every invocation that have no live approval."""
     found: list[Block] = []
     for inv in invocations:
-        req = parse.request_for(inv, cwd)
+        req = project.expand(parse.request_for(inv, cwd))
         blocks = banned.blocks(req.names, request_indexes(inv.manager, req, cwd, banned, env), inv.manager)
         found += [b for b in blocks if not approvals.approved(b.pkg, log)]
     return with_command(banned, list({b.pkg: b for b in found}.values()))
