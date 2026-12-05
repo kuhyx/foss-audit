@@ -17,10 +17,14 @@ SHIM = """#!/bin/bash
 # foss-audit banned-package shim for {name} (written by `python -m foss_audit.banned install`).
 # Fails CLOSED: if the checker is broken, {name} does not run.
 here=$(cd "$(dirname "${{BASH_SOURCE[0]}}")" && pwd -P)
+# pyenv's shim resolves {name} back to THIS shim (pyenv-which), so taking it as
+# "real" loops forever: 366 stacked pip processes on 2026-12-05. Skip it.
+pyenv_shims=$(cd "${{PYENV_ROOT:-$HOME/.pyenv}}/shims" 2>/dev/null && pwd -P)
 real=""
 IFS=: read -ra dirs <<<"$PATH"
 for d in "${{dirs[@]}}"; do
-    [[ -n "$d" && "$(cd "$d" 2>/dev/null && pwd -P)" != "$here" && -x "$d/{name}" && ! -d "$d/{name}" ]] && {{ real="$d/{name}"; break; }}
+    resolved=$(cd "$d" 2>/dev/null && pwd -P)
+    [[ -n "$d" && "$resolved" != "$here" && ( -z "$pyenv_shims" || "$resolved" != "$pyenv_shims" ) && -x "$d/{name}" && ! -d "$d/{name}" ]] && {{ real="$d/{name}"; break; }}
 done
 [[ -n "$real" ]] || {{ echo "foss-audit shim: no real {name} on PATH" >&2; exit 127; }}
 PYTHONPATH={repo} /usr/bin/python3 -m foss_audit.banned check {name} -- "$@"
