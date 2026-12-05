@@ -241,3 +241,29 @@ def test_local_bin_symlink_into_versions_dir_takes_the_version(home: Path) -> No
     plain.mkdir(parents=True)
     (bin_dir / "vdir").symlink_to(plain)
     assert scan_misc.version_from_link(bin_dir / "vdir") is None
+
+
+def test_local_bin_wrapper_takes_its_checkout_license(home: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(scan_misc, "script_owners", dict)
+    bin_dir = home / ".local/bin"
+    bin_dir.mkdir(parents=True)
+    repo = make_repo(home / "src/lens")
+    (repo / "lens.py").write_text("")
+    foreign = make_repo(
+        home / "vendor/other", remote="https://github.com/someone/other.git", license_text=None
+    )
+    (foreign / "run.sh").write_text("")
+    (bin_dir / "lens").write_text(f'#!/bin/sh\nexec python3 -I {repo}/lens.py "$@"\n')
+    lens_home = '#!/bin/sh\n# exec nothing here\nexec python3 "$HOME/src/lens/lens.py"\n'
+    (bin_dir / "lens-home").write_text(lens_home)
+    (bin_dir / "other").write_text('#!/bin/sh\nexec "bad quote\nexec sh ~/vendor/other/run.sh\n')
+    (bin_dir / "stray").write_text("#!/bin/sh\nexec /usr/bin/true /nonexistent\n")
+    by = {i.name: i for i in scan_misc.scan_local_bin()}
+    for name in ("lens", "lens-home"):
+        item = by[name]
+        assert (item.verdict, item.license, item.own, item.loose) == ("foss", "MIT", True, False)
+        assert item.reason == f"wrapper, execs {repo / 'lens.py'}"
+    other = by["other"]
+    assert (other.verdict, other.own, other.loose) == ("nonfree", False, False)
+    assert other.reason.startswith(f"wrapper, execs {foreign / 'run.sh'}; ")
+    assert (by["stray"].own, by["stray"].loose) == (True, True)

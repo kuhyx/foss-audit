@@ -14,6 +14,7 @@ import subprocess
 from pathlib import Path
 
 from foss_audit.cited_terms import cited_item, is_elf
+from foss_audit.exec_wrapper import wrapper_item
 from foss_audit.go_buildinfo import go_checkout
 from foss_audit.licenses import classify_text
 from foss_audit.local_bin_remove import bin_remove
@@ -213,10 +214,12 @@ def classify_local_bin(path: Path, owners: dict[str, Path]) -> Item | None:
     if cited is not None or path.is_symlink():
         return cited or from_checkout(path.name, "local-bin", target, link)
     # A hand-placed script is kuhy's own; a native binary is someone else's.
-    # A pnpm-generated shim is licensed by the package it execs.
+    # A pnpm-generated shim is licensed by the package it execs, a wrapper
+    # by the checkout holding the file it execs.
     script = target.is_file() and not is_elf(target)
     kind = "script" if script else "binary"
-    return (pnpm_item(path, target) if script else None) or unknown(
+    traced = (pnpm_item(path, target) or wrapper_item(path, target, HOME)) if script else None
+    return traced or unknown(
         path.name, "local-bin", reason=f"{kind} in ~/.local/bin; {NO_LICENSE}", own=script, loose=True
     )
 

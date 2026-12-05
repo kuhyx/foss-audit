@@ -20,6 +20,9 @@ pnpm global shims in `~/.local/bin` (a non-ELF `sh` file whose `exec` line runs
 `"$basedir…/…/node_modules/<pkg>/…"`) are traced to that package and licensed by its
 `package.json` / LICENSE: `own=false`, `loose=false`, reason `pnpm shim -> <package dir>`.
 
+Other `~/.local/bin` scripts whose `exec` line names a file (absolute, `~/` or `$HOME/`) inside a git
+checkout are licensed by that checkout: `own` when it is kuhy's, `loose=false`, reason `wrapper, execs <file>`.
+
 A `~/.local/bin` symlink into a `.../versions/<ver>` path (claude's native install) takes `<ver>` as its `version` when the scanner found none.
 
 Native `~/.local/bin` binaries that name their own terms (claude: "Anthropic's
