@@ -81,17 +81,34 @@ check_node() {
 # run-scoped corepack shim, so a wrong-major pnpm earlier on PATH can never
 # touch node_modules (ERR_PNPM_ABORTED_REMOVE_MODULES_DIR_NO_TTY).
 
+# Node 25 and later no longer bundle corepack, so the newest node can come
+# without one. corepack is plain JS that runs on the chosen node, so borrow the
+# one from another node install (newest first) before giving up.
+find_corepack() {
+    local candidate
+    command -v corepack 2>/dev/null && return 0
+    for candidate in $(list_node_candidates); do
+        candidate="$(dirname "$candidate")/corepack"
+        if [[ -x "$candidate" ]]; then
+            printf '%s\n' "$candidate"
+            return 0
+        fi
+    done
+    return 1
+}
+
 setup_pnpm() {
-    command -v corepack >/dev/null 2>&1 \
-        || die "corepack not found; it ships with Node >= ${REQUIRED_NODE_MAJOR}"
+    local corepack_bin
+    corepack_bin="$(find_corepack)" \
+        || die "corepack not found (Node >= 25 no longer ships it); run: sudo pacman -S corepack"
     COREPACK_SHIM_DIR="$(mktemp -d)"
-    corepack enable --install-directory "$COREPACK_SHIM_DIR" pnpm \
+    "$corepack_bin" enable --install-directory "$COREPACK_SHIM_DIR" pnpm \
         || die "could not enable pnpm via corepack"
     PATH="${COREPACK_SHIM_DIR}:${PATH}"
     export PATH
     hash -r 2>/dev/null || true
     export COREPACK_ENABLE_DOWNLOAD_PROMPT=0
-    corepack install >/dev/null 2>&1 || true
+    "$corepack_bin" install >/dev/null 2>&1 || true
     echo "==> Using pnpm $(pnpm --version) (pinned in package.json)"
 }
 
