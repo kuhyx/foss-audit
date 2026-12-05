@@ -70,3 +70,30 @@ def test_shim_runs_the_real_binary_and_fails_closed(tmp_path: Path) -> None:
     broken = pip("install", "requests")
     assert broken.returncode == 3 and "REAL" not in broken.stdout
     assert "failing closed" in broken.stderr
+
+
+def test_shim_skips_pyenv_shims(tmp_path: Path) -> None:
+    """pyenv's shim resolves pip back to ours: taking it as real loops forever."""
+    install.run(REPO, base=tmp_path)
+    shims = tmp_path / ".local/share/foss-audit/shims"
+    pyenv_shims = tmp_path / "pyenv/shims"
+    real = tmp_path / "real"
+    for folder, body in ((pyenv_shims, "echo PYENV"), (real, 'echo REAL "$@"')):
+        folder.mkdir(parents=True)
+        (folder / "pip").write_text(f"#!/bin/bash\n{body}\n")
+        (folder / "pip").chmod(0o755)
+    env = {
+        **os.environ,
+        "PATH": f"{shims}:{pyenv_shims}:{real}:/usr/bin:/bin",
+        "PYENV_ROOT": str(tmp_path / "pyenv"),
+    }
+    done = subprocess.run(
+        [str(shims / "pip"), "install", "requests"],
+        env=env,
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        stdin=subprocess.DEVNULL,
+        check=False,
+    )
+    assert (done.returncode, done.stdout) == (0, "REAL install requests\n")
