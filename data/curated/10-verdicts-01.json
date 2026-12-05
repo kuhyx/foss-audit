@@ -77,6 +77,10 @@
       "nonfree",
       "firmware blob: AMD LICENSE.amdgpu and LICENSE.amdisp: binary-only redistribution, no reverse engineering (https://gitlab.com/kernel-firmware/linux-firmware/-/blob/main/LICENSES/LICENSE.amdgpu, checked 2026-11-22)"
     ],
+    "linux-firmware-nvidia": [
+      "nonfree",
+      "firmware blob: NVIDIA LICENCE.nvidia (License For Customer Use of NVIDIA Software): redistribution only unmodified, no reverse engineering (shipped /usr/share/licenses/linux-firmware-nvidia/LICENCE.nvidia, checked 2026-12-05)"
+    ],
     "linux-firmware-realtek": [
       "nonfree",
       "firmware blob: Realtek LICENSE.r8169 (rtl_nic) and LICENCE.rtlwifi_firmware.txt: redistribution of the binary unmodified, with the notice (https://gitlab.com/kernel-firmware/linux-firmware/-/blob/main/LICENSES/LICENSE.r8169, checked 2026-11-22)"
