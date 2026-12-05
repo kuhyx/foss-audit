@@ -22,13 +22,32 @@
     },
     "linux-firmware-amdgpu": {
       "names": [
-        "Nothing, with the iGPU off: the only connected output is HDMI on the RTX 3090 (card2-HDMI-A-2), so disabling the Radeon 610M in the ASRock BIOS leaves amdgpu nothing to start (checked 2026-12-05)"
+        "Nothing, with the iGPU off: the only connected output is HDMI on the RTX 3090 (card2-HDMI-A-2), so disabling the Radeon 610M in the ASRock BIOS leaves amdgpu nothing to start (checked 2026-12-05)",
+        "GPU ranking, most free first (closed firmware each loads via its free kernel driver; every card also has a closed video BIOS in flash, which pacman never sees; checked 2026-12-05):",
+        "1. Server-board graphics (ASPEED, Matrox; ast / mgag200): none (ast only for one rare DisplayPort chip). Basic 2D, no 3D or games",
+        "2. NVIDIA GTX 600/700 and older (nouveau): none, nouveau runs its own free firmware. Very slow, about 12 years old; NVK on them not checked",
+        "3. Older AMD, HD 2000 to HD 7000 era (radeon): picture without firmware; 3D acceleration needs 232 files",
+        "4. Intel iGPUs and Arc (i915 / xe + Mesa): 42 to 59 files (GuC/HuC/DMC); older iGPUs need little or none, Arc requires GuC",
+        "5. NVIDIA GTX 900/1000 (nouveau): picture without firmware; acceleration needs small signed NVIDIA blobs, and the card stays at slow boot clocks",
+        "6. AMD Radeon, 2012 onwards, incl. the 610M iGPU and an RX 9070 XT (amdgpu + Mesa): 725 files in this package, required even for a picture. Best balance for gaming: fully free drivers, this firmware the only cost",
+        "7. NVIDIA RTX 20/30/40/50, incl. the 3090 (nouveau + NVK): one large GSP blob from linux-firmware-nvidia, required; it runs much of the driver on the card"
       ],
       "candidates": [],
       "fit": "partial",
       "effort": "XL",
       "effortReason": "GPU firmware (PSP, SMU, DMCUB, VCN, MES) is AMD-signed and checked by the GPU's own security processor; no free replacement exists or is in progress. Current projects only analyse it (bc250-collective SMU reverse engineering, PSPTool) or rewrite the host driver and still load AMD's files (amdgpu-rs) (checked 2026-12-05)",
       "lockIn": "Today only the Radeon 610M uses it (PSP 13.0.0, SMU 84.79.223, DMUB and VCN logged at boot); turning the iGPU off loses its video decode and compute. On the AMD-GPU route for nvidia-utils (RX 9070 XT) it becomes mandatory: amd-ucode + this + whence is the floor for any modern x86 desktop, since every current GPU (AMD, NVIDIA GSP, Intel GuC/HuC) loads signed firmware"
+    },
+    "linux-firmware-nvidia": {
+      "names": [
+        "Nothing on the RX 9070 XT route: amdgpu never loads it, so it leaves with nvidia-utils (linux-firmware-amdgpu becomes mandatory instead)",
+        "The proprietary NVIDIA driver (nvidia-open-dkms + nvidia-utils): needs no package from here because nvidia-utils ships its own GSP blob, so it is no freer"
+      ],
+      "candidates": [],
+      "fit": "partial",
+      "effort": "S",
+      "effortReason": "Removal is one pacman -Rns once the 3090 is gone or NVK is dropped; nothing to build. No free GSP firmware exists, and without GSP nouveau has no accelerated path on Ampere: the 3090 would get a picture but no 3D (21 ga102 files listed by nouveau; checked 2026-12-05)",
+      "lockIn": "Installed 2026-12-05 for the NVK test boot only; the running NVIDIA driver does not load it. While NVK on the 3090 is the driver it is mandatory; every route keeps one closed GPU blob (this, nvidia-utils' copy, or linux-firmware-amdgpu)"
     },
     "linux-firmware-realtek": {
       "names": [
