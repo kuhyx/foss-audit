@@ -67,7 +67,7 @@ def test_load_reads_real_file(tmp_path: Path) -> None:
     custom = tmp_path / "c.json"
     custom.write_text(json.dumps({"verdicts": {"a*": ["foss", "x"]}, "alternatives": {}}))
     assert Curated.load(custom).verdict_for("abc") == ["foss", "x"]
-    assert CURATED_PATH.name == "curated.json"
+    assert CURATED_PATH.name == "curated" and CURATED_PATH.is_dir()
 
 
 def test_item_json_has_id_first() -> None:

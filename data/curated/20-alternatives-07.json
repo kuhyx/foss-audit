@@ -1,0 +1,181 @@
+{
+  "alternatives": {
+    "memstack-skill-loader": {
+      "names": [
+        "Claude Code skills (built in)"
+      ],
+      "candidates": [],
+      "fit": "good",
+      "effort": "S",
+      "effortReason": "A skill loader is a small script",
+      "lockIn": ""
+    },
+    "linux-firmware-amd": {
+      "names": [
+        "Nothing to replace: no loaded module uses these files here. ccp lists amd_sev_fam19h_*.sbin but kvm_amd reports sev=N and the CPU has no sev flag; amdtee, amdxdna, amd_pmf and snd_sof_amd are not loaded (checked 2026-12-05)"
+      ],
+      "candidates": [],
+      "fit": "drop-in",
+      "effort": "S",
+      "effortReason": "Nothing to build: the SEV (EPYC), Ryzen AI NPU, AMD TEE/PMF and ACP7.x SOF audio blobs serve hardware a desktop 7900X3D on an ASRock B650M Pro RS does not have; no free firmware for them exists either (checked 2026-12-05)",
+      "lockIn": "None on this machine; it matters again only on a Ryzen AI laptop/APU (NPU, PMF, ACP7.x) or EPYC (SEV). linux-firmware-whence stays while -amdgpu or -realtek remain"
+    },
+    "linux-firmware-amdgpu": {
+      "names": [
+        "Nothing, with the iGPU off: the only connected output is HDMI on the RTX 3090 (card2-HDMI-A-2), so disabling the Radeon 610M in the ASRock BIOS leaves amdgpu nothing to start (checked 2026-12-05)"
+      ],
+      "candidates": [],
+      "fit": "partial",
+      "effort": "XL",
+      "effortReason": "GPU firmware (PSP, SMU, DMCUB, VCN, MES) is AMD-signed and checked by the GPU's own security processor; no free replacement exists or is in progress. Current projects only analyse it (bc250-collective SMU reverse engineering, PSPTool) or rewrite the host driver and still load AMD's files (amdgpu-rs) (checked 2026-12-05)",
+      "lockIn": "Today only the Radeon 610M uses it (PSP 13.0.0, SMU 84.79.223, DMUB and VCN logged at boot); turning the iGPU off loses its video decode and compute. On the AMD-GPU route for nvidia-utils (RX 9070 XT) it becomes mandatory: amd-ucode + this + whence is the floor for any modern x86 desktop, since every current GPU (AMD, NVIDIA GSP, Intel GuC/HuC) loads signed firmware"
+    },
+    "linux-firmware-realtek": {
+      "names": [
+        "Nothing (r8169 without the patch): r8169 loads rtl_nic/rtl8125b-2.fw only if present; rtl_request_firmware() returns void and r8169_apply_firmware() skips a missing file (torvalds/linux drivers/net/ethernet/realtek/r8169_main.c, GPL-2.0-only, checked 2026-12-05)",
+        "Intel I210 (1GbE, igb) or I226 (2.5GbE, igc) PCIe card: both in-kernel drivers are GPL v2 and declare no firmware files (modinfo -F firmware is empty); the card keeps its own closed firmware in NVM, so the OS loads no blob"
+      ],
+      "candidates": [],
+      "fit": "good",
+      "effort": "S",
+      "effortReason": "Nothing to build: the RTL8125B runs on r8169 without the PHY patch, or a ~EUR 30-60 Intel card replaces it (checked 2026-12-05)",
+      "lockIn": "ethtool shows rtl8125b-2_0.0.2 07/13/20 loaded on enp6s0, the only wired port. Without it you lose Realtek's PHY fixes (link stability quirks); the 2026-12-05 linux-libre test boot (/var/log/libre-check.txt) shows whether the link comes up without it"
+    },
+    "linux-firmware-whence": {
+      "names": [
+        "Nothing: it is the licence catalogue (WHENCE) for the linux-firmware-* split packages and leaves with the last of them"
+      ],
+      "candidates": [],
+      "fit": "none",
+      "effort": "XL",
+      "effortReason": "Text only, no code to replace; required by linux-firmware-amd, -amdgpu and -realtek (and -nvidia on the NVK route) (checked 2026-12-05)",
+      "lockIn": "Tied to linux-firmware-amdgpu: stays on the AMD-GPU route, and the NVK route adds linux-firmware-nvidia, which needs it too. Only iGPU off + -amd and -realtek dropped + the NVIDIA driver kept leaves nothing needing it"
+    },
+    "linux-firmware*": {
+      "names": [],
+      "candidates": [],
+      "fit": "none",
+      "effort": "XL",
+      "effortReason": "Device firmware",
+      "lockIn": "Closed on any hardware"
+    },
+    "amd-ucode": {
+      "names": [
+        "None on x86: every AMD and Intel CPU runs vendor-signed microcode. The only current desktop platform with fully open firmware and no microcode blob to load is POWER9 (Raptor Talos II / Blackbird; skiboot and hostboot are Apache-2.0 per their LICENCE files, skiboot last commit 2026-10-16), a full platform swap with no x86 games (checked 2026-12-05)"
+      ],
+      "candidates": [],
+      "fit": "none",
+      "effort": "XL",
+      "effortReason": "CPU microcode is AMD-signed and LICENSE.amd-ucode bans reverse engineering; no free x86 microcode exists. Open board firmware does not change that: Dasharo v0.9.0 (coreboot GPL-2.0 + AMD openSIL MIT, MSI PRO B850-P, 2026-07-30) still needs AMD's signed PSP/SMU firmware and boots only Phoenix APUs (Ryzen 8000G), not the 7900X3D; AMD targets openSIL production for Zen 6 (EPYC Venice 2026, Ryzen Medusa 1H 2027) (checked 2026-12-05)",
+      "lockIn": "Closed on any x86 CPU. The 2026-11-20 boot log shows it lifting the 7900X3D from 0x0a601206 to 0x0a60120a (mkinitcpio's microcode hook embeds it). Removing it frees nothing: the CPU then runs the older ASRock BIOS microcode, also AMD's, and gets fixes only with BIOS updates"
+    },
+    "xone-dongle-firmware": {
+      "names": [
+        "Bluetooth pad + xpadneo"
+      ],
+      "candidates": [
+        "xpadneo-dkms",
+        "xpadneo-dkms-git"
+      ],
+      "fit": "partial",
+      "effort": null,
+      "effortReason": "",
+      "lockIn": "Dongle firmware is Microsoft's"
+    },
+    "osu-lazer*": {
+      "names": [
+        "CC0 skins/samples (OpenGameArt, Freesound)"
+      ],
+      "candidates": [],
+      "fit": "good",
+      "effort": "M",
+      "effortReason": "Skinning work for a full CC0 resource set",
+      "lockIn": "NC only restricts commercial use"
+    },
+    "geoip": {
+      "names": [
+        "DB-IP Lite"
+      ],
+      "candidates": [],
+      "fit": "good",
+      "effort": "S",
+      "effortReason": "",
+      "lockIn": ""
+    },
+    "Steamworks Common Redistributables": {
+      "names": [
+        "Wine 11.22 (LGPL-2.1-or-later, release 2026-11-13): builtin replacement DLLs for most redistributable runtimes",
+        "DXVK 3.1.1 (Zlib, release 2026-09-15) and vkd3d-proton 3.1 (LGPL-2.1, release 2026-10-28): the Direct3D layers Proton ships",
+        "Wine-Mono 11.3.0 (MIT/LGPL mix, release 2026-08-17): replaces the .NET runtime",
+        "proton-cachyos-native installed by steam-game-installer (plain Windows games without anti-cheat or shared depots): with 228980 moved away and game 1201270 mapped to it, Steam launched the game and created no manifest or download for the redistributables"
+      ],
+      "candidates": [
+        "proton-cachyos-native",
+        "wine",
+        "wine-mono",
+        "dxvk-bin",
+        "vkd3d-proton-bin",
+        "Proton Experimental"
+      ],
+      "fit": "partial",
+      "effort": "S",
+      "effortReason": "Proton and Wine already carry free builds of these runtimes, and a game mapped to proton-cachyos-native and installed by steam-game-installer runs without 228980; only a game that insists on Microsoft's native DLLs still needs the originals (this machine, game 1201270, checked 2026-11-22)",
+      "lockIn": "Steam reinstalls it as a dependency of Windows games it installs itself; games with anti-cheat or shared depots still go through Steam's installer"
+    },
+    "Proton*": {
+      "names": [
+        "proton-cachyos-native cachyos-11.0-20261015-native installed by steam-game-installer (plain Windows games without anti-cheat or shared depots): a prebuilt WoW64 build that needs no lib32 packages, and its toolmanifest.vdf has no require_tool_appid, so no Steam Linux Runtime; still foss-partial (lsteamclient, protonfixes downloads, prebuilt binaries)",
+        "GE-Proton11-12 (same LICENSE and LICENSE.proton BSD-3-Clause layout as Valve's, release 2026-11-03): a community build of the same source, run as a Steam compatibility tool",
+        "proton-cachyos cachyos-11.0-20261015-slr (same licence layout, release 2026-10-20; its toolmanifest.vdf requires 4183110, Steam Linux Runtime 4.0)",
+        "Wine 11.22 (LGPL-2.1-or-later, release 2026-11-13) with DXVK 3.1.1 (Zlib, release 2026-09-15) and vkd3d-proton 3.1 (LGPL-2.1, release 2026-10-28): the pieces Proton bundles, usable without Steam"
+      ],
+      "candidates": [
+        "proton-cachyos-native",
+        "proton-ge-custom-bin",
+        "proton-cachyos",
+        "wine",
+        "dxvk-bin",
+        "vkd3d-proton-bin"
+      ],
+      "fit": "partial",
+      "effort": "S",
+      "effortReason": "Proven on this machine with game 1201270 (2026-11-22): Steam honours a per-game CompatToolMapping to proton-cachyos-native (compat_log showed only that tool), the game process shared the host mount namespace and mapped host /usr/lib/libc.so.6, libvulkan, the NVIDIA driver and DXVK d3d11.dll, and with 1493710 (Proton Experimental), 4183110 (Steam Linux Runtime 4.0) and 228980 (Redistributables) moved away Steam started, launched the game and created no manifest or download for them",
+      "lockIn": "The Steam client still launches it and runs its own helper in steamrt64/pv-runtime; Proton Experimental and the -slr variant require Steam Linux Runtime 4.0 (toolmanifest.vdf require_tool_appid 4183110), the native build does not; games with anti-cheat or shared depots stay on Steam's own Proton",
+      "onlySource": "steam"
+    },
+    "Steam Linux Runtime 4.0": {
+      "names": [
+        "Custom runtime from the ValveSoftware/steam-runtime scripts (MIT per COPYING, last push 2026-09-28, no releases) and docs/building-custom-runtime.md: assembled from Debian source packages",
+        "Wine 11.22 (LGPL-2.1-or-later, release 2026-11-13) with DXVK 3.1.1 (Zlib): runs Windows games on host libraries with no container",
+        "Host Arch libraries for native Linux games, with no runtime container",
+        "proton-cachyos-native installed by steam-game-installer (plain Windows games without anti-cheat or shared depots): runs on host libraries with no container; its toolmanifest.vdf has no require_tool_appid"
+      ],
+      "candidates": [
+        "proton-cachyos-native",
+        "wine",
+        "dxvk-bin"
+      ],
+      "fit": "partial",
+      "effort": "S",
+      "effortReason": "For Windows games, proven on this machine with game 1201270 (2026-11-22): mapped to proton-cachyos-native, the game shared the host mount namespace and, with 4183110 moved away, Steam started, launched it and did not reinstall the runtime; a native Linux game built for this runtime still needs it, and a self-built runtime is L work",
+      "lockIn": "Steam installs it as the base of Proton Experimental and the -slr proton-cachyos, and its own client helper still runs in the separate steamrt64/pv-runtime",
+      "onlySource": "steam"
+    },
+    "Steam Linux Runtime*": {
+      "names": [
+        "Custom runtime from the ValveSoftware/steam-runtime scripts (MIT per COPYING, last push 2026-09-28, no releases) and docs/building-custom-runtime.md: assembled from Debian source packages",
+        "Wine 11.22 (LGPL-2.1-or-later, release 2026-11-13) with DXVK 3.1.1 (Zlib): runs Windows games on host libraries with no container",
+        "Host Arch libraries for native Linux games, with no runtime container"
+      ],
+      "candidates": [
+        "wine",
+        "dxvk-bin"
+      ],
+      "fit": "partial",
+      "effort": "L",
+      "effortReason": "No ready free build of the container: you build and test a runtime yourself, and games compiled against Valve's runtime break on host libraries (checked 2026-11-22)",
+      "lockIn": "Steam installs it as the base of Proton Experimental and of native Linux games, and Valve's pressure-vessel containers expect it",
+      "onlySource": "steam"
+    }
+  }
+}

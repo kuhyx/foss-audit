@@ -1,0 +1,317 @@
+{
+  "_comment": "Human-verified verdicts and FOSS alternatives (research 2026-10-11). Keys are fnmatch globs on the item name, first match wins. 'candidates' are package/program names checked live to fill Alternative.installed.",
+  "verdicts": {
+    "jdk*-openjdk": [
+      "foss",
+      "OpenJDK: GPL-2.0 with Classpath exception; 'LicenseRef-Java' is only Arch's label"
+    ],
+    "jdk-openjdk": [
+      "foss",
+      "OpenJDK: GPL-2.0 with Classpath exception; 'LicenseRef-Java' is only Arch's label"
+    ],
+    "openjdk-*": [
+      "foss",
+      "OpenJDK: GPL-2.0 with Classpath exception"
+    ],
+    "mingw-w64-crt": [
+      "foss",
+      "COPYING.MinGW-w64*: ZPL-2.1 overall, BSD/MIT/public-domain parts; Arch labels it LicenseRef-custom"
+    ],
+    "mingw-w64-headers": [
+      "foss",
+      "COPYING.MinGW-w64*: ZPL-2.1 overall, BSD/MIT/public-domain parts; Arch labels it LicenseRef-custom"
+    ],
+    "mingw-w64-winpthreads": [
+      "foss",
+      "COPYING.MinGW-w64*: ZPL-2.1 overall, BSD/MIT/public-domain parts; Arch labels it LicenseRef-custom"
+    ],
+    "kernel-modules-hook": [
+      "foss",
+      "The Unlicense (upstream LICENSE, checked 2026-11-21); Arch spells it UNLICENSE. Upstream last pushed 2023-11 but the hook is tiny and Arch still ships it in extra"
+    ],
+    "gamescope": [
+      "foss",
+      "BSD-2-Clause; bundled ReShade effect compiler is BSD-3-Clause"
+    ],
+    "lib32-gamescope*": [
+      "foss",
+      "BSD-2-Clause; bundled ReShade effect compiler is BSD-3-Clause"
+    ],
+    "7zip": [
+      "foss-partial",
+      "LGPL/BSD, but the RAR decoder carries the unRAR restriction"
+    ],
+    "endless-sky": [
+      "foss-partial",
+      "GPL-3.0 code; a few landscape images use the non-free Unsplash License"
+    ],
+    "osu-lazer*": [
+      "foss-partial",
+      "Code MIT; osu-resources (skins, samples, fonts) CC-BY-NC-4.0"
+    ],
+    "libfdk-aac": [
+      "foss-partial",
+      "FSF: free 'as far as it goes', GPL-incompatible; Debian non-free"
+    ],
+    "intel-oneapi-umf": [
+      "foss",
+      "oneAPI Unified Memory Framework is open source"
+    ],
+    "xone-dongle-firmware": [
+      "nonfree",
+      "firmware blob: Xbox wireless dongle firmware extracted from Microsoft's driver"
+    ],
+    "amd-ucode": [
+      "nonfree",
+      "firmware blob: AMD LICENSE.amd-ucode: binary-only redistribution, no reverse engineering (https://gitlab.com/kernel-firmware/linux-firmware/-/blob/main/LICENSES/LICENSE.amd-ucode, checked 2026-11-22)"
+    ],
+    "nvidia-utils": [
+      "nonfree",
+      "firmware blob: NVIDIA Driver License Agreement: no reverse engineering, no modification (shipped copy of https://www.nvidia.com/en-us/drivers/nvidia-license/, checked 2026-11-22); the open kernel modules are mostly MIT (github.com/NVIDIA/open-gpu-kernel-modules COPYING) but this userspace and its GSP firmware are not"
+    ],
+    "linux-firmware-amd": [
+      "nonfree",
+      "firmware blob: AMD LICENSE.amd-sev, LICENSE.amdnpu, LICENSE.amd_pmf: binary-only redistribution, no reverse engineering (https://gitlab.com/kernel-firmware/linux-firmware/-/blob/main/LICENSES/, checked 2026-11-22)"
+    ],
+    "linux-firmware-amdgpu": [
+      "nonfree",
+      "firmware blob: AMD LICENSE.amdgpu and LICENSE.amdisp: binary-only redistribution, no reverse engineering (https://gitlab.com/kernel-firmware/linux-firmware/-/blob/main/LICENSES/LICENSE.amdgpu, checked 2026-11-22)"
+    ],
+    "linux-firmware-realtek": [
+      "nonfree",
+      "firmware blob: Realtek LICENSE.r8169 (rtl_nic) and LICENCE.rtlwifi_firmware.txt: redistribution of the binary unmodified, with the notice (https://gitlab.com/kernel-firmware/linux-firmware/-/blob/main/LICENSES/LICENSE.r8169, checked 2026-11-22)"
+    ],
+    "linux-firmware-whence": [
+      "nonfree",
+      "firmware blob: plain-text catalogue of firmware origins and licences, no code and no grant of its own (https://gitlab.com/kernel-firmware/linux-firmware/-/blob/main/WHENCE, checked 2026-11-22); free in practice, kept non-free because it states no licence"
+    ],
+    "steam": [
+      "nonfree",
+      "Steam Subscriber Agreement: non-exclusive licence for personal, non-commercial use (shipped copy of https://store.steampowered.com/subscriber_agreement/, checked 2026-11-22); the client stays even when games run on proton-cachyos-native: VAC anti-cheat runs inside it (54 of the 1048 library games use anti-cheat), and it still runs its own helper in its bundled runtime steamrt64/pv-runtime and injects its overlay into the game (seen with game 1201270 on this machine, 2026-11-22)"
+    ],
+    "steamcmd": [
+      "nonfree",
+      "Steam Subscriber Agreement: non-exclusive licence for personal, non-commercial use (shipped copy of https://store.steampowered.com/subscriber_agreement/, checked 2026-11-22)"
+    ],
+    "A Space for the Unbound": [
+      "nonfree",
+      "Proprietary commercial game (Unity Windows build run through Proton), licensed under the Steam Subscriber Agreement (https://store.steampowered.com/app/1201270, checked 2026-11-22)"
+    ],
+    "lib32-nvidia-utils": [
+      "nonfree",
+      "firmware blob: NVIDIA Driver License Agreement: no reverse engineering, no modification (shipped copy of https://www.nvidia.com/en-us/drivers/nvidia-license/, checked 2026-11-22); 32-bit userspace driver"
+    ],
+    "aic94xx-firmware": [
+      "nonfree",
+      "firmware blob: Adaptec SAS firmware"
+    ],
+    "ast-firmware": [
+      "nonfree",
+      "firmware blob: ASPEED firmware"
+    ],
+    "wd719x-firmware": [
+      "nonfree",
+      "firmware blob: Western Digital SCSI firmware"
+    ],
+    "discord": [
+      "nonfree",
+      "Proprietary Electron app"
+    ],
+    "dufs": [
+      "foss",
+      "sigoden/dufs release binary; Cargo.toml: MIT OR Apache-2.0",
+      "MIT OR Apache-2.0"
+    ],
+    "pacman-static": [
+      "foss",
+      "statically linked pacman 6.0.1 (pacman: GPL-2.0-or-later)",
+      "GPL-2.0-or-later"
+    ],
+    "flashplayer-standalone-debug": [
+      "nonfree",
+      "Adobe Flash EULA; discontinued"
+    ],
+    "nvidia-cg-toolkit": [
+      "nonfree",
+      "NVIDIA Cg licence: binary-only, no modification"
+    ],
+    "ceserver": [
+      "nonfree",
+      "Cheat Engine: source-available, upstream has no LICENSE (no grant)"
+    ],
+    "crafty": [
+      "nonfree",
+      "Hyatt notice: personal use only without written permission"
+    ],
+    "musictube": [
+      "nonfree",
+      "Flavio Tordini, proprietary paid app ('All Rights Reserved')"
+    ],
+    "krita-plugin-pythonplugindevelopertools-git": [
+      "nonfree",
+      "no license (all rights reserved): upstream repo has no LICENSE file"
+    ],
+    "0ad-data*": [
+      "foss",
+      "GPL-2.0+ data, CC-BY-SA-3.0 art/audio; the AUR NC label is wrong"
+    ],
+    "sl": [
+      "foss",
+      "Toyoda permissive licence (Debian main)"
+    ],
+    "memstack-skill-loader": [
+      "nonfree",
+      "PyPI: 'Proprietary. Part of MemStack Pro'"
+    ],
+    "marker-pdf": [
+      "foss-partial",
+      "Code open; model weights under modified OpenRAIL-M (revenue-capped)"
+    ],
+    "unity": [
+      "nonfree",
+      "Official Unity CLI (proprietary, EULA)"
+    ],
+    "claude": [
+      "nonfree",
+      "Claude Code: © Anthropic PBC, all rights reserved, use subject to the Commercial Terms of Service (LICENSE.md of https://github.com/anthropics/claude-code, checked 2026-11-22); installed 2.1.330 is the latest release",
+      {
+        "homepage": "https://github.com/anthropics/claude-code",
+        "license": "© Anthropic PBC. All rights reserved; use subject to the Commercial Terms of Service"
+      }
+    ],
+    "Proton*": [
+      "foss-partial",
+      "Top level BSD-3-Clause (LICENSE.proton), Wine, DXVK, vkd3d-proton and the fonts under their own free licences, but lsteamclient/ vendors 91 versions of Valve's Steamworks SDK headers (lsteamclient/steamworks_sdk_099u ... steamworks_sdk_165) under the proprietary Steamworks SDK licence in lsteamclient/LICENSE, and the local build ships lsteamclient.dll/.so compiled from them (files/lib/wine/*/); Valve ships it only through Steam under the Steam Subscriber Agreement (ValveSoftware/Proton experimental_11.0 at 4ec46bc6, proton_11.0 at 1f089f56, checked 2026-11-22)",
+      "LicenseRef-Steamworks-SDK"
+    ],
+    "Steam Linux Runtime 4.0": [
+      "foss-partial",
+      "Debian-based container runtime: Valve's scripts are MIT, each package keeps its own licence (ValveSoftware/steam-runtime COPYING), its apt repo also has a non-free component; distributed under the Steam Subscriber Agreement, checked 2026-11-22; not needed for Windows games on proton-cachyos-native: with 4183110 (Steam Linux Runtime 4.0) moved away, Steam launched game 1201270 and did not reinstall it (this machine, 2026-11-22)"
+    ],
+    "Steam Linux Runtime*": [
+      "foss-partial",
+      "Debian-based container runtime: Valve's scripts are MIT, each package keeps its own licence (ValveSoftware/steam-runtime COPYING), its apt repo also has a non-free component; distributed under the Steam Subscriber Agreement, checked 2026-11-22"
+    ],
+    "Steamworks Common Redistributables": [
+      "nonfree",
+      "Windows redistributables (DirectX Jun2010 cabs, VC++ 2022 packages) under Microsoft Software License Terms (https://learn.microsoft.com/en-us/cpp/windows/redistributing-visual-cpp-files, checked 2026-11-22); with 228980 moved away and game 1201270 mapped to proton-cachyos-native, Steam launched the game and created no manifest or download for it (this machine, 2026-11-22)",
+      "LicenseRef-Microsoft-Redistributable"
+    ],
+    "CPLEX*": [
+      "nonfree",
+      "IBM ILOG CPLEX proprietary licence"
+    ],
+    "photopea-mcp-server": [
+      "foss",
+      "MIT, but it drives the proprietary Photopea web app"
+    ],
+    "py-rust-stemmers": [
+      "foss",
+      "MIT (LICENSE file; metadata empty)"
+    ],
+    "py_rust_stemmers": [
+      "foss",
+      "MIT (LICENSE file; metadata empty)"
+    ],
+    "counts": [
+      "foss",
+      "nnethercote/counts, Unlicense"
+    ],
+    "apkeep": [
+      "foss",
+      "EFF apkeep, MIT"
+    ],
+    "net.blockbench.Blockbench": [
+      "foss",
+      "GPL-3.0"
+    ],
+    "Joplin*": [
+      "foss",
+      "AGPL-3.0"
+    ],
+    "linuxdeploy*": [
+      "foss",
+      "MIT (tauri build tooling cache)"
+    ],
+    "butler": [
+      "foss",
+      "itch.io butler, MIT"
+    ],
+    "micromamba": [
+      "foss",
+      "BSD-3-Clause"
+    ],
+    "uv": [
+      "foss",
+      "MIT OR Apache-2.0"
+    ],
+    "uvx": [
+      "foss",
+      "MIT OR Apache-2.0"
+    ],
+    "ruff": [
+      "foss",
+      "MIT"
+    ],
+    "containerd": [
+      "foss",
+      "Apache-2.0"
+    ],
+    "miniconda3": [
+      "foss",
+      "conda BSD-3; note Anaconda 'defaults' channel ToS"
+    ],
+    "YouTube Music": [
+      "foss",
+      "Pear Desktop (ex th-ch/youtube-music), MIT; client of a proprietary service"
+    ],
+    "LineageOS (Waydroid)": [
+      "foss",
+      "Waydroid MAINLINE LineageOS image, Apache-2.0/GPL"
+    ],
+    "node": [
+      "foss",
+      "Node.js, MIT"
+    ],
+    "blas": [
+      "foss",
+      "BSD-style (Netlib) (manually verified custom license)"
+    ],
+    "cblas": [
+      "foss",
+      "BSD-style (Netlib) (manually verified custom license)"
+    ],
+    "lapack": [
+      "foss",
+      "BSD-3 (Netlib) (manually verified custom license)"
+    ],
+    "lapacke": [
+      "foss",
+      "BSD-3 (Netlib) (manually verified custom license)"
+    ],
+    "dnssec-anchors": [
+      "foss",
+      "Public domain data (manually verified custom license)"
+    ],
+    "iana-etc": [
+      "foss",
+      "Public domain data (manually verified custom license)"
+    ],
+    "licenses": [
+      "foss",
+      "Arch license texts (manually verified custom license)"
+    ],
+    "enet": [
+      "foss",
+      "MIT (manually verified custom license)"
+    ],
+    "flite1*": [
+      "foss",
+      "BSD-like (CMU) (manually verified custom license)"
+    ],
+    "gd": [
+      "foss",
+      "BSD-like (GD license) (manually verified custom license)"
+    ]
+  }
+}

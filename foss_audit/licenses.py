@@ -1,7 +1,7 @@
 """Turn a raw license string into a verdict.
 
 Conservative on purpose: anything not clearly free is "nonfree" with the
-reason saying why (no license, unrecognised text), and data/curated.json
+reason saying why (no license, unrecognised text), and data/curated/
 settles the false alarms by hand.
 """
 

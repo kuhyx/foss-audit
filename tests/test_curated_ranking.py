@@ -1,4 +1,4 @@
-"""Strict fit/effort ranks and the `unranked` flag from data/curated.json `ranking`."""
+"""Strict fit/effort ranks and the `unranked` flag from data/curated/ `ranking`."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 from typing import Any
 
+from foss_audit import curated_files
 from foss_audit.curated import CURATED_PATH, Curated, Ranking, apply
 from foss_audit.model import Item
 
@@ -147,7 +148,7 @@ def test_load_defaults_and_real_file(tmp_path: Path) -> None:
     ranking = {"fit": ["a"], "effort": ["b"], "reasons": {"a": "r"}}
     custom.write_text(json.dumps({"verdicts": {}, "alternatives": {}, "ranking": ranking}))
     assert Curated.load(custom).ranking == Ranking(["a"], ["b"], {"a": "r"})
-    real = json.loads(CURATED_PATH.read_text())
+    real = curated_files.load(CURATED_PATH)
     assert list(real)[-1] == "ranking"
     assert set(real["ranking"]) == {"fit", "effort", "reasons"}
     assert Curated.load().ranking.fit == real["ranking"]["fit"]

@@ -221,6 +221,18 @@ def test_cli_ban_adds_only_on_command(tmp_path: Path) -> None:
     assert run_cli(["check", "pip", "--", "install", "foo-bar"], curated, log) == 1
 
 
+def test_cli_ban_writes_the_banned_file_of_a_directory(tmp_path: Path) -> None:
+    folder = tmp_path / "curated"
+    folder.mkdir()
+    (folder / "10-verdicts-01.json").write_text(json.dumps({"verdicts": {"a": ["foss", "x"]}}))
+    write_curated(folder / "30-banned.json")
+    log = tmp_path / "a.log"
+    assert run_cli(["ban", "foo-*", "--reason", "x"], folder, log) == 0
+    assert json.loads((folder / "30-banned.json").read_text())["banned"]["patterns"][0]["glob"] == "foo-*"
+    assert json.loads((folder / "10-verdicts-01.json").read_text()) == {"verdicts": {"a": ["foss", "x"]}}
+    assert run_cli(["check", "pip", "--", "install", "foo-bar"], folder, log) == 1
+
+
 def test_cli_pacman_hook_reads_targets_on_stdin(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:

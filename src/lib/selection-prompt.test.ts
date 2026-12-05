@@ -107,7 +107,7 @@ describe("unranked items", () => {
     expect(text).toMatch(RANK_STEP);
     expect(text).toContain("version, licence, homepage, alternative, fit, effort, lock-in");
     expect(text).toContain("`ranking.fit` and `ranking.effort`");
-    expect(text).toContain("data/curated.json");
+    expect(text).toContain("data/curated/");
     expect(text).toContain("`ranking.reasons`");
     expect(text).toMatch(/renumber nothing by hand/u);
     expect(text.match(/- unranked: yes/gu)).toHaveLength(1);

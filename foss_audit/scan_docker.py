@@ -3,7 +3,7 @@
 Licenses come from the image's `org.opencontainers.image.licenses` label (an
 SPDX expression). Images without it fall back to OFFICIAL (Docker Hub official
 images), then to the licence of the repository the `org.opencontainers.image.source`
-label names (upstream_license), then to `unknown()`, which data/curated.json
+label names (upstream_license), then to `unknown()`, which data/curated/
 settles by name. An image with no labels at all (dpage/pgadmin4) ends there.
 """
 
@@ -36,7 +36,7 @@ OWN_NAMESPACES = ("kuhyx/", "ghcr.io/kuhyx/")
 # else bare is treated as his own and skipped. The value is the fallback SPDX
 # license for official images that ship no license label. Redis 8 is
 # RSALv2 / SSPLv1 / AGPLv3 at the user's choice, so the free option is recorded.
-# mongo is "" on purpose: SSPL is settled by data/curated.json.
+# mongo is "" on purpose: SSPL is settled by data/curated/.
 OFFICIAL: dict[str, str] = {
     "alpine": "MIT AND GPL-2.0-only",
     "archlinux": "GPL-3.0-or-later",
@@ -176,7 +176,7 @@ def is_foreign_bare(labels: dict[str, str]) -> bool:
 
 def make_item(repo: Repo, labels: dict[str, str], containers: list[Container], curated: Curated) -> Item:
     """One Item; license from the label, else the official-image table, the source
-    repository (unless curated.json already settles the image), else unknown."""
+    repository (unless data/curated/ already settles the image), else unknown."""
     tags = sorted(repo.tags)
     version = ", ".join(tags) or None
     url = label_url(labels)

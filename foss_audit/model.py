@@ -84,7 +84,7 @@ class Item:
     # most effort) ... N = lightest; None for FOSS items and items not ranked yet.
     fitRank: int | None = None
     effortRank: int | None = None
-    # One-line reason for the ranks from data/curated.json `ranking.reasons`.
+    # One-line reason for the ranks from data/curated/ `ranking.reasons`.
     rankReason: str | None = None
     # A to-replace item that lacks a rank or has a blank column (version,
     # licence, homepage, curated alternative): the next Claude session fills it.

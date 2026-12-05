@@ -4,7 +4,7 @@ Installers that bypass every package manager (GitKraken's `gk`, Tachidesk's
 `kcef`, Blender Launcher, the gh Copilot CLI) leave an ELF executable in
 `~/.local/share/<app>/`. One item per top-level directory with an executable ELF
 (not a `.so`) within three levels, licensed by its LICENSE/COPYING file, else
-"nonfree" until data/curated.json says otherwise.
+"nonfree" until data/curated/ says otherwise.
 
 The walk stays cheap: no node_modules, VCS or cache trees, no symlinks, only the
 ELF magic is read (licenses aside). Dirs another scanner owns (Steam and its

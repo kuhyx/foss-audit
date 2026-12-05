@@ -1,16 +1,16 @@
-"""Apply data/curated.json: hand-verified verdicts, FOSS alternatives and rankings."""
+"""Apply data/curated/: hand-verified verdicts, FOSS alternatives and rankings."""
 
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass, field
 from fnmatch import fnmatchcase
 from pathlib import Path
 from typing import Any
 
+from foss_audit import curated_files
 from foss_audit.model import NEEDS_ALTERNATIVE, Alternative, Item
 
-CURATED_PATH = Path(__file__).resolve().parent.parent / "data" / "curated.json"
+CURATED_PATH = curated_files.CURATED_DIR
 # Scan values that mean "nobody has filled this column in".
 BLANK_VERSIONS = frozenset({"", "unknown"})
 BLANK_URLS = frozenset({"", "unknown"})
@@ -19,7 +19,7 @@ BLANK_LICENSES = frozenset({"", "none found"})
 
 @dataclass
 class Ranking:
-    """`ranking` in curated.json: ids ordered heaviest first, plus a reason per id."""
+    """`ranking` in the curated data: ids ordered heaviest first, plus a reason per id."""
 
     fit: list[str] = field(default_factory=list)
     effort: list[str] = field(default_factory=list)
@@ -28,7 +28,7 @@ class Ranking:
 
 @dataclass
 class Curated:
-    """Parsed curated.json; keys are fnmatch globs, first match wins."""
+    """Parsed curated data (all files merged); keys are fnmatch globs, first match wins."""
 
     verdicts: dict[str, list[Any]]
     alternatives: dict[str, dict[str, Any]]
@@ -36,8 +36,8 @@ class Curated:
 
     @classmethod
     def load(cls, path: Path = CURATED_PATH) -> Curated:
-        """Read and parse the curated file."""
-        data = json.loads(path.read_text())
+        """Read and merge the curated directory (or one JSON file)."""
+        data = curated_files.load(path)
         ranking = data.get("ranking", {})
         return cls(
             verdicts=data["verdicts"],
