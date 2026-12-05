@@ -26,9 +26,9 @@ import { html } from "../render/dom.ts";
 import { GLYPH, verdictMark } from "../render/glyph.ts";
 import { drawSourceChart, renderSourceChart } from "../render/source-chart.ts";
 
-// One decimal: at ~98% integer rounding hides the change a cleanup rescan should show.
+// Two decimals: near 99.9% one decimal hides the change a cleanup rescan should show.
 function heroPercent(part: number, whole: number): string {
-  return whole === 0 ? "0%" : `${((part / whole) * 100).toFixed(1)}%`;
+  return whole === 0 ? "0%" : `${((part / whole) * 100).toFixed(2)}%`;
 }
 
 // The verdict marks of `verdicts`, then the number; the old sentence is the spoken name.
