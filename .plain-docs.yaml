@@ -1,0 +1,39 @@
+lang: en
+names:
+  kuhy: kuhy owns this repo.
+  FOSS: FOSS code gives you a free license and its source.
+  AUR: The AUR holds the Arch packages that users share.
+  AppImage: An AppImage file packs an app in one file that runs on its own.
+  Waydroid: Waydroid runs Android apps on Linux.
+  UI: The UI shows the tool on the screen.
+  CPU: The CPU runs the code on a PC.
+  dmenu: The dmenu tool lets you pick an app from a list.
+  rofi: The rofi tool lets you pick an app from a list.
+  systemd: Linux starts and stops each service with systemd.
+terms:
+  license:
+    forms: [license, licenses]
+    means: A license sets the terms for how you may use and share code.
+  item:
+    forms: [item, items]
+    means: An item names one thing that the scan finds, like a package.
+  firmware:
+    means: Firmware holds code that runs on a chip in a part of the PC.
+  blob:
+    forms: [blob, blobs]
+    means: A blob holds code with no source that you can read.
+  source:
+    forms: [sources]
+    means: A source names one place where the scan finds items, like `pip`.
+  service:
+    forms: [service, services]
+    means: A service keeps a program up in the back all the time.
+  launcher:
+    means: A launcher lists apps and starts the one you pick.
+  terminal:
+    means: A terminal shows a shell where you type commands.
+  shim:
+    forms: [shim, shims]
+    means: A shim wraps a tool and checks each call first.
+  audit:
+    means: An audit checks each item in a set by a rule.

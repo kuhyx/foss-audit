@@ -1,39 +1,99 @@
-# foss-audit
+# `foss-audit` sorts each program on this PC by its license
 
-Scans every program installed on this PC and sorts each one into FOSS / partly
-FOSS / non-free (anything with no license grant, firmware blobs included); kuhy's
-own code and untracked `~/.local/bin` files are flagged separately. It covers pacman and AUR,
-pip, pipx, uv tools, conda, npm, cargo, flatpak, AppImages, `/opt`,
-`~/.local/bin`, Steam, Wine and Waydroid. Non-free items get a curated FOSS
-alternative, a fit rating, and the effort it would take to build one ourselves.
+The tool scans each program that you have installed on this PC.
+It puts each one in one of three groups.
+The three groups hold FOSS, part FOSS, and not free items.
+The not free group holds each item with no license grant.
+That group holds firmware blobs too.
+The tool flags the code that kuhy wrote in a group of its own.
+It also flags the files in `~/.local/bin` that no source tracks.
+
+The tool reads these sources:
+
+- It reads `pacman` and the AUR.
+- It reads `pip`, `pipx`, and the `uv` tools.
+- It reads `conda`, `npm`, and `cargo`.
+- It reads `flatpak` and the AppImage files.
+- It reads the `/opt` and `~/.local/bin` folders.
+- It reads Steam, Wine, and Waydroid.
+
+Each item that is not free gets three more facts:
+
+- The tool names a FOSS app that can take its place, picked by hand.
+- It gives a score for how well that app fits.
+- It shows the work that we would need to build one on our own.
+
+## These commands start the tool
 
 ```bash
-./run.sh            # scanner API on 127.0.0.1:5191 + UI on 127.0.0.1:5190, opens the browser
-./run.sh --install-launcher   # adds "FOSS audit" to dmenu/rofi
-scripts/deploy.sh   # always-on: systemd --user unit foss-audit.service, launcher opens it
+# this starts the scan API on 127.0.0.1:5191 and the UI on 127.0.0.1:5190
+# then it starts the browser
+./run.sh
+# this adds the "FOSS audit" app to the dmenu and rofi lists
+./run.sh --install-launcher
+# this keeps the tool up all the time through a systemd user service
+# the service file has the name foss-audit.service
+# the launcher shows that service
+scripts/deploy.sh
 ```
 
-Everything binds to localhost. The scan is live (about 15 s with warm
-per-source memos on an idle machine, over a minute under heavy load or with a
-cold memo, since it reads ~17k packages across 30+ sources; the **Rescan**
-button reruns it).
+Each part of the tool takes a port on `localhost` and no other host.
+The tool runs a live scan each time.
+With a warm cache for each source, the scan takes about 15 seconds.
+That time needs a PC with no load.
+The scan takes more than a minute on a PC with a high load.
+A cold cache makes it take that long too.
+The scan reads about 17000 packages from more than 30 sources.
+The `Rescan` button runs the scan once more.
 
-- **Verdicts:** the packager's license metadata decides first. Anything
-  ambiguous is settled by hand in `data/curated/` (small JSON files merged in
-  filename order).
-- **Easy wins view:** lists non-free items whose FOSS replacement is already
-  installed, with a copy-to-clipboard removal command. The UI never runs
-  commands itself.
+## The tool sorts each item in two steps
 
-API: `DOCS-api-contract.md` (per-source notes: `DOCS-sources.md`). Dev commands: `CLAUDE.md`.
+- The license data in each package makes the first call.
+- For each case with doubt, we make the call by hand in `data/curated/`.
+- That folder holds small JSON files.
+- The tool joins these files in the sort of their file names.
 
-## Banned packages
+## The quick wins view finds fast cuts
 
-`data/curated/30-banned.json` `banned` is the one list (patterns, exempt names, the torch-free alternative shown on refusal). Pip/uv/pipx/poetry/pacman
-shims, the Claude Bash hook, the pacman hook and the scan all read it. `python -m foss_audit.banned --help` shows
-`check`, `approve` (typed name, real terminal, one package, one hour), `ban`, `install` and `print-pacman-hook`.
-`python -m foss_audit.scan --strict` prints the same JSON and exits 2 while `banned_present` is not empty.
-Project syncs count too: `uv sync`/`run`/`add`, `poetry install`/`add` and `pip install .`/`-e .` are checked
-against every package the project's pyproject declares (all extras and groups) and its `uv.lock`/`poetry.lock`
-pins, so a project needing torch must name the CPU index in `[tool.uv.index]` (uv) or on the command line (pip).
-Nothing is enforced until `install` has run (and the pacman hook was copied to /etc). The scan also walks `~/vendor`.
+- This view lists each item that is not free.
+- It shows such an item when you have its FOSS twin installed.
+- Each row holds a command that drops that item.
+- You can copy that command with one click.
+- The UI never runs a command by its own hand.
+
+## Three more docs hold the rest
+
+- `DOCS-api-contract.md` lays out the API.
+- `DOCS-sources.md` holds the notes for each source.
+- `CLAUDE.md` lists the commands for work on the code.
+
+## The tool bans some packages
+
+The `banned` key in `data/curated/30-banned.json` holds the one ban list.
+The list holds rules for names and the names that skip the ban.
+For a blocked install, it names a path that needs no `torch`.
+The shims for `pip`, `uv`, `pipx`, `poetry`, and `pacman` read that list.
+The Claude `Bash` hook, the `pacman` hook, and the scan read it too.
+
+The `python -m foss_audit.banned --help` command shows five modes.
+The five modes have the names `check`, `approve`, `ban`, `install`, and `print-pacman-hook`.
+The `approve` mode needs a typed name and a real terminal.
+It lets one package in for one hour.
+
+The `python -m foss_audit.scan --strict` command prints the same JSON data.
+It gives exit code 2 while the `banned_present` list holds an item.
+
+The ban checks the sync steps of each repo too.
+It checks the `uv sync`, `uv run`, and `uv add` steps.
+It checks `poetry install` and `poetry add`.
+It checks `pip install .` and `pip install -e .` as well.
+For these, it checks each package that the `pyproject.toml` file names.
+It counts each optional set and each group in that file.
+It also checks the pins in `uv.lock` and `poetry.lock`.
+So a repo that needs `torch` must name the CPU `index`.
+With `uv`, the repo puts it in `[tool.uv.index]`.
+With `pip`, you pass it on the command line.
+
+The ban does nothing until the `install` mode has run.
+The `pacman` hook also needs a copy in `/etc`.
+The scan also walks the `~/vendor` folder.
