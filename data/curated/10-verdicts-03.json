@@ -14,6 +14,21 @@
       "nonfree",
       "'A C# port of the Oodle compression library' (github.com/NotOfficer/OodleSharp): a port of Epic/RAD Game Tools' proprietary Oodle, whose licence permits no derivative; the nuspec's MIT cannot grant rights to Oodle itself (checked 0.0.1, 2026-12-06)",
       "LicenseRef-Oodle"
+    ],
+    "openai/clip-vit-large-patch14": [
+      "foss",
+      "MIT: the model card names no license; the weights are OpenAI's CLIP release, whose repository github.com/openai/CLIP is MIT (LICENSE 'MIT License, Copyright (c) 2021 OpenAI', checked 2026-12-06)",
+      "MIT"
+    ],
+    "Snowflake/snowflake-arctic-embed-xs": [
+      "foss",
+      "Apache-2.0: the card front matter has no license key, but its '## License' section says 'Arctic is licensed under the Apache-2' and allows commercial use free of charge (checked 2026-12-06)",
+      "Apache-2.0"
+    ],
+    "datasets/diffusers/community-pipelines-mirror": [
+      "foss",
+      "Apache-2.0: a mirror of the community pipeline .py files from huggingface/diffusers examples/community (diffusers' LICENSE is Apache-2.0); 112 KB of code, no weights (checked 2026-12-06)",
+      "Apache-2.0"
     ]
   }
 }

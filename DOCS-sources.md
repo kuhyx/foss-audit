@@ -152,5 +152,17 @@ an HTML page is no license). Dependencies of netstandard1.x/PCL-era groups are i
 version; removeVia names the projects whose next restore fetches it again). Not memoized: reading all ~1000 nuspecs
 takes well under a second.
 
+Model weights (`scan_hf_models.py`, source `hf-models`): each `~/.cache/huggingface/hub/models--<org>--<name>`
+is an item named `<org>/<name>` (`datasets--*` as `datasets/<org>/<name>`), `version` the first 12 characters of
+`refs/main`, the note its size on disk (the `blobs/` files). The license is the model card's, from
+`https://huggingface.co/api/{models,datasets}/<id>` through `fetch_cached` (eight lookups at a time): `cardData.license`,
+its `license_name` when that is `other`, else the `license:` tags; a list is an `A OR B`. Only Hugging Face license
+ids on the free list (Apache-2.0, MIT, BSD, CC0, CC-BY, CC-BY-SA, the GPL family, MPL, ODbL, OFL, …) are `foss`;
+OpenRAIL (any flavour), Llama, Gemma, DeepFloyd, FAIPL, CC-BY-NC, FLUX.1-dev, Stability community and other
+`non-commercial`/research licenses are `nonfree` (`use-restricted model license …`), anything else `unrecognised
+model license`, no license `no license (all rights reserved)`. Offline the license is empty and the reason says
+the fetch failed. Each file in `~/.cache/torch/hub/checkpoints` is an item `torch-hub/<file>`, `nonfree` with no
+license (a checkpoint has no card). `removeCommand` is `rm -rf <repo dir>` / `rm -f <checkpoint>`.
+
 Every other `*-cache` `removeCommand` removes the package for good, from each `~/src` project that
 reaches it and then from the cache; see `DOCS-remove-commands.md`.
