@@ -3,7 +3,9 @@
 One item per .NET global tool, Dart `pub global` package, user-level gem and
 `go install`ed module;
 scan_toolchain.py passes in the home directory. The license comes from what the
-install records (LICENSE, nuspec, gemspec); without one the tool is "nonfree".
+install records (LICENSE, nuspec, gemspec; a pub package whose cached copy is
+gone is looked up on pub.dev, see scan_toolchain_pub); without one the tool is
+"nonfree".
 """
 
 from __future__ import annotations
@@ -18,6 +20,7 @@ from foss_audit.licenses import classify_text
 from foss_audit.model import Item
 from foss_audit.own_license import identify
 from foss_audit.scan_misc import unknown
+from foss_audit.scan_toolchain_pub import pub_global_license
 
 SOURCE: Final = "toolchain"
 
@@ -110,12 +113,9 @@ def scan_pub_global(home: Path) -> list[Item]:
         packages.setdefault(header.get("Package", stub.name), header.get("Version"))
     items = []
     for pkg, version in packages.items():
-        files = sorted((root / "hosted/pub.dev" / f"{pkg}-{version}").glob("LICENSE*")) if version else []
-        items.append(
-            tool_item(
-                pkg, version, license_of(files), f"dart pub global deactivate {pkg}", "~/.pub-cache/bin"
-            )
-        )
+        lic, where = pub_global_license(root, pkg, version)
+        place = f"~/.pub-cache/bin; license from {where}" if lic else f"~/.pub-cache/bin; {where}"
+        items.append(tool_item(pkg, version, lic, f"dart pub global deactivate {pkg}", place))
     return items
 
 

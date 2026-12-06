@@ -165,7 +165,8 @@ def test_pub_global(home: Path) -> None:
     write(cache / "hosted/pub.dev/coverage-1.15.1/LICENSE", BSD_TEXT)
     items = by_name(scan_toolchain_tools.scan_pub_global(home))
     assert set(items) == {"coverage", "gitpkg", "nover", "plain"}
-    assert (items["coverage"].license, items["coverage"].verdict) == ("BSD", "foss")
+    assert (items["coverage"].license, items["coverage"].verdict) == ("BSD-2-Clause", "foss")
+    assert "license from LICENSE in ~/.pub-cache/hosted/pub.dev/coverage-1.15.1" in items["coverage"].reason
     assert items["coverage"].removeCommand == "dart pub global deactivate coverage"
     assert items["gitpkg"].verdict == "nonfree"
     assert items["nover"].version is None
