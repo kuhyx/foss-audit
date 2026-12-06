@@ -44,6 +44,7 @@ from foss_audit import (
     scan_python,
     scan_repo_blob,
     scan_steam,
+    scan_tool_deps,
     scan_toolchain,
     scan_unowned,
     scan_userapp,
@@ -61,8 +62,8 @@ HOME = Path.home()  # where banned.walk looks for venvs, manifests and wheel cac
 SCANNERS: dict[str, Callable[[], list[Item]]] = {
     "pacman": scan_pacman.scan,
     "pip-user": scan_python.scan_pip_user,
-    "pipx": scan_python.scan_pipx,
-    "uv-tool": scan_python.scan_uv_tools,
+    "pipx": scan_tool_deps.scan_pipx,
+    "uv-tool": scan_tool_deps.scan_uv_tools,
     "conda": scan_python.scan_conda,
     "npm-global": scan_misc.scan_npm_global,
     "cargo": scan_misc.scan_cargo,
