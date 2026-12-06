@@ -69,3 +69,11 @@ field, LICENSE file, README section, upstream; `scan_cache_npm_manifest` via the
 the package.json's size and mtime; copies of one version merge. `requiredBy` lists `~/src` projects whose `yarn.lock`
 or `bun.lock` names the package. `removeCommand` is `rm -rf` of the version dirs plus the `<name>/` dir of symlinks
 beside them (named after the listed dir, never the untrusted package.json name). About 0.5 s warm for 700 dirs.
+
+yarn (`scan_cache_yarn.py`, source `yarn-cache`): one item per npm name over yarn v1's `~/.cache/yarn/v*/npm-<name>-
+<version>-<sha1>-integrity/node_modules/<name>/` (version from the dir name, gaps only) and yarn berry's
+`~/.yarn/berry/cache/*.zip` (`<ident>-npm-<version>-<hash>-<cacheKey>.zip`; `patch`/git zips take the version from
+package.json). A zip is opened for its central directory, the `node_modules/<name>/package.json` member and, only when
+the license logic asks, a top-level LICENSE/README member; nothing is extracted. Licenses, memo (package.json or zip
+size+mtime), merging, `requiredBy` and parallel reads are `bun-cache`'s (`scan_cache_js`). `removeCommand` is `rm -rf`
+of every copy (v1 dir, `-10` and `-10c0` zips). About 6600 copies: 35 s cold under load, 2 s warm.
