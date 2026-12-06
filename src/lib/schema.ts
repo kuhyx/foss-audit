@@ -42,6 +42,7 @@ export const SOURCES = [
   "aur-build",
   "repo-blob",
   "bun-cache",
+  "yarn-cache",
 ] as const;
 
 /**

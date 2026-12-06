@@ -31,6 +31,7 @@ from foss_audit import (
     scan_cache_nuget,
     scan_cache_pip,
     scan_cache_pub,
+    scan_cache_yarn,
     scan_desktop,
     scan_docker,
     scan_games,
@@ -88,6 +89,7 @@ SCANNERS: dict[str, Callable[[], list[Item]]] = {
     "aur-build": scan_aur_build.scan_aur_build,
     "repo-blob": scan_repo_blob.scan_repo_blob,
     "bun-cache": scan_cache_bun.scan_bun_cache,
+    "yarn-cache": scan_cache_yarn.scan_yarn_cache,
 }
 
 
