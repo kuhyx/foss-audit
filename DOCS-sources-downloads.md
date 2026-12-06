@@ -90,7 +90,7 @@ dirs (pre-commit reinstalls an env on its hook's next run; deleting a `repo*` di
 or `pre-commit clean` when more than 8 envs hold the package.
 
 Repo dependencies (`scan_project_deps.py`, source `project-deps`): one bounded walk of `~/src` (5 levels; `.git`,
-`.claude`, `.worktrees`, build output and caches pruned) finds every venv (`pyvenv.cfg`), `node_modules` dir and
+`.worktrees`, build output and caches pruned; `.claude/worktrees/<agent>` checkouts for envs only) finds every venv (`pyvenv.cfg`), `node_modules` dir and
 lockfile. Venv dist-infos are read like `pre-commit-cache` (memoised by METADATA size+mtime; editable/local-dir
 installs, the repo's own code, are skipped); `node_modules` like `npm-cache` (memoised by package.json), and a pnpm one
 only through `.pnpm/<key>/node_modules/<name>`, so its symlinks never count twice. Pins

@@ -1,8 +1,9 @@
 """Scan the dependencies of the ~/src repos (project-deps): installed in them, or only pinned.
 
-One bounded walk (MAX_DEPTH levels under ~/src; .git, .claude worktrees, build
-output and caches pruned) finds every virtualenv (a dir with `pyvenv.cfg`), every
-node_modules dir and every lockfile. Installed packages are read where they sit:
+One bounded walk (MAX_DEPTH levels under ~/src; .git, build output and caches
+pruned; each `.claude/worktrees/<agent>` checkout is walked like a repo, for envs
+only) finds every virtualenv (a dir with `pyvenv.cfg`), every node_modules dir and
+every lockfile. Installed packages are read where they sit:
 a venv's site-packages dist-infos like pre-commit's hook envs (memoised by
 METADATA size+mtime, blanks from the ~/src checkout or PyPI), a node_modules
 package like npm-cache (memoised by package.json size+mtime; pnpm's layout is
@@ -96,9 +97,9 @@ class Eco:
 def walk(root: Path) -> Tree:
     """Venvs, node_modules dirs and lockfiles at most MAX_DEPTH levels under `root`."""
     tree = Tree()
-    pending = [(root, 0)]
+    pending = [(root, 0, False)]
     while pending:
-        folder, level = pending.pop()
+        folder, level, scratch = pending.pop()
         entries = dir_entries(folder)
         if level and any(e.name == "pyvenv.cfg" for e in entries):
             tree.venvs.append(folder)
@@ -107,15 +108,17 @@ def walk(root: Path) -> Tree:
             path = Path(entry.path)
             if not level:
                 repo = entry.name[0] != "." and entry.name != "node_modules"
-                pending += [(path, 1)] if repo and entry.is_dir(follow_symlinks=False) else []
+                pending += [(path, 1, False)] if repo and entry.is_dir(follow_symlinks=False) else []
             elif is_lockfile(entry.name) and entry.is_file():
-                tree.locks.append(path)
+                tree.locks += [] if scratch else [path]
+            elif entry.name == ".claude" and level == 1:
+                pending += [(Path(w.path), 1, True) for w in dir_entries(path / "worktrees") if w.is_dir()]
             elif entry.name in PRUNE or not entry.is_dir(follow_symlinks=False):
                 continue
             elif entry.name == "node_modules":
                 tree.modules.append(path)
             else:
-                pending.append((path, level + 1))
+                pending.append((path, level + 1, scratch))
     for found in (tree.venvs, tree.modules, tree.locks):
         found.sort()
     return tree

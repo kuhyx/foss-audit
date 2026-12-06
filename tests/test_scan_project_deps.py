@@ -54,12 +54,21 @@ def test_walk_finds_envs_and_locks_within_depth(src: Path) -> None:
     (src / "a/README").write_text("")
     (src / "a/b/c/d/e/uv.lock").parent.mkdir(parents=True)
     (src / "a/b/c/d/e/uv.lock").write_text("")
+    dist(src / "a/.claude/worktrees/agent-1/tts/.venv", "torch", "2.5.1")
+    (src / "a/.claude/worktrees/agent-1/uv.lock").write_text("")
+    (src / "a/.claude/worktrees/notes.md").write_text("")
+    (src / "a/sub/.claude/worktrees/agent-2/.venv").mkdir(parents=True)
+    (src / "a/sub/.claude/worktrees/agent-2/.venv/pyvenv.cfg").write_text("")
     (src / ".worktrees/a/uv.lock").parent.mkdir(parents=True)
     (src / ".worktrees/a/uv.lock").write_text("")
     (src / "node_modules").mkdir()
     (src / "uv.lock").write_text("")
     tree = pd.walk(src)
-    assert tree.venvs == [src / "a/.venv", src / "a/tools/sub/.venv"]
+    assert tree.venvs == [
+        src / "a/.claude/worktrees/agent-1/tts/.venv",
+        src / "a/.venv",
+        src / "a/tools/sub/.venv",
+    ]
     assert tree.modules == [src / "a/node_modules"]
     assert tree.locks == [src / "a/uv.lock", src / "a/web/requirements-dev.txt"]
 
