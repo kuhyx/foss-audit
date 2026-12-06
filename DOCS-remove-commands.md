@@ -70,9 +70,12 @@ note on anything else the cache step deletes.
   remove CLI, so an anchored, case- and separator-insensitive `sed -i -E` deletes the line or
   string. Graph: uv.lock / poetry.lock, then the cached Requires-Dist; re-lock `uv lock` /
   `poetry lock`. Cache step: `uv cache clean --cache-dir ~/.cache/uv <name>` for uv's cache, plus
-  `rm -rf` of the exact pip `http-v2` body and header files, legacy `http` entries and built
-  `wheels/` (`pip cache remove` only ever touches wheels/), and of a whole cached uv environment
-  (`archive-v0/<id>`, which `uv cache clean <name>` leaves; uv rebuilds it on demand).
+  `rm -rf` of the exact uv entries, since the clean only touches the bucket version of the uv first
+  on PATH (0.13.7 wheels-v7, 0.13.12 wheels-v8): the `archive-v0/<id>` dirs the scan read and the
+  existing `wheels-v*` / `sdists-v*` pointer dirs `pypi/<name>` and `index/<hash>/<name>` (uv's
+  normalised name, resolved at scan time); of the exact pip `http-v2` body and header files, legacy
+  `http` entries and built `wheels/` (`pip cache remove` only ever touches wheels/); and of a whole
+  cached uv environment (`archive-v0/<id>` holding a venv; uv rebuilds it on demand).
 - npm: a pnpm-lock.yaml's `importers` give each workspace project's declarations, removed with
   `pnpm remove` in that project's directory; `packageManagerDependencies` (pnpm fetching itself)
   with `npm pkg delete packageManager`. A package-lock.json's `packages[""]` and workspace entries
