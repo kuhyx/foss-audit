@@ -51,6 +51,7 @@ from foss_audit import (
 from foss_audit.banned import walk as banned_walk
 from foss_audit.banned.rules import Banned, BannedConfigError
 from foss_audit.curated import Curated, apply
+from foss_audit.fold import fold
 from foss_audit.model import Item, ScanError
 from foss_audit.progress import ScanProgress
 from foss_audit.scan_runner import run_sources
@@ -126,6 +127,7 @@ def run_scan(
     state = progress or ScanProgress()
     state.begin(len(scanners))
     items, errors = run_sources(scanners, state, full)
+    items = fold(items)
     apply(items, Curated.load())
     present = banned_present(items, errors)
     return {
