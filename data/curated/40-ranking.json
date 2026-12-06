@@ -3,7 +3,6 @@
     "fit": [
       "pacman:amd-ucode",
       "pacman:steam",
-      "pacman:linux-firmware-whence",
       "steam:A Space for the Unbound",
       "steam:Librarian: Tidy Up the Arcane Library!",
       "pacman:linux-firmware-amdgpu",
@@ -44,7 +43,6 @@
     "effort": [
       "pacman:amd-ucode",
       "pacman:steam",
-      "pacman:linux-firmware-whence",
       "pacman:linux-firmware-amdgpu",
       "steam:A Space for the Unbound",
       "steam:Librarian: Tidy Up the Arcane Library!",
@@ -91,7 +89,6 @@
       "pacman:linux-firmware-amd": "Unused on this desktop (no SEV, NPU, PMF or ACP7.x audio), so dropping it costs nothing: drop-in, S",
       "steam:A Space for the Unbound": "Proprietary story game, no FOSS title offers its content, a substitute is a new game",
       "steam:Librarian: Tidy Up the Arcane Library!": "Proprietary puzzle game under the Steam Subscriber Agreement, no FOSS title offers its rules, a substitute is a new game",
-      "pacman:linux-firmware-whence": "Licence text that stays while any linux-firmware package does, and GPU firmware stays on every GPU route",
       "pacman:nvidia-utils": "Mesa replaces it fully on an RX 9070 XT, or partly via NVK on the 3090; CUDA/OptiX loss accepted, S",
       "pacman:lib32-nvidia-utils": "32-bit half of nvidia-utils, replaced by lib32 Mesa in the same swap, S",
       "steam:Steam Linux Runtime 4.0": "Free Debian-based container under Steam's licence; Windows games on proton-cachyos-native run without it, S effort",

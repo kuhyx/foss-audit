@@ -60,16 +60,7 @@
       "effortReason": "Nothing to build: the RTL8125B runs on r8169 without the PHY patch, or a ~EUR 30-60 Intel card replaces it (checked 2026-12-05)",
       "lockIn": "ethtool shows rtl8125b-2_0.0.2 07/13/20 loaded on enp6s0, the only wired port. Without it you lose Realtek's PHY fixes (link stability quirks); the 2026-12-05 linux-libre test boot (/var/log/libre-check.txt) shows whether the link comes up without it"
     },
-    "linux-firmware-whence": {
-      "names": [
-        "Nothing: it is the licence catalogue (WHENCE) for the linux-firmware-* split packages and leaves with the last of them"
-      ],
-      "candidates": [],
-      "fit": "none",
-      "effort": "XL",
-      "effortReason": "Text only, no code to replace. Since -amd, -amdgpu and -realtek left on 2026-12-05/06, its only dependant here is linux-firmware-nvidia (GSP firmware NVK needs on the RTX 3090) (pacman -Qi, checked 2026-12-06)",
-      "lockIn": "Stays on every GPU route: NVK on the 3090 needs -nvidia, an RX 9070 XT needs -amdgpu, and both depend on it. Only a GPU with no firmware package at all would drop it. Rebuilding -nvidia without the dependency would hide 530 KB of licence text, not remove anything closed"
-    },
+    "linux-firmware-whence": null,
     "linux-firmware*": {
       "names": [],
       "candidates": [],
