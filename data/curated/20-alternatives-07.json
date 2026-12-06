@@ -67,8 +67,8 @@
       "candidates": [],
       "fit": "none",
       "effort": "XL",
-      "effortReason": "Text only, no code to replace; required by linux-firmware-amd, -amdgpu and -realtek (and -nvidia on the NVK route) (checked 2026-12-05)",
-      "lockIn": "Tied to linux-firmware-amdgpu: stays on the AMD-GPU route, and the NVK route adds linux-firmware-nvidia, which needs it too. Only iGPU off + -amd and -realtek dropped + the NVIDIA driver kept leaves nothing needing it"
+      "effortReason": "Text only, no code to replace. Since -amd, -amdgpu and -realtek left on 2026-12-05/06, its only dependant here is linux-firmware-nvidia (GSP firmware NVK needs on the RTX 3090) (pacman -Qi, checked 2026-12-06)",
+      "lockIn": "Stays on every GPU route: NVK on the 3090 needs -nvidia, an RX 9070 XT needs -amdgpu, and both depend on it. Only a GPU with no firmware package at all would drop it. Rebuilding -nvidia without the dependency would hide 530 KB of licence text, not remove anything closed"
     },
     "linux-firmware*": {
       "names": [],
