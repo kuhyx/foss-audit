@@ -126,6 +126,11 @@ def items(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, Item]:
     whl = pip / "wheels/a/b/c/h/built-1.0-py3-none-any.whl"
     write(whl, wheel({"built-1.0.dist-info/METADATA": meta("built", "1.0", "License: MIT")}))
     dist_info(uv / "archive-v0/id1", "cupy", meta("cupy", "1.0", "License: MIT"))
+    # Pointer dirs of two uv versions' buckets (another uv's `cache clean` misses them).
+    for pointer in ("wheels-v7/pypi/cupy", "wheels-v8/index/abc/cupy", "sdists-v11/pypi/cupy"):
+        (uv / pointer).mkdir(parents=True)
+    write(uv / "wheels-v8/pypi/cupy", "a file, not a pointer dir")
+    dist_info(uv / "sdists-v11/pypi/sdonly/1.0", "sdonly", meta("sdonly", "1.0", "License: MIT"))
     env = uv / "archive-v0/envid/lib/python3.14/site-packages"
     dist_info(env, "envonly", meta("envonly", "1.0", "License: MIT"))
     dist_info(env, "other", meta("other", "1.0", "License: MIT"))
@@ -145,7 +150,11 @@ def test_requirement_regex_matches_any_spelling() -> None:
 
 
 def test_direct_dependency_per_section(items: dict[str, Item]) -> None:
-    assert items["cupy"].removeCommand == f"(cd ~/src/svc && uv remove --optional gpu cupy); {UV_CLEAN} cupy"
+    assert items["cupy"].removeCommand == (
+        f"(cd ~/src/svc && uv remove --optional gpu cupy); {UV_CLEAN} cupy; rm -rf "
+        "~/.cache/uv/archive-v0/id1 ~/.cache/uv/sdists-v11/pypi/cupy ~/.cache/uv/wheels-v7/pypi/cupy "
+        "~/.cache/uv/wheels-v8/index/abc/cupy"
+    )
     pytest_cmd = items["pytest"].removeCommand
     assert "(cd ~/src/svc && uv remove --group dev pytest)" in str(pytest_cmd)
     assert (
@@ -199,6 +208,7 @@ def test_stale_entries_by_cache(items: dict[str, Item]) -> None:
     assert items["graperoot"].removeCommand == "rm -rf " + http("06")
     assert items["graperoot"].removeVia.startswith("stale: ")
     assert items["built"].removeCommand == "rm -rf ~/.cache/pip/wheels/a/b/c/h/built-1.0-py3-none-any.whl"
+    assert items["sdonly"].removeCommand == f"{UV_CLEAN} sdonly; rm -rf ~/.cache/uv/sdists-v11/pypi/sdonly"
     env = items["envonly"]
     assert env.removeCommand == "rm -rf ~/.cache/uv/archive-v0/envid"
     assert env.removeVia.endswith("deletes the whole cached uv environment envid (uv rebuilds it on demand)")

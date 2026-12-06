@@ -9,10 +9,14 @@ and `[build-system] requires` have no remove CLI: an anchored, case- and
 separator-insensitive `sed -i` deletes the requirement. The graph is the
 nearest uv.lock / poetry.lock plus the cached METADATA's Requires-Dist; lock
 members (editable/virtual sources) are local. The cache step is
-`uv cache clean <name>` for uv's cache (it also drops the unpacked archives)
-and `rm -rf` of the exact pip http/http-v2 entries (body and header) and
-built wheels: `pip cache remove` only ever touches wheels/. A uv cached
-environment holding the package is deleted whole; uv rebuilds it on demand.
+`uv cache clean <name>` for uv's cache plus `rm -rf` of the exact uv entries:
+the clean only touches the bucket version of the uv first on PATH (uv 0.13.7
+uses wheels-v7, 0.13.12 wheels-v8), so the `archive-v0/<id>` dirs the scan read
+and the existing `wheels-v*` / `sdists-v*` pointer dirs (`pypi/<name>`,
+`index/<hash>/<name>`, uv's normalised name) go too. pip's exact http/http-v2
+entries (body and header) and built wheels are `rm -rf`ed: `pip cache remove`
+only ever touches wheels/. A uv cached environment holding the package is
+deleted whole; uv rebuilds it on demand.
 """
 
 from __future__ import annotations
@@ -45,6 +49,8 @@ LOCKS = ("uv.lock", "poetry.lock")
 # What may follow a requirement's name: a version, marker, extra, URL or nothing.
 AFTER_NAME = "([[:space:]<>=!~;@,[]|$)"
 LOCAL_SOURCES = frozenset({"editable", "virtual", "directory", "path"})
+# uv's per-name dirs in every bucket version, whichever uv wrote them.
+UV_POINTERS = ("wheels-v*/pypi/{}", "wheels-v*/index/*/{}", "sdists-v*/pypi/{}", "sdists-v*/index/*/{}")
 
 
 def _toml(path: Path) -> dict[str, Any] | None:
@@ -182,11 +188,18 @@ class CacheFiles:
                 notes.append(f"deletes the whole cached uv environment {env.name} (uv rebuilds it on demand)")
             elif origin.startswith("uv"):
                 uv = True
+                paths += [path.parent.parent] if origin == "uv archive-v0" else []
             else:
                 header = path.with_suffix("")
                 paths += [path, *([header] if path.suffix == ".body" and header.is_file() else [])]
         clean = f"uv cache clean --cache-dir {shell_path(self.uv_cache)} {shlex.quote(name)}" if uv else ""
+        paths += self.pointers(name) if uv else []
         return joined([clean, rm(paths)]), "; ".join(dict.fromkeys(notes))
+
+    def pointers(self, name: str) -> list[Path]:
+        """The existing wheels-v*/sdists-v* dirs of `name` in every uv bucket version."""
+        found = (self.uv_cache.glob(pattern.format(norm(name))) for pattern in UV_POINTERS)
+        return [p for paths in found for p in sorted(paths) if p.is_dir()]
 
 
 def fill(
