@@ -41,6 +41,7 @@ export const SOURCES = [
   "local-opt",
   "aur-build",
   "repo-blob",
+  "bun-cache",
 ] as const;
 
 /**
