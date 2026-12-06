@@ -146,8 +146,9 @@ unchanged rescan then takes about 4 s, plus any upstream lookup that failed outr
 
 NuGet packages (`nuget-cache`), bun's, yarn's and pre-commit's caches (`bun-cache`, `yarn-cache`,
 `pre-commit-cache`), model weights (`hf-models`), browser downloads (`browser-cache`),
-`~/.local/opt` installs (`local-opt`), AUR build dirs (`aur-build`) and blobs vendored in `~/src`
-(`repo-blob`): see `DOCS-sources-downloads.md`.
+`~/.local/opt` installs (`local-opt`), AUR build dirs (`aur-build`), blobs vendored in `~/src`
+(`repo-blob`) and the packages `~/src` repos install or pin (`project-deps`, folded into the caches):
+see `DOCS-sources-downloads.md`.
 
 Every other `*-cache` `removeCommand` removes the package for good, from each `~/src` project that
 reaches it and then from the cache; see `DOCS-remove-commands.md`.

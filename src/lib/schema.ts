@@ -44,6 +44,7 @@ export const SOURCES = [
   "bun-cache",
   "yarn-cache",
   "pre-commit-cache",
+  "project-deps",
 ] as const;
 
 /**

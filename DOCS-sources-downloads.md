@@ -88,3 +88,16 @@ METADATA size+mtime when the license is local), blanks filled from a `~/src` che
 `repo:` with that URL. The banned list applies (`banned/walk.PACKAGE_SOURCES`). `removeCommand` is `rm -rf` of the env
 dirs (pre-commit reinstalls an env on its hook's next run; deleting a `repo*` dir would leave db.db pointing at it),
 or `pre-commit clean` when more than 8 envs hold the package.
+
+Repo dependencies (`scan_project_deps.py`, source `project-deps`): one bounded walk of `~/src` (5 levels; `.git`,
+`.claude`, `.worktrees`, build output and caches pruned) finds every venv (`pyvenv.cfg`), `node_modules` dir and
+lockfile. Venv dist-infos are read like `pre-commit-cache` (memoised by METADATA size+mtime; editable/local-dir
+installs, the repo's own code, are skipped); `node_modules` like `npm-cache` (memoised by package.json), and a pnpm one
+only through `.pnpm/<key>/node_modules/<name>`, so its symlinks never count twice. Pins
+(`scan_project_deps_locks.py`: uv.lock, poetry.lock, `==` lines of requirements*.txt, package-lock.json, pnpm-lock.yaml,
+Cargo.lock) count only for a project with no env beside its lockfile and a name its repo has not installed; entries
+for another OS (npm `os`/`cpu`, optional ones, uv markers like `sys_platform == 'win32'`) are skipped. A pin's license is
+package-lock.json's `license` field, else none ("not installed"; no registry lookup). One item per name (` [npm]` /
+` [cargo]` only on a clash); the note starts with the ecosystem, `requiredBy` lists the repos, `removeCommand` is
+`uv pip uninstall --python <venv> <name>` per venv or `rm -rf` of the package dirs, and a pin-only item names the
+lockfile to edit. Banned names are flagged.
