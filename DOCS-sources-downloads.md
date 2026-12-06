@@ -52,7 +52,7 @@ sources and built `pkg/`. The license is the PKGBUILD's `license=(...)` array (o
 (quotes, comments, several lines; the PKGBUILD is never run) and classified like a pacman field. Only dirs whose
 license is `nonfree` or unrecognised (`custom`, `unknown`, a `LicenseRef-*`, no `license=` line) become items: an
 installed package is already listed with its license by the `aur` source, so a free build dir would repeat it.
-Named by the dir name, so `data/curated/` settles a free `custom` (`zsh-git`, `python310`) as for the package;
+Named by the dir name, so `data/curated/` settles a free `custom` (`zsh-git`, `python310`); the dir is in the note;
 `version` is a literal `pkgver=`. `removeCommand` is `rm -rf <dir>`.
 
 Vendored blobs (`scan_repo_blob.py`, source `repo-blob`): every file of every `~/src/<repo>`, tracked or not, with
