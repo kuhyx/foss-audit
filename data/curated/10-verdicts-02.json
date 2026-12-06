@@ -290,6 +290,28 @@
     "glmark2": [
       "foss",
       "GPL-3.0 (upstream COPYING) plus SGI-OpenGL for the 'ideas' scene: COPYING.SGI is the 1993 GLUT demo notice (use, copy, modify, distribute for any purpose), not the non-free SGI-B 1.x (manually verified custom license)"
+    ],
+    "torch": [
+      "nonfree",
+      "BSD-3-Clause source, but x86_64 Linux wheels (PyPI and the download.pytorch.org/whl/cpu index alike) statically link Intel MKL (mkl_serv_* symbols in torch/lib/libtorch_cpu.so, checked 2026-12-06 on 2.8.0+cpu and 2.15.0+cpu): Intel Simplified Software License, binary-only, the reason python-pytorch was banned (30-banned.json); the PyPI default build also pulls nvidia-* CUDA wheels",
+      "LicenseRef-Intel-Simplified"
+    ],
+    "torchvision": [
+      "nonfree",
+      "BSD-3-Clause, but only runs on torch, whose x86_64 wheels bundle Intel MKL (see torch)"
+    ],
+    "torchaudio": [
+      "nonfree",
+      "BSD-2-Clause, but only runs on torch, whose x86_64 wheels bundle Intel MKL (see torch)"
+    ],
+    "triton": [
+      "nonfree",
+      "MIT source, but the wheel ships NVIDIA's proprietary ptxas, ptxas-blackwell, cuobjdump and nvdisasm (triton/backends/nvidia/bin, checked 2026-12-06 on 3.6.0); only CUDA torch needs it",
+      "LicenseRef-NVIDIA-CUDA"
+    ],
+    "onnxruntime-gpu": [
+      "nonfree",
+      "MIT source, but the wheel is the CUDA/TensorRT build (libonnxruntime_providers_cuda.so, _tensorrt.so) that runs only on NVIDIA's proprietary CUDA/cuDNN libraries; the plain onnxruntime CPU wheel is free"
     ]
   }
 }
