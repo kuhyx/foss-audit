@@ -35,6 +35,7 @@ export const SOURCES = [
   "npm-cache",
   "cargo-cache",
   "pip-cache",
+  "nuget-cache",
 ] as const;
 
 /**

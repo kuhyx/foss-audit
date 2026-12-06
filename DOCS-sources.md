@@ -138,5 +138,19 @@ commands) are memoized per source in `~/.cache/foss-audit/memo/`, keyed on conte
 and mtime plus `MEMO_VERSION`; a damaged memo reads as empty and `?refresh=full` rebuilds it. An
 unchanged rescan then takes about 4 s, plus any upstream lookup that failed outright (network down), which is retried each scan; a tag that cannot be fetched is answered from the default branch and cached for 30 days.
 
-Every `*-cache` `removeCommand` removes the package for good, from each `~/src` project that
+NuGet (`scan_cache_nuget.py`, source `nuget-cache`): one item per package id under
+`~/.nuget/packages/<id>/<version>` (the lower-case folder name; dot-folders such as `.tools` are skipped). Each version's
+license is its `.nuspec` `<license type="expression">`, else the `<license type="file">` it ships (Microsoft's
+"MICROSOFT SOFTWARE LICENSE TERMS" read as `LicenseRef-Microsoft-EULA`, the Six Labors Split License as
+`LicenseRef-SixLabors-Split`), else the `<licenseUrl>`: `licenses.nuget.org/<spdx>` and `opensource.org/licenses/<id>`
+are mapped offline, so are Microsoft's fwlinks (`LinkId=329770` / `529443`: the .NET Library EULA the old `System.*`
+4.x packages shipped under, non-free; `linkid=868514`: SkiaSharp's MIT; `aka.ms/WinSDKLicenseURL`: the Windows SDK EULA);
+any other URL is answered by a LICENSE file in the package, else one `fetch_cached` GET (github blob URLs as raw;
+an HTML page is no license). Dependencies of netstandard1.x/PCL-era groups are ignored for the `foss-partial` check.
+`requiredBy` comes from `*.csproj`/`*.fsproj`/`*.vbproj` `PackageReference`, `Directory.Packages.props` and
+`packages.lock.json` under `~/src`. `removeCommand` is `rm -rf ~/.nuget/packages/<id>/<version> …` (every cached
+version; removeVia names the projects whose next restore fetches it again). Not memoized: reading all ~1000 nuspecs
+takes well under a second.
+
+Every other `*-cache` `removeCommand` removes the package for good, from each `~/src` project that
 reaches it and then from the cache; see `DOCS-remove-commands.md`.

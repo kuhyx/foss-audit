@@ -32,6 +32,7 @@ Source = Literal[
     "npm-cache",
     "cargo-cache",
     "pip-cache",
+    "nuget-cache",
 ]
 # The license verdict only. A banned package keeps it; the ban shows in the note and `banned_present`.
 Verdict = Literal["foss", "foss-partial", "nonfree"]
