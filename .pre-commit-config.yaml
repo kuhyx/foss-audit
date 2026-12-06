@@ -46,3 +46,9 @@ repos:
         language: system
         pass_filenames: false
         files: '^(src/|public/|index\.html$|(vite|astro)\.config\.[cm]?[jt]s$|package\.json$|pnpm-lock\.yaml$|package-lock\.json$|yarn\.lock$|repo-contract\.toml$)'
+
+      - id: plain-docs
+        name: plain docs (short words, short lines, active voice, S-V-O)
+        entry: scripts/check_plain_docs.sh
+        language: system
+        files: \.(md|markdown|mdx|rst)$
