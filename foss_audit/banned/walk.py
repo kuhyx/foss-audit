@@ -16,7 +16,9 @@ from foss_audit.banned.project import toml_names
 from foss_audit.banned.rules import Banned, norm
 from foss_audit.model import Item
 
-PACKAGE_SOURCES = frozenset({"pacman", "aur", "pip-user", "pipx", "uv-tool", "conda", "pip-cache"})
+PACKAGE_SOURCES = frozenset(
+    {"pacman", "aur", "pip-user", "pipx", "uv-tool", "conda", "pip-cache", "pre-commit-cache"}
+)
 PRUNE = frozenset(
     {
         "node_modules",

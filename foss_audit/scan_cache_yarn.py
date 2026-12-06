@@ -11,14 +11,21 @@ the remove command deletes each copy's v1 dir or zip.
 
 from __future__ import annotations
 
-import os
 import re
 from functools import partial
 from pathlib import Path
 
 from foss_audit import memo
 from foss_audit.model import Item, Source
-from foss_audit.scan_cache_js import Copy, cache_items, dir_found, read_copies, zip_found
+from foss_audit.scan_cache_js import (
+    Copy,
+    cache_items,
+    dir_entries,
+    dir_found,
+    node_packages,
+    read_copies,
+    zip_found,
+)
 
 SOURCE: Source = "yarn-cache"
 HOME = Path.home()
@@ -32,34 +39,15 @@ V1_DIR = re.compile(r"^npm-(?P<rest>.+)-[0-9a-f]{40}(?:-integrity)?$")
 BERRY_FILE = re.compile(r"^(?P<ident>.+?)-(?:npm-(?P<version>.+)|[a-z]+)-[0-9a-f]{10}-\w+\.zip$")
 
 
-def _entries(path: Path) -> list[os.DirEntry[str]]:
-    try:
-        with os.scandir(path) as entries:
-            return sorted(entries, key=lambda e: e.name)
-    except OSError:
-        return []
-
-
-def _packages(modules: Path) -> list[tuple[str, Path]]:
-    """(name, dir) of each top-level and @scoped package in a node_modules dir."""
-    found: list[tuple[str, Path]] = []
-    for entry in _entries(modules):
-        if entry.name.startswith("@"):
-            found += [(f"{entry.name}/{e.name}", Path(e.path)) for e in _entries(Path(entry.path))]
-        elif not entry.name.startswith("."):
-            found.append((entry.name, Path(entry.path)))
-    return found
-
-
 def v1_copies(root: Path) -> list[Copy]:
     """Each package in each `v*/npm-*` dir; its version comes from the dir name."""
     copies: list[Copy] = []
-    for cache in (e for e in _entries(root) if e.name.startswith("v")):
-        for entry in _entries(Path(cache.path)):
+    for cache in (e for e in dir_entries(root) if e.name.startswith("v")):
+        for entry in dir_entries(Path(cache.path)):
             hit = V1_DIR.match(entry.name)
             if hit is None:
                 continue
-            for name, pkg in _packages(Path(entry.path) / "node_modules"):
+            for name, pkg in node_packages(Path(entry.path) / "node_modules"):
                 version = hit["rest"].removeprefix(name.replace("/", "-") + "-")
                 key = f"yarn1|{memo.stat_key(pkg / 'package.json')}"
                 copies.append(Copy(key, Path(entry.path), partial(dir_found, pkg, name, version, WHERE_V1)))
@@ -69,7 +57,7 @@ def v1_copies(root: Path) -> list[Copy]:
 def berry_copies(root: Path) -> list[Copy]:
     """Each berry cache zip; the file name only fills gaps in the zip's package.json."""
     copies: list[Copy] = []
-    for entry in _entries(root):
+    for entry in dir_entries(root):
         hit = BERRY_FILE.match(entry.name)
         if hit is None:
             continue

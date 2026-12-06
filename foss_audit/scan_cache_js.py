@@ -51,6 +51,26 @@ class Copy:
     read: Callable[[], Found | None]
 
 
+def dir_entries(path: Path) -> list[os.DirEntry[str]]:
+    """The entries of `path` by name; none when it is missing or unreadable."""
+    try:
+        with os.scandir(path) as entries:
+            return sorted(entries, key=lambda e: e.name)
+    except OSError:
+        return []
+
+
+def node_packages(modules: Path) -> list[tuple[str, Path]]:
+    """(name, dir) of each top-level and @scoped package in a node_modules dir."""
+    found: list[tuple[str, Path]] = []
+    for entry in dir_entries(modules):
+        if entry.name.startswith("@"):
+            found += [(f"{entry.name}/{e.name}", Path(e.path)) for e in dir_entries(Path(entry.path))]
+        elif not entry.name.startswith("."):
+            found.append((entry.name, Path(entry.path)))
+    return found
+
+
 def yarn_lock_names(text: str) -> set[str]:
     """Package names in a yarn.lock (v1 or berry)."""
     names: set[str] = set()

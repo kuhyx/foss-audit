@@ -8,14 +8,13 @@ beside it only holds symlinks to those. Licenses are read as for npm-cache
 
 from __future__ import annotations
 
-import os
 import re
 from functools import partial
 from pathlib import Path
 
 from foss_audit import memo
 from foss_audit.model import Item, Source
-from foss_audit.scan_cache_js import Copy, cache_items, dir_found, read_copies
+from foss_audit.scan_cache_js import Copy, cache_items, dir_entries, dir_found, read_copies
 from foss_audit.scan_cache_npm_manifest import Found
 
 SOURCE: Source = "bun-cache"
@@ -26,20 +25,12 @@ WHERE = "bun install cache"
 ENTRY = re.compile(r"^(?P<name>[^@]+)@(?P<version>.+)@@@\d+$")
 
 
-def _scan_dir(path: Path) -> list[os.DirEntry[str]]:
-    try:
-        with os.scandir(path) as entries:
-            return sorted(entries, key=lambda e: e.name)
-    except OSError:
-        return []
-
-
 def copies(root: Path) -> list[Copy]:
     """Every `<name>@<version>@@@<n>` dir under `root` and its `@scope` dirs."""
     found: list[Copy] = []
-    top = _scan_dir(root)
+    top = dir_entries(root)
     scopes = [Path(e.path) for e in top if e.name.startswith("@") and e.is_dir(follow_symlinks=False)]
-    for parent, entries in [(root, top), *((s, _scan_dir(s)) for s in scopes)]:
+    for parent, entries in [(root, top), *((s, dir_entries(s)) for s in scopes)]:
         scope = f"{parent.name}/" if parent != root else ""
         for entry in entries:
             hit = ENTRY.match(entry.name)
