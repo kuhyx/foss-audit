@@ -78,11 +78,12 @@ def test_scan(aur: Path) -> None:
     teams = items["teams"]
     assert teams.version == "1.5"
     assert teams.license == "custom"
-    assert teams.reason == "~/sdk/aur/teams (AUR build dir); unrecognised license: custom"
+    assert teams.reason == "unrecognised license: custom"
+    assert teams.to_json()["reason"] == "unrecognised license: custom; AUR build dir ~/sdk/aur/teams"
     assert teams.removeCommand == f"rm -rf {aur / 'teams'}"
-    assert items["code-bin"].reason.endswith("; commercial")
-    assert items["blank"].reason.endswith("; no license (all rights reserved)")
-    assert items["broken"].reason.endswith("; no license= line readable in the PKGBUILD")
+    assert items["code-bin"].reason == "commercial"
+    assert items["blank"].reason == "no license (all rights reserved)"
+    assert items["broken"].reason == "no license= line readable in the PKGBUILD"
 
 
 def test_curated_custom(aur: Path) -> None:
@@ -93,3 +94,4 @@ def test_curated_custom(aur: Path) -> None:
     found = {i.name: i for i in items}
     assert found["zsh-git"].verdict == "foss"
     assert found["xone-dongle-firmware"].verdict == "nonfree"
+    assert found["zsh-git"].note == "AUR build dir ~/sdk/aur/zsh-git"

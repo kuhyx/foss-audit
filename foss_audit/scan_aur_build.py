@@ -68,7 +68,8 @@ def build_item(where: Path) -> Item | None:
         verdict=verdict,
         version=version(text),
         license=expr,
-        reason=f"~/{where.relative_to(HOME)} (AUR build dir); {reason}",
+        reason=reason,
+        note=f"AUR build dir ~/{where.relative_to(HOME)}",
         removeCommand=rm_rf(where),
     )
 
