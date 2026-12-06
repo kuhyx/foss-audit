@@ -69,3 +69,67 @@ def scan_foss_android_sdk() -> list[Item]:
             removeCommand=f"rm -rf {shlex.quote(str(sdk))}",
         )
     ]
+
+
+# AOSP builds: no Google apps or Play services, only AOSP (Apache-2.0) and Linux (GPL-2.0).
+FOSS_IMAGE_TAGS: Final = frozenset({"default", "aosp_atd"})
+FOSS_IMAGE_LICENSE: Final = "Apache-2.0 AND GPL-2.0-only"
+# Tags Google ships with Google Mobile Services or other proprietary Google apps.
+GOOGLE_IMAGE_TAGS: Final = frozenset(
+    {
+        "android-wear",
+        "android-tv",
+        "android-automotive",
+        "android-automotive-playstore",
+        "android-desktop",
+        "chromeos",
+    }
+)
+
+
+def sdk_roots() -> list[Path]:
+    """Every SDK root a system-images/ dir may hang off: ~/sdk/*, ~/sdk/*/Sdk, ~/Android/Sdk."""
+    candidates = [
+        *sorted((HOME / "sdk").glob("*")),
+        *sorted((HOME / "sdk").glob("*/Sdk")),
+        HOME / "Android/Sdk",
+    ]
+    return [root for root in candidates if (root / "system-images").is_dir()]
+
+
+def image_item(sdk: Path, abi: Path) -> Item:
+    """One system-images/android-*/<tag>/<abi> dir: AOSP tags are foss, Google-branded ones not."""
+    api, tag = abi.parent.parent.name, abi.parent.name
+    name = f"android system image {api}/{tag}/{abi.name} [{shown(sdk)}]"
+    remove = f"rm -rf {shlex.quote(str(abi))}"
+    if tag in FOSS_IMAGE_TAGS:
+        reason = f"{shown(abi)}; AOSP image, no Google apps"
+        return Item(
+            name=name,
+            source=SOURCE,
+            verdict="foss",
+            license=FOSS_IMAGE_LICENSE,
+            reason=reason,
+            removeCommand=remove,
+        )
+    if tag.startswith("google") or tag in GOOGLE_IMAGE_TAGS:
+        reason = f"{shown(abi)}; Google-branded image bundles Google Mobile Services (proprietary)"
+        return Item(
+            name=name,
+            source=SOURCE,
+            verdict="nonfree",
+            license="LicenseRef-Android-SDK-License",
+            reason=reason,
+            removeCommand=remove,
+        )
+    return unknown(name, SOURCE, reason=f"{shown(abi)}; unrecognised image tag {tag}", removeCommand=remove)
+
+
+def scan_system_images() -> list[Item]:
+    """Every system-images/android-*/<tag>/<abi> under the SDK roots."""
+    return [
+        image_item(sdk, abi)
+        for sdk in sdk_roots()
+        for abi in sorted((sdk / "system-images").glob("android-*/*/*"))
+        if abi.is_dir()
+    ]

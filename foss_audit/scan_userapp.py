@@ -27,7 +27,7 @@ from foss_audit.cited_terms import is_elf
 from foss_audit.licenses import classify_text
 from foss_audit.model import Item
 from foss_audit.own_license import identify, is_kuhy_repo, origin_of, repo_root
-from foss_audit.scan_android import scan_android_sdk, scan_foss_android_sdk
+from foss_audit.scan_android import scan_android_sdk, scan_foss_android_sdk, scan_system_images
 from foss_audit.scan_misc import unknown
 from foss_audit.scan_userapp_group import group_items
 
@@ -236,6 +236,7 @@ def scan_user_apps() -> list[Item]:
         scan_gh_copilot,
         scan_android_sdk,
         scan_foss_android_sdk,
+        scan_system_images,
         scan_prism_java,
         scan_godot_templates,
         scan_actions_runner,
