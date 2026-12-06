@@ -37,6 +37,7 @@ export const SOURCES = [
   "pip-cache",
   "nuget-cache",
   "hf-models",
+  "browser-cache",
 ] as const;
 
 /**
