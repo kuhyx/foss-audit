@@ -78,8 +78,9 @@ describe("summary math", () => {
 });
 
 describe("isCacheSource", () => {
-  it("is true only for the package-cache sources", () => {
+  it("is true only for the package-cache sources and repo-blob", () => {
     expect(isCacheSource(makeItem({ source: "npm-cache" }))).toBe(true);
+    expect(isCacheSource(makeItem({ source: "repo-blob" }))).toBe(true);
     expect(isCacheSource(makeItem({ source: "pacman" }))).toBe(false);
   });
 });

@@ -67,10 +67,11 @@ export function hasTrackedDependants(item: Item): boolean {
 
 /**
  * Package-cache sources (`maven-cache`, `pub-cache`, ...): `requiredBy` lists
- * the ~/src projects whose lockfile or build file names the package.
+ * the ~/src projects whose lockfile or build file names the package; for
+ * `repo-blob` it is the ~/src repo the library is vendored in.
  */
 export function isCacheSource(item: Item): boolean {
-  return item.source.endsWith("-cache");
+  return item.source.endsWith("-cache") || item.source === "repo-blob";
 }
 
 /**

@@ -54,3 +54,11 @@ license is `nonfree` or unrecognised (`custom`, `unknown`, a `LicenseRef-*`, no 
 installed package is already listed with its license by the `aur` source, so a free build dir would repeat it.
 Named by the dir name, so `data/curated/` settles a free `custom` (`zsh-git`, `python310`) as for the package;
 `version` is a literal `pkgver=`. `removeCommand` is `rm -rf <dir>`.
+
+Vendored blobs (`scan_repo_blob.py`, source `repo-blob`): every file of every `~/src/<repo>`, tracked or not, with
+`.git`, `node_modules`, any virtualenv (a dir holding `pyvenv.cfg`), `.claude/worktrees` and tool caches pruned (their
+packages are other sources' items); symlinks are skipped. A library (`.so*`/`.dll`/`.dylib`/`.a`/`.lib`) named like a
+closed SDK's (Oodle `liboodle*`/`oo2core*`, Widevine, CUDA/cuBLAS/NVRTC/cuDNN, MKL `libmkl_*`, FMOD, Steamworks
+`steam_api*`, Bink) is one `nonfree` item named `<repo>/<path>`, with `requiredBy` its repo (the UI says "Used by");
+so is any other `.so` over 1 MB whose `nm -D --defined-only` exports `mkl_serv_*` (memoized by path, size and mtime).
+`removeCommand` is `rm -rf <file>`. The walk (about 275k files) takes 2 s warm, much longer with a cold page cache.

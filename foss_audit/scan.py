@@ -38,6 +38,7 @@ from foss_audit import (
     scan_misc,
     scan_pacman,
     scan_python,
+    scan_repo_blob,
     scan_steam,
     scan_toolchain,
     scan_unowned,
@@ -84,6 +85,7 @@ SCANNERS: dict[str, Callable[[], list[Item]]] = {
     "browser-cache": scan_browser_cache.scan_browser_cache,
     "local-opt": scan_local_opt.scan_local_opt,
     "aur-build": scan_aur_build.scan_aur_build,
+    "repo-blob": scan_repo_blob.scan_repo_blob,
 }
 
 

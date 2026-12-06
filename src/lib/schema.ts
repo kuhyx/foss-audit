@@ -40,6 +40,7 @@ export const SOURCES = [
   "browser-cache",
   "local-opt",
   "aur-build",
+  "repo-blob",
 ] as const;
 
 /**
