@@ -21,6 +21,10 @@ def test_identify_known_texts_and_fallback() -> None:
     assert own_license.identify(bsd) == "BSD"
     ofl = "Licensed under the SIL Open Font License.\nPermission is hereby granted, free of charge"
     assert own_license.identify(ofl) == "OFL-1.1"
+    zlib = (
+        "Copyright (C) 2024 Someone\n\nPermission is granted to anyone to use this software for any purpose,"
+    )
+    assert own_license.identify(zlib) == "Zlib"
 
 
 def test_manifest_licenses_nearest_wins(tmp_path: Path) -> None:

@@ -47,6 +47,7 @@ TEXT_IDS = (
     ("Permission is hereby granted, free of charge", "MIT"),
     ("Redistribution and use in source and binary forms", "BSD"),
     ("Permission to use, copy, modify, and/or distribute", "ISC"),
+    ("Permission is granted to anyone to use this software for any purpose", "Zlib"),
     ("This is free and unencumbered software", "Unlicense"),
 )
 

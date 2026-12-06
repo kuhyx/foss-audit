@@ -63,6 +63,7 @@ def test_expression_file_and_known_urls(home: Path, web: dict[str, bytes]) -> No
     package(home, "d", "1.0.0", "<licenseUrl>https://licenses.nuget.org/Apache-2.0</licenseUrl>")
     package(home, "e", "1.0.0", "<licenseUrl>https://opensource.org/licenses/BSD-3-Clause.php</licenseUrl>")
     package(home, "f", "1.0.0", "<licenseUrl>https://aka.ms/WinSDKLicenseURL</licenseUrl>")
+    package(home, "g", "1.9.0", "<licenseUrl>https://www.bouncycastle.org/csharp/licence.html</licenseUrl>")
     items = by_name(nuget.scan_nuget_cache())
     assert (items["a"].verdict, items["a"].license, items["a"].url) == ("foss", "MIT", "https://a.dev")
     assert items["a"].removeCommand == "rm -rf ~/.nuget/packages/a/1.0.0"
@@ -71,6 +72,7 @@ def test_expression_file_and_known_urls(home: Path, web: dict[str, bytes]) -> No
     assert (items["c"].verdict, items["c"].license) == ("nonfree", nuget.MS_EULA)
     assert (items["d"].license, items["e"].license) == ("Apache-2.0", "BSD-3-Clause")
     assert items["f"].verdict == "nonfree"
+    assert (items["g"].verdict, items["g"].license) == ("foss", "MIT")
 
 
 def test_license_texts(home: Path, web: dict[str, bytes]) -> None:
