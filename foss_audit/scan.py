@@ -24,6 +24,7 @@ from typing import Any, TextIO
 from foss_audit import (
     scan_aur_build,
     scan_browser_cache,
+    scan_cache_bun,
     scan_cache_cargo,
     scan_cache_maven,
     scan_cache_npm,
@@ -86,6 +87,7 @@ SCANNERS: dict[str, Callable[[], list[Item]]] = {
     "local-opt": scan_local_opt.scan_local_opt,
     "aur-build": scan_aur_build.scan_aur_build,
     "repo-blob": scan_repo_blob.scan_repo_blob,
+    "bun-cache": scan_cache_bun.scan_bun_cache,
 }
 
 

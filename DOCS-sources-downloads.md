@@ -62,3 +62,10 @@ closed SDK's (Oodle `liboodle*`/`oo2core*`, Widevine, CUDA/cuBLAS/NVRTC/cuDNN, M
 `steam_api*`, Bink) is one `nonfree` item named `<repo>/<path>`, with `requiredBy` its repo (the UI says "Used by");
 so is any other `.so` over 1 MB whose `nm -D --defined-only` exports `mkl_serv_*` (memoized by path, size and mtime).
 `removeCommand` is `rm -rf <file>`. The walk (about 275k files) takes 2 s warm, much longer with a cold page cache.
+
+bun (`scan_cache_bun.py`, source `bun-cache`): one item per npm name in `~/.bun/install/cache`, where each version is an
+unpacked `<name>@<version>@@@<n>/` (scoped ones under `@scope/`). The license is read like `npm-cache`'s (package.json
+field, LICENSE file, README section, upstream; `scan_cache_npm_manifest` via the shared `scan_cache_js`), memoized by
+the package.json's size and mtime; copies of one version merge. `requiredBy` lists `~/src` projects whose `yarn.lock`
+or `bun.lock` names the package. `removeCommand` is `rm -rf` of the version dirs plus the `<name>/` dir of symlinks
+beside them (named after the listed dir, never the untrusted package.json name). About 0.5 s warm for 700 dirs.

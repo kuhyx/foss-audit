@@ -60,9 +60,16 @@ def upstream_offline(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
 def no_real_projects(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Remove commands are planned from ~/src projects: every cache scanner (and
     repo-blob) looks under the test's own (empty unless the test fills it) src dir instead."""
-    from foss_audit import scan_cache_cargo, scan_cache_npm, scan_cache_pip, scan_cache_pub, scan_repo_blob
+    from foss_audit import (
+        scan_cache_cargo,
+        scan_cache_js,
+        scan_cache_npm,
+        scan_cache_pip,
+        scan_cache_pub,
+        scan_repo_blob,
+    )
 
-    for module in (scan_cache_cargo, scan_cache_npm, scan_cache_pip, scan_cache_pub):
+    for module in (scan_cache_cargo, scan_cache_js, scan_cache_npm, scan_cache_pip, scan_cache_pub):
         monkeypatch.setattr(module, "SRC", tmp_path / "src")
     monkeypatch.setattr(scan_repo_blob, "HOME", tmp_path)
 

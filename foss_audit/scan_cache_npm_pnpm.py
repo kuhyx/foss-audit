@@ -55,7 +55,9 @@ def entry_hex(entry: dict[str, Any]) -> str:
         return ""
 
 
-def _reader(path: Path) -> Callable[[], str]:
+def file_reader(path: Path) -> Callable[[], str]:
+    """Lazy text of one file (capped); an unreadable file reads as ""."""
+
     def read() -> str:
         try:
             return path.read_bytes()[:TEXT_LIMIT].decode(errors="replace")
@@ -82,7 +84,7 @@ def package(store: Path, files: dict[str, Any], name: str, version: str) -> Foun
         data = {}
     if not (data.get("name") or name):
         return None
-    readers: Files = {rel: _reader(p) for rel, p in paths.items()}
+    readers: Files = {rel: file_reader(p) for rel, p in paths.items()}
     result = found(data, readers, name, version, where)
     if manifest is None:
         result.cached.license_from += "; index lists no package.json"
