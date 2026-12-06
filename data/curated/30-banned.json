@@ -2,6 +2,11 @@
   "banned": {
     "_comment": "One list for every enforcement layer (pip/uv/pipx/poetry/pacman shims, the Claude Bash hook, the pacman hook, the scan). A match is refused unless ~/.config/foss-audit/approvals.log has a line for that exact name from the last hour (written only by `python -m foss_audit.banned approve NAME` in a real terminal). Add rules only with `python -m foss_audit.banned ban GLOB --reason TEXT`; names compare lower-case with - _ . treated alike.",
     "patterns": [
+      {"glob": "onnxruntime-gpu", "reason": "CUDA/TensorRT build, runs only on proprietary NVIDIA libraries; use onnxruntime (kuhy, 2026-12-06)"},
+      {"glob": "triton", "reason": "wheel ships NVIDIA's proprietary ptxas/cuobjdump/nvdisasm (kuhy, 2026-12-06)"},
+      {"glob": "torchaudio", "reason": "x86_64 wheels (PyPI and the CPU index) statically link non-free Intel MKL, same as python-pytorch (kuhy, 2026-12-06); use a FOSS alternative (ONNX Runtime CPU, conda-forge cpu_generic pytorch)"},
+      {"glob": "torchvision", "reason": "x86_64 wheels (PyPI and the CPU index) statically link non-free Intel MKL, same as python-pytorch (kuhy, 2026-12-06); use a FOSS alternative (ONNX Runtime CPU, conda-forge cpu_generic pytorch)"},
+      {"glob": "torch", "reason": "x86_64 wheels (PyPI and the CPU index) statically link non-free Intel MKL, same as python-pytorch (kuhy, 2026-12-06); use a FOSS alternative (ONNX Runtime CPU, conda-forge cpu_generic pytorch)"},
       {"glob": "nvidia-*", "reason": "CUDA wheels were removed for good (kuhy, 2026-11-06): they are non-free and only came back as dependencies of CUDA torch"},
       {"glob": "cuda-*", "reason": "CUDA wheels were removed for good (kuhy, 2026-11-06): they are non-free and only came back as dependencies of CUDA torch"},
       {"glob": "cuda_*", "reason": "CUDA wheels were removed for good (kuhy, 2026-11-06): they are non-free and only came back as dependencies of CUDA torch"},
