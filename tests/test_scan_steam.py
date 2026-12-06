@@ -23,6 +23,7 @@ def steam(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setattr(scan_steam, "STEAM_APPS", tmp_path)
     monkeypatch.setattr(steam_appinfo, "APPINFO", tmp_path / "appinfo.vdf")
     monkeypatch.setattr(scan_steam, "COMPAT_TOOLS", tmp_path / "compatibilitytools.d")
+    monkeypatch.setattr(scan_steam, "CLIENT_DIRS", (tmp_path / "client-root", tmp_path / "dot-steam"))
     return tmp_path
 
 
@@ -119,3 +120,36 @@ def test_compat_tools_are_steam_items(steam: Path) -> None:
     assert (cachy.verdict, cachy.license, cachy.version) == ("nonfree", "", "cachyos-11.0-20261015-native")
     assert cachy.reason == "Steam compatibility tool; no license file shipped (proprietary unless curated)"
     assert (by["steam:bare"].version, by["steam:bare"].url) == (None, None)
+
+
+def test_bak_manifest_client_and_orphan_workshop(steam: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(scan_steam, "steam_client", lambda: False)
+    (steam / "appmanifest_5.acf.bak").write_text(acf("5", "Half Gone", None))
+    (steam / "appmanifest_6.acf").write_text(acf("6", "Kept", None))
+    (steam / "appmanifest_6.acf.bak").write_text(acf("6", "Kept", None))
+    (steam / "workshop/content/6").mkdir(parents=True)
+    (steam / "workshop/content/77").mkdir()
+    (steam / "workshop/content/notes.txt").write_text("")
+    (steam / "workshop/appworkshop_77.acf").write_text("")
+    (steam / "workshop/content/88").mkdir()
+    (steam / "dot-steam").symlink_to(steam / "missing")
+    items = {i.name: i for i in scan_steam.scan_steam()}
+    assert items["Half Gone"].note == "manifest only as .acf.bak (its .acf is gone)"
+    assert items["Half Gone"].removeCommand == f"rm -rf {steam}/appmanifest_5.acf.bak"
+    assert "acf.bak" not in items["Kept"].note
+    assert items["workshop content 77"].removeCommand == (
+        f"rm -rf {steam}/workshop/content/77 {steam}/workshop/appworkshop_77.acf"
+    )
+    assert items["workshop content 88"].verdict == "nonfree"
+    assert "workshop content 6" not in items
+    client = items["steam"]
+    assert (client.verdict, client.license, client.removeCommand) == (
+        "nonfree",
+        scan_steam.SSA,
+        f"rm -rf {steam}/dot-steam",
+    )
+    assert len(items) == 5
+
+
+def test_no_client_tree(steam: Path) -> None:
+    assert scan_steam.client_item() == []

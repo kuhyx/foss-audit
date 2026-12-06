@@ -99,6 +99,10 @@ that tail survives a curated reason. `removeCommand` is `steam steam://uninstall
 `steam` client is on PATH, else `rm -rf` of what that uninstall deletes, where present: the manifest
 (and its `.bak`), `common/<installdir>`, `compatdata/<appid>` (the Proton prefix, local saves
 included), `shadercache/<appid>`, `workshop/content/<appid>` and `workshop/appworkshop_<appid>.acf`.
+An `appmanifest_<appid>.acf.bak` whose `.acf` is gone (an update or uninstall cut short) is read the same way, noted
+`manifest only as .acf.bak`. A `steam` item (curated `steam` verdict, `rm -rf` of the trees) stands for the client
+when `~/.local/share/Steam` or `~/.steam` exists, and each `workshop/content/<appid>` folder with no manifest left is a
+`workshop content <appid>` item (`nonfree`, Subscriber Agreement, `rm -rf` of it and its `appworkshop_<appid>.acf`).
 Each folder in `~/.local/share/Steam/compatibilitytools.d`
 (GE-Proton, proton-cachyos) is a `steam` item too, id `steam:<folder name>`: no Subscriber
 Agreement (Steam does not ship it), the root LICENSE ids (`foss` when any, else `nonfree`

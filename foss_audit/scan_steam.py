@@ -26,6 +26,8 @@ from foss_audit.steam_appinfo import eulas_for
 
 STEAM_APPS = Path.home() / ".local/share/Steam/steamapps"
 COMPAT_TOOLS = STEAM_APPS.parent / "compatibilitytools.d"
+# The client's own trees: the library root and the ~/.steam symlink farm.
+CLIENT_DIRS = (STEAM_APPS.parent, Path.home() / ".steam")
 NO_TOOL_LICENSE = "no license file shipped (proprietary unless curated)"
 ACF_FIELD = re.compile(r'^\s*"(name|appid|buildid|installdir)"\s+"([^"]*)"', re.MULTILINE)
 SSA = "LicenseRef-Steam-Subscriber-Agreement"
@@ -117,11 +119,59 @@ def scan_compat_tools() -> list[Item]:
     return items
 
 
+def manifest_files() -> list[Path]:
+    """Every appmanifest_*.acf, plus the .acf.bak of one whose .acf is gone (a half-done update/uninstall)."""
+    acfs = sorted(STEAM_APPS.glob("appmanifest_*.acf"))
+    baks = [b for b in sorted(STEAM_APPS.glob("appmanifest_*.acf.bak")) if not b.with_suffix("").exists()]
+    return acfs + baks
+
+
+def client_item() -> list[Item]:
+    """The Steam client itself when its data tree is there (the curated `steam` verdict applies)."""
+    found = [d for d in CLIENT_DIRS if d.exists() or d.is_symlink()]
+    if not found:
+        return []
+    return [
+        Item(
+            name="steam",
+            source="steam",
+            verdict="nonfree",
+            license=SSA,
+            reason="Steam client data tree (bootstrap, runtime, library)",
+            url="https://store.steampowered.com/about/",
+            removeCommand="rm -rf " + " ".join(shlex.quote(str(d)) for d in found),
+        )
+    ]
+
+
+def orphan_workshop(appids: set[int]) -> list[Item]:
+    """workshop/content/<appid> folders whose app has no manifest left: downloaded mods of a removed game."""
+    items = []
+    for folder in sorted(STEAM_APPS.glob("workshop/content/*")):
+        if not folder.is_dir() or (folder.name.isdigit() and int(folder.name) in appids):
+            continue
+        state = STEAM_APPS / f"workshop/appworkshop_{folder.name}.acf"
+        paths = [folder, *([state] if state.exists() else [])]
+        items.append(
+            Item(
+                name=f"workshop content {folder.name}",
+                source="steam",
+                verdict="nonfree",
+                license=SSA,
+                reason="Steam Workshop content of an app with no manifest left (proprietary unless curated)",
+                url=f"https://steamcommunity.com/app/{folder.name}/workshop/",
+                removeCommand="rm -rf " + " ".join(shlex.quote(str(p)) for p in paths),
+            )
+        )
+    return items
+
+
 def scan_steam() -> list[Item]:
     """One Item per appmanifest and per compat tool; licenses as described in the module docstring."""
     manifests: list[dict[str, str]] = [
-        dict(ACF_FIELD.findall(acf.read_text(errors="replace"))) | {"_stem": acf.stem}
-        for acf in sorted(STEAM_APPS.glob("appmanifest_*.acf"))
+        dict(ACF_FIELD.findall(acf.read_text(errors="replace")))
+        | {"_stem": acf.name.removesuffix(".bak").removesuffix(".acf"), "_bak": str(acf.suffix == ".bak")}
+        for acf in manifest_files()
     ]
     appids = {int(m["appid"]) for m in manifests if m.get("appid", "").isdigit()}
     eulas = eulas_for(appids) if appids else {}
@@ -134,6 +184,7 @@ def scan_steam() -> list[Item]:
         license_ids += root_licenses(root) if fields.get("installdir") else []
         notes = [f"EULA: {e.name} <{e.url.replace('.com//', '.com/')}>" for e in own_eulas]
         notes.append(bundled_note(root) if fields.get("installdir") else "")
+        notes.append("manifest only as .acf.bak (its .acf is gone)" if fields["_bak"] == "True" else "")
         items.append(
             Item(
                 name=fields.get("name", fields["_stem"]),
@@ -147,4 +198,4 @@ def scan_steam() -> list[Item]:
                 removeCommand=remove_command(appid, fields.get("installdir", ""), fields["_stem"]),
             ),
         )
-    return items + scan_compat_tools()
+    return client_item() + items + orphan_workshop(appids) + scan_compat_tools()
