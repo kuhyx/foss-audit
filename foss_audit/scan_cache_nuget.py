@@ -35,6 +35,8 @@ KNOWN_URLS = {
     # SkiaSharp / HarfBuzzSharp: github.com/mono/SkiaSharp/blob/master/LICENSE.md.
     "go.microsoft.com/fwlink/?linkid=868514": "MIT",
     "github.com/dotnet/corefx/blob/master/license.txt": "MIT",
+    # The page is now a JS shell; the text it serves is The Bouncy Castle License (MIT).
+    "bouncycastle.org/csharp/licence.html": "MIT",
 }
 SPDX_URL = re.compile(
     r"^(?:licenses\.nuget\.org|opensource\.org/licenses?)/(?P<id>[^/?#]+?)(?:\.php|\.html)?/?$"
