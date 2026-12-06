@@ -40,6 +40,7 @@ from foss_audit import (
     scan_local_opt,
     scan_misc,
     scan_pacman,
+    scan_project_deps,
     scan_python,
     scan_repo_blob,
     scan_steam,
@@ -92,6 +93,7 @@ SCANNERS: dict[str, Callable[[], list[Item]]] = {
     "bun-cache": scan_cache_bun.scan_bun_cache,
     "yarn-cache": scan_cache_yarn.scan_yarn_cache,
     "pre-commit-cache": scan_cache_precommit.scan_precommit_cache,
+    "project-deps": scan_project_deps.scan_project_deps,
 }
 
 

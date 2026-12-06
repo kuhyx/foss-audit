@@ -118,14 +118,14 @@ def _decode(data: dict[str, object]) -> Record:
     return record
 
 
-def read_dist(dist: Path, store: memo.Memo) -> Record | None:
+def read_dist(dist: Path, store: memo.Memo, origin: str = ORIGIN) -> Record | None:
     """The Record of one dist-info dir, memoized by its METADATA when the license is its own."""
     meta = dist / "METADATA"
     key = f"py|{memo.stat_key(meta)}"
     stored, hit = store.recall(key, _decode)
     if stored:
         return hit
-    records = read_dist_dir(meta, ORIGIN) or []
+    records = read_dist_dir(meta, origin) or []
     record = records[0] if records else None
     if record is not None and memo.reusable(record.license, record.license_from):
         store.put(key, record.to_json())

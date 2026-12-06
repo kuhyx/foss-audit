@@ -66,11 +66,20 @@ def no_real_projects(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         scan_cache_npm,
         scan_cache_pip,
         scan_cache_pub,
+        scan_project_deps,
         scan_repo_blob,
     )
 
-    for module in (scan_cache_cargo, scan_cache_js, scan_cache_npm, scan_cache_pip, scan_cache_pub):
+    for module in (
+        scan_cache_cargo,
+        scan_cache_js,
+        scan_cache_npm,
+        scan_cache_pip,
+        scan_cache_pub,
+        scan_project_deps,
+    ):
         monkeypatch.setattr(module, "SRC", tmp_path / "src")
+    monkeypatch.setattr(scan_project_deps, "HOME", tmp_path)
     monkeypatch.setattr(scan_repo_blob, "HOME", tmp_path)
 
 
