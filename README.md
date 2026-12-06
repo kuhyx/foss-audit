@@ -13,7 +13,9 @@ alternative, a fit rating, and the effort it would take to build one ourselves.
 scripts/deploy.sh   # always-on: systemd --user unit foss-audit.service, launcher opens it
 ```
 
-Everything binds to localhost. The scan is live (about 1.5 s; the **Rescan**
+Everything binds to localhost. The scan is live (about 15 s with warm
+per-source memos on an idle machine, over a minute under heavy load or with a
+cold memo, since it reads ~17k packages across 30+ sources; the **Rescan**
 button reruns it).
 
 - **Verdicts:** the packager's license metadata decides first. Anything
