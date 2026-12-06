@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import Any, TextIO
 
 from foss_audit import (
+    scan_aur_build,
     scan_browser_cache,
     scan_cache_cargo,
     scan_cache_maven,
@@ -82,6 +83,7 @@ SCANNERS: dict[str, Callable[[], list[Item]]] = {
     "hf-models": scan_hf_models.scan_hf_models,
     "browser-cache": scan_browser_cache.scan_browser_cache,
     "local-opt": scan_local_opt.scan_local_opt,
+    "aur-build": scan_aur_build.scan_aur_build,
 }
 
 

@@ -46,3 +46,11 @@ Local installs (`scan_local_opt.py`, source `local-opt`): one item per directory
 directories (`wiki-kb-tools/`) yields one item per child (`wiki-kb-tools/tweakdb_dump`). The license is a
 LICENSE/COPYING file at the top of the install, read as `user-app` reads one; release archives rarely ship it, so the
 item is otherwise `nonfree` until `data/curated/` names the upstream license. `removeCommand` is `rm -rf <dir>`.
+
+AUR build dirs (`scan_aur_build.py`, source `aur-build`): `~/sdk/aur/<pkg>/` holds a PKGBUILD with its downloaded
+sources and built `pkg/`. The license is the PKGBUILD's `license=(...)` array (or scalar), read as text with `shlex`
+(quotes, comments, several lines; the PKGBUILD is never run) and classified like a pacman field. Only dirs whose
+license is `nonfree` or unrecognised (`custom`, `unknown`, a `LicenseRef-*`, no `license=` line) become items: an
+installed package is already listed with its license by the `aur` source, so a free build dir would repeat it.
+Named by the dir name, so `data/curated/` settles a free `custom` (`zsh-git`, `python310`) as for the package;
+`version` is a literal `pkgver=`. `removeCommand` is `rm -rf <dir>`.

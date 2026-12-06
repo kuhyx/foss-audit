@@ -39,6 +39,7 @@ export const SOURCES = [
   "hf-models",
   "browser-cache",
   "local-opt",
+  "aur-build",
 ] as const;
 
 /**
