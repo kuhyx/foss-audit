@@ -1,0 +1,3 @@
+npm notice run foss-audit@0.1.0 npx
+npm notice run 'astro' dev --port 5290 --host 127.0.0.1
+{"message":"Dev server running at http://127.0.0.1:5290 (pid 1652063)\n  Stop:   astro dev stop\n  Status: astro dev status\n  Logs:   astro dev logs","label":"SKIP_FORMAT","level":"info"}
