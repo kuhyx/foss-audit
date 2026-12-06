@@ -31,6 +31,7 @@ from foss_audit import (
     scan_desktop,
     scan_docker,
     scan_games,
+    scan_hf_models,
     scan_misc,
     scan_pacman,
     scan_python,
@@ -76,6 +77,7 @@ SCANNERS: dict[str, Callable[[], list[Item]]] = {
     "cargo-cache": scan_cache_cargo.scan_cargo_cache,
     "pip-cache": scan_cache_pip.scan_pip_cache,
     "nuget-cache": scan_cache_nuget.scan_nuget_cache,
+    "hf-models": scan_hf_models.scan_hf_models,
 }
 
 
