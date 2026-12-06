@@ -25,6 +25,7 @@ from foss_audit import (
     scan_cache_cargo,
     scan_cache_maven,
     scan_cache_npm,
+    scan_cache_nuget,
     scan_cache_pip,
     scan_cache_pub,
     scan_desktop,
@@ -74,6 +75,7 @@ SCANNERS: dict[str, Callable[[], list[Item]]] = {
     "npm-cache": scan_cache_npm.scan_npm_cache,
     "cargo-cache": scan_cache_cargo.scan_cargo_cache,
     "pip-cache": scan_cache_pip.scan_pip_cache,
+    "nuget-cache": scan_cache_nuget.scan_nuget_cache,
 }
 
 

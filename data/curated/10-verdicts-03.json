@@ -1,0 +1,19 @@
+{
+  "verdicts": {
+    "microsoft.codecoverage": [
+      "nonfree",
+      "The nuspec says MIT, but the package ships closed Microsoft binaries with no public source: Microsoft.CodeCoverage.Core/Instrumentation/Interprocess, the covrun32/64/arm64 profilers, MicrosoftInstrumentationEngine_* and msdia140.dll (DIA SDK, a Visual Studio redistributable); its PACKAGE.md calls it 'Microsoft.Internal.CodeCoverage'. Only the vstest glue is open (checked 18.0.1, 2026-12-06)",
+      "LicenseRef-Microsoft-Proprietary"
+    ],
+    "oodle.net": [
+      "nonfree",
+      "MIT wrapper (github.com/NotOfficer/Oodle.NET) that only P/Invokes oo2core, Epic/RAD Game Tools' proprietary Oodle library; it does nothing without that closed binary (checked 2.2.0, 2026-12-06)",
+      "LicenseRef-Oodle"
+    ],
+    "oodlesharp": [
+      "nonfree",
+      "'A C# port of the Oodle compression library' (github.com/NotOfficer/OodleSharp): a port of Epic/RAD Game Tools' proprietary Oodle, whose licence permits no derivative; the nuspec's MIT cannot grant rights to Oodle itself (checked 0.0.1, 2026-12-06)",
+      "LicenseRef-Oodle"
+    ]
+  }
+}
