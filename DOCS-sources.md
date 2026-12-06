@@ -144,7 +144,8 @@ commands) are memoized per source in `~/.cache/foss-audit/memo/`, keyed on conte
 and mtime plus `MEMO_VERSION`; a damaged memo reads as empty and `?refresh=full` rebuilds it. An
 unchanged rescan then takes about 4 s, plus any upstream lookup that failed outright (network down), which is retried each scan; a tag that cannot be fetched is answered from the default branch and cached for 30 days.
 
-NuGet packages (`nuget-cache`), bun's and yarn's caches (`bun-cache`, `yarn-cache`), model weights (`hf-models`), browser downloads (`browser-cache`),
+NuGet packages (`nuget-cache`), bun's, yarn's and pre-commit's caches (`bun-cache`, `yarn-cache`,
+`pre-commit-cache`), model weights (`hf-models`), browser downloads (`browser-cache`),
 `~/.local/opt` installs (`local-opt`), AUR build dirs (`aur-build`) and blobs vendored in `~/src`
 (`repo-blob`): see `DOCS-sources-downloads.md`.
 

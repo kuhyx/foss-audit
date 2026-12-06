@@ -77,3 +77,14 @@ package.json). A zip is opened for its central directory, the `node_modules/<nam
 the license logic asks, a top-level LICENSE/README member; nothing is extracted. Licenses, memo (package.json or zip
 size+mtime), merging, `requiredBy` and parallel reads are `bun-cache`'s (`scan_cache_js`). `removeCommand` is `rm -rf`
 of every copy (v1 dir, `-10` and `-10c0` zips). About 6600 copies: 35 s cold under load, 2 s warm.
+
+pre-commit (`scan_cache_precommit.py`, source `pre-commit-cache`): the packages pre-commit's hook envs installed under
+`~/.cache/pre-commit/repo*/`. `db.db` (sqlite, opened read-only) maps each `repo*` dir to its hook repo URL, ref and
+`additional_dependencies` (pre-commit appends `:<deps>` to the URL); a dir it lacks is labelled `(not in db.db)`.
+`py_env-*/lib/python*/site-packages/*.dist-info` are read with `read_dist_dir` once per name-version (memoized by
+METADATA size+mtime when the license is local), blanks filled from a `~/src` checkout or PyPI like `pip-cache`;
+`node_env-*/lib/node_modules` like `bun-cache`. One item per name (an npm name clashing with a Python one gets
+` [npm]`); the note names the hook repos. `requiredBy` lists `~/src` projects whose `.pre-commit-config.yaml` has a
+`repo:` with that URL. The banned list applies (`banned/walk.PACKAGE_SOURCES`). `removeCommand` is `rm -rf` of the env
+dirs (pre-commit reinstalls an env on its hook's next run; deleting a `repo*` dir would leave db.db pointing at it),
+or `pre-commit clean` when more than 8 envs hold the package.

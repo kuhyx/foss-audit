@@ -30,6 +30,7 @@ from foss_audit import (
     scan_cache_npm,
     scan_cache_nuget,
     scan_cache_pip,
+    scan_cache_precommit,
     scan_cache_pub,
     scan_cache_yarn,
     scan_desktop,
@@ -90,6 +91,7 @@ SCANNERS: dict[str, Callable[[], list[Item]]] = {
     "repo-blob": scan_repo_blob.scan_repo_blob,
     "bun-cache": scan_cache_bun.scan_bun_cache,
     "yarn-cache": scan_cache_yarn.scan_yarn_cache,
+    "pre-commit-cache": scan_cache_precommit.scan_precommit_cache,
 }
 
 
