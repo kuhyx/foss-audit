@@ -29,6 +29,21 @@
       "foss",
       "Apache-2.0: a mirror of the community pipeline .py files from huggingface/diffusers examples/community (diffusers' LICENSE is Apache-2.0); 112 KB of code, no weights (checked 2026-12-06)",
       "Apache-2.0"
+    ],
+    "redscript": [
+      "foss",
+      "Cyberpunk 2077 script compiler (github.com/jac3km4/redscript, MIT per the repository LICENSE, checked 2026-12-06); the release archive in ~/.local/opt ships no license file",
+      "MIT"
+    ],
+    "wolvenkit-cli": [
+      "foss",
+      "WolvenKit's Linux console build (github.com/WolvenKit/WolvenKit, GPL-3.0 per the repository LICENSE, checked 2026-12-06); the release zip ships no license file",
+      "GPL-3.0"
+    ],
+    "wiki-kb-tools/tweakdb_dump": [
+      "foss",
+      "kuhy's own TweakDB dumper, built from ~/src/wiki-kb/tools/tweakdb_dump by tools/install_gamefiles_tools.sh (wiki-kb is MIT)",
+      "MIT"
     ]
   }
 }

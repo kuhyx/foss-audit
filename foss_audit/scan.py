@@ -33,6 +33,7 @@ from foss_audit import (
     scan_docker,
     scan_games,
     scan_hf_models,
+    scan_local_opt,
     scan_misc,
     scan_pacman,
     scan_python,
@@ -80,6 +81,7 @@ SCANNERS: dict[str, Callable[[], list[Item]]] = {
     "nuget-cache": scan_cache_nuget.scan_nuget_cache,
     "hf-models": scan_hf_models.scan_hf_models,
     "browser-cache": scan_browser_cache.scan_browser_cache,
+    "local-opt": scan_local_opt.scan_local_opt,
 }
 
 

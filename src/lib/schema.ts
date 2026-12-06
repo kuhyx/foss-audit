@@ -38,6 +38,7 @@ export const SOURCES = [
   "nuget-cache",
   "hf-models",
   "browser-cache",
+  "local-opt",
 ] as const;
 
 /**
