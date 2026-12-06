@@ -66,6 +66,19 @@ def no_real_projects(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
         monkeypatch.setattr(module, "SRC", tmp_path / "src")
 
 
+def _no_pub_dev(url: str) -> bytes:
+    raise OSError(f"offline in tests: {url}")
+
+
+@pytest.fixture(autouse=True)
+def pub_dev_offline(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The pub global scanner never reaches pub.dev or the real HTTP cache; a test
+    that wants a lookup patches scan_toolchain_pub.fetch itself."""
+    from foss_audit import scan_toolchain_pub
+
+    monkeypatch.setattr(scan_toolchain_pub, "fetch", _no_pub_dev)
+
+
 @pytest.fixture(autouse=True)
 def memo_off_the_machine(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """No test reads or writes the real ~/.cache/foss-audit/memo (workers inherit the env)."""
