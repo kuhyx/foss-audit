@@ -67,6 +67,8 @@ Software no package manager tracks (`scan_unowned.py`):
   until `data/curated/` says otherwise. Skipped: Steam, flatpak, pipx, uv, Wine/lutris
   prefixes, apps a `~/.local/bin` symlink points into, and kuhy's own code. Special items:
   `gh-copilot`, `android-sdk` (`~/sdk/Android/Sdk`, nonfree "Android SDK License"),
+  `android system image <api>/<tag>/<abi> [<sdk>]` (each `system-images/android-*/<tag>/<abi>` under
+  `~/sdk/*`, `~/sdk/*/Sdk`, `~/Android/Sdk`: `default`/`aosp_atd` foss, `google*`/wear/tv/automotive nonfree (GMS)),
   `PrismLauncher java runtimes` (foss when OpenJDK), `godot export templates`,
   `github actions-runner` and `llama.cpp (llama-server)` (mangatl's vendored copy). Every one
   is `rm -rf <dir>`; the runner first runs `(cd <runner> && sudo ./svc.sh uninstall)` for each
