@@ -39,6 +39,14 @@ the path):
   cited-terms binary in a `versions/` dir) `rm <link> && rm -rf <…/versions>`. Any other
   symlink loses only the link (removeVia `symlink only; <target> stays`: the target can be a
   checkout or an install dir holding data); loose files `rm <path>` (`rm -r` for a directory).
+- `pipx` / `uv-tool` (`scan_python.py`, `scan_tool_deps.py`): the tool is the dist named like its
+  venv, removed with `pipx uninstall <tool>` / `uv tool uninstall <tool>`. Every other dist-info in
+  a tool venv is an item of the same source (read like project-deps reads a ~/src venv;
+  editable/local installs skipped): one per name, versions merged across venvs, `requiredBy` the
+  tools holding it, removeCommand uninstalling each of them (`&&`), removeVia `dependency of
+  <tools>: it goes with the tool's venv`. A dependency named like a tool of the same source only
+  adds the holders to that tool's `requiredBy`. Curated verdicts (torch nonfree) and banned flags
+  match these by name; `fold` adds ~/src repos holding the same version to `requiredBy`.
 - `conda`: `<root>/bin/conda remove -n <env> <pkg>`; a root without its own conda binary
   gets `micromamba remove -p <env prefix> <pkg>`.
 - `appimage`: `rm <file>`; `opt`: `rm -rf <dir>`; `wine`: `rm -rf <product dir>` (removeVia:

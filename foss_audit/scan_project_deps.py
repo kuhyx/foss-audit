@@ -132,15 +132,18 @@ def is_local(dist: Path) -> bool:
         return False
 
 
-def _read_py(dist: Path, store: memo.Memo) -> Record | None:
-    return None if is_local(dist) else read_dist(dist, store, ORIGIN)
+def _read_py(dist: Path, store: memo.Memo, origin: str) -> Record | None:
+    return None if is_local(dist) else read_dist(dist, store, origin)
 
 
-def python_installed(venvs: list[Path], store: memo.Memo) -> tuple[list[Record], dict[str, set[Path]]]:
-    """Every venv's dist-info Records (read in parallel) and name -> venvs holding it."""
+def python_installed(
+    venvs: list[Path], store: memo.Memo, origin: str = ORIGIN
+) -> tuple[list[Record], dict[str, set[Path]]]:
+    """Every venv's non-local dist-info Records (read in parallel) and name -> venvs holding it."""
     jobs = [(venv, dist) for venv in venvs for dist in dist_infos(venv)]
     with ThreadPoolExecutor(READ_WORKERS) as pool:
-        records = list(pool.map(partial(_read_py, store=store), [dist for _, dist in jobs]))
+        read = partial(_read_py, store=store, origin=origin)
+        records = list(pool.map(read, [dist for _, dist in jobs]))
     where: dict[str, set[Path]] = {}
     for (venv, _), record in zip(jobs, records, strict=True):
         if record is not None:
