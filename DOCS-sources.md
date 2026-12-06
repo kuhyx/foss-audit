@@ -144,8 +144,8 @@ commands) are memoized per source in `~/.cache/foss-audit/memo/`, keyed on conte
 and mtime plus `MEMO_VERSION`; a damaged memo reads as empty and `?refresh=full` rebuilds it. An
 unchanged rescan then takes about 4 s, plus any upstream lookup that failed outright (network down), which is retried each scan; a tag that cannot be fetched is answered from the default branch and cached for 30 days.
 
-NuGet packages (`nuget-cache`), model weights (`hf-models`) and browser downloads (`browser-cache`):
-see `DOCS-sources-downloads.md`.
+NuGet packages (`nuget-cache`), model weights (`hf-models`), browser downloads (`browser-cache`) and
+`~/.local/opt` installs (`local-opt`): see `DOCS-sources-downloads.md`.
 
 Every other `*-cache` `removeCommand` removes the package for good, from each `~/src` project that
 reaches it and then from the cache; see `DOCS-remove-commands.md`.

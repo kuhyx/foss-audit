@@ -40,3 +40,9 @@ browser profile) is no item. Release zips in `~/.cache/electron` (hash dirs and 
 grouped into one item per `<name> <platform>` (`electron linux-x64`), every version newest first, `MIT`, `nonfree` only
 when the zip's file list holds Widevine; zips are never extracted. `removeCommand` is `rm -rf` of the build dir or of
 every hash dir / flat zip.
+
+Local installs (`scan_local_opt.py`, source `local-opt`): one item per directory in `~/.local/opt` (the per-user
+`/opt`; unlike `/opt` no pacman package can own it), named by its path below `~/.local/opt`; a directory holding only
+directories (`wiki-kb-tools/`) yields one item per child (`wiki-kb-tools/tweakdb_dump`). The license is a
+LICENSE/COPYING file at the top of the install, read as `user-app` reads one; release archives rarely ship it, so the
+item is otherwise `nonfree` until `data/curated/` names the upstream license. `removeCommand` is `rm -rf <dir>`.
