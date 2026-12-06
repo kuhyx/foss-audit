@@ -109,7 +109,7 @@ Per-source details (own code, `~/.local/bin`, unowned files, toolchains, Docker,
 | field | type | notes |
 |---|---|---|
 | `names` | string[] | FOSS alternatives, best first |
-| `fit` | `"drop-in" \| "good" \| "partial" \| "none" | "local-opt"` | |
+| `fit` | `"drop-in" \| "good" \| "partial" \| "none" | "local-opt" | "aur-build"` | |
 | `effort` | `"S" \| "M" \| "L" \| "XL" \| null` | build-it-ourselves effort; S <1 wk, M 1–4 wk, L 1–6 mo, XL infeasible |
 | `effortReason` | string | |
 | `lockIn` | string | hardware / network-service note, may be `""` |

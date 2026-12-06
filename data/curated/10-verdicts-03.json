@@ -44,6 +44,36 @@
       "foss",
       "kuhy's own TweakDB dumper, built from ~/src/wiki-kb/tools/tweakdb_dump by tools/install_gamefiles_tools.sh (wiki-kb is MIT)",
       "MIT"
+    ],
+    "eigen-git": [
+      "foss",
+      "Eigen is MPL-2.0 with BSD/MINPACK/Apache third-party files (COPYING.README and COPYING.* in the ~/sdk/aur/eigen-git clone, checked 2026-12-06); the PKGBUILD's custom:MPL2/custom:MINPACK are free",
+      "MPL-2.0"
+    ],
+    "icu63": [
+      "foss",
+      "ICU license (Unicode, MIT-style; LICENSE in ~/sdk/aur/icu63/src/icu, checked 2026-12-06)",
+      "ICU"
+    ],
+    "python310": [
+      "foss",
+      "Python Software Foundation License 2 (LICENSE in ~/sdk/aur/python310/src/Python-3.10.16, checked 2026-12-06)",
+      "PSF-2.0"
+    ],
+    "vvenc-git": [
+      "foss",
+      "Fraunhofer VVenC is The Clear BSD License (LICENSE.txt in the ~/sdk/aur/vvenc-git clone, checked 2026-12-06)",
+      "BSD-3-Clause-Clear"
+    ],
+    "xorg-xrandr-git": [
+      "foss",
+      "xrandr's COPYING is the X11/HPND-style permission notice (~/sdk/aur/xorg-xrandr-git clone, checked 2026-12-06)",
+      "HPND"
+    ],
+    "zsh-git": [
+      "foss",
+      "MIT-like (zsh license) (manually verified custom license, as for the zsh package)",
+      "MIT-Modern-Variant"
     ]
   }
 }
