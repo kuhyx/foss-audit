@@ -100,4 +100,7 @@ for another OS (npm `os`/`cpu`, optional ones, uv markers like `sys_platform == 
 package-lock.json's `license` field, else none ("not installed"; no registry lookup). One item per name (` [npm]` /
 ` [cargo]` only on a clash); the note starts with the ecosystem, `requiredBy` lists the repos, `removeCommand` is
 `uv pip uninstall --python <venv> <name>` per venv or `rm -rf` of the package dirs, and a pin-only item names the
-lockfile to edit. Banned names are flagged.
+lockfile to edit. Banned names are flagged. `fold` (`fold.py`, in `run_scan` before curation) then drops every version
+a cache already judges (PyPI: pip-user, pipx, uv-tool, pip-cache by PEP 503 name; npm: npm-global, npm-cache, bun-cache,
+yarn-cache; cargo: cargo-cache), adds the repos to that item's `requiredBy`, drops items left with no version, and
+judges the rest again from the "licenses differ by version" note when a dropped version set the verdict.
