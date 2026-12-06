@@ -18,8 +18,8 @@
     "torch": {
       "names": ["torch", "torchvision", "torchaudio"],
       "cpuIndex": "https://download.pytorch.org/whl/cpu",
-      "command": "pip install torch --index-url https://download.pytorch.org/whl/cpu",
-      "reason": "PyPI's default torch wheel for Linux depends on the nvidia-* CUDA wheels; the CPU index has none"
+      "command": "no torch at all (its CPU wheels bundle Intel MKL too): run the model with onnxruntime (CPU, MIT), or conda-forge's MKL-free pytorch cpu_generic build",
+      "reason": "torch drags in the nvidia-* CUDA wheels and every x86_64 torch wheel bundles Intel MKL (kuhy, 2026-12-06)"
     }
   }
 }

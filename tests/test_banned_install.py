@@ -61,7 +61,7 @@ def test_shim_runs_the_real_binary_and_fails_closed(tmp_path: Path) -> None:
     assert (ok.returncode, ok.stdout, ok.stderr) == (0, "REAL install requests\n", "")
     refused = pip("install", "nvidia-cublas-cu12")
     assert refused.returncode == 1 and "REAL" not in refused.stdout
-    assert "BANNED PACKAGE REFUSED" in refused.stderr and "--index-url" in refused.stderr
+    assert "BANNED PACKAGE REFUSED" in refused.stderr and "onnxruntime" in refused.stderr
     fake = tmp_path / "fake-repo"
     shutil.copytree(REPO / "foss_audit", fake / "foss_audit", ignore=shutil.ignore_patterns("__pycache__"))
     (fake / "data/curated").mkdir(parents=True)

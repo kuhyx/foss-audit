@@ -76,4 +76,4 @@ def test_the_real_list_has_the_seed_rules() -> None:
     assert banned.exempt == {"nvidia-open-dkms", "nvidia-utils", "nvidia-settings", "lib32-nvidia-utils"}
     assert all(banned.match(n) is None for n in banned.exempt)
     assert banned.match("nvidia-cublas-cu12") and banned.match("cuda_bindings")
-    assert "--index-url https://download.pytorch.org/whl/cpu" in banned.torch.command
+    assert "onnxruntime" in banned.torch.command and "--index-url" not in banned.torch.command

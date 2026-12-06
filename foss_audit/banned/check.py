@@ -15,7 +15,7 @@ RULE = "=" * 78
 
 
 def banner(blocks: list[Block], via: str) -> str:
-    """Loud multi-line refusal: package, rule, reason and the CPU-torch command, per package."""
+    """Loud multi-line refusal: package, rule, reason and the torch-free alternative, per package."""
     out = [RULE, f"  BANNED PACKAGE REFUSED ({via}): nothing was downloaded or installed"]
     for b in blocks:
         out += ["", f"  package: {b.pkg}", f"  rule:    {b.rule}", f"  reason:  {b.reason}"]
@@ -43,7 +43,7 @@ def notify(blocks: list[Block], via: str) -> None:
 
 
 def with_command(banned: Banned, blocks: list[Block]) -> list[Block]:
-    """Every block carries the CPU-torch command, whichever rule matched."""
+    """Every block carries the torch-free alternative, whichever rule matched."""
     return [Block(b.pkg, b.rule, b.reason, b.command or banned.torch.command) for b in blocks]
 
 
