@@ -86,8 +86,8 @@
       "firmware blob: Realtek LICENSE.r8169 (rtl_nic) and LICENCE.rtlwifi_firmware.txt: redistribution of the binary unmodified, with the notice (https://gitlab.com/kernel-firmware/linux-firmware/-/blob/main/LICENSES/LICENSE.r8169, checked 2026-11-22)"
     ],
     "linux-firmware-whence": [
-      "nonfree",
-      "firmware blob: plain-text catalogue of firmware origins and licences, no code and no grant of its own (https://gitlab.com/kernel-firmware/linux-firmware/-/blob/main/WHENCE, checked 2026-11-22); free in practice, kept non-free because it states no licence"
+      "foss",
+      "Licence text, not software: its only file is /usr/share/licenses/linux-firmware-whence/WHENCE, the upstream list of each firmware blob's origin and licence. No code, no blob. LicenseRef-WHENCE is the default licence string of Arch's split PKGBUILD (gitlab.archlinux.org/archlinux/packaging/packages/linux-firmware), not a grant. Debian, Fedora (allowed-content), REUSE and the FSF do not hold licence texts to the free-software test. Upstream and Gentoo ship it as docs, and Parabola's free linux-libre-firmware-whence uses the same string. Treated like 'licenses'. The closed part is the linux-firmware-* packages that require it (checked 2026-12-06)"
     ],
     "steam": [
       "nonfree",
