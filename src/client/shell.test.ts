@@ -4,10 +4,12 @@ import { refresh } from "./scan.ts";
 import { searchInput, startShell } from "./shell.ts";
 import { resetStore, store } from "./store.ts";
 
-vi.mock("./scan.ts", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("./scan.ts")>()),
-  refresh: vi.fn(),
-}));
+vi.mock("./scan.ts", async (importOriginal) => {
+  return {
+    ...(await importOriginal<typeof import("./scan.ts")>()),
+    refresh: vi.fn(),
+  };
+});
 
 const FIXTURE = `
 <main id="home">homepage</main>

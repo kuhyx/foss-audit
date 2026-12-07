@@ -8,6 +8,7 @@ import asyncio
 import json
 import sys
 import urllib.request
+
 import websockets
 
 CDP = 9333

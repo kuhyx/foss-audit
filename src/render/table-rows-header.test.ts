@@ -1,5 +1,5 @@
-import { buildHeader, buildHeaderCheckbox } from "./table-rows.ts";
 import { GLYPH } from "./glyph.ts";
+import { buildHeader, buildHeaderCheckbox } from "./table-rows.ts";
 
 // A column added to COLUMNS without an entry in HEADER_GLYPHS.
 vi.mock("../lib/columns.ts", async (importOriginal) => {
