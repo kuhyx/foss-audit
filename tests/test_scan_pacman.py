@@ -81,3 +81,60 @@ def test_owned_by_pacman_matches_whole_error_lines(monkeypatch: pytest.MonkeyPat
     err = "error: No package owns /usr/bin/pacman.orig\nwarning: unrelated\n"
     monkeypatch.setattr(subprocess, "run", fake_run({"pacman -Qqo": (1, "pacman\n", err)}))
     assert owned_by_pacman(["/usr/bin/pacman", "/usr/bin/pacman.orig"]) == {"/usr/bin/pacman"}
+
+
+def _aur(name: str, lic: str, url: str) -> str:
+    return f"{name}\t1-1\t{lic}\t{url}\t"
+
+
+def test_vcs_package_takes_its_repo_twins_license(monkeypatch: pytest.MonkeyPatch) -> None:
+    """2026-12-07: mesa-git said only `custom`; Arch's mesa (same upstream) is MIT."""
+    items = parse_expac(
+        [
+            _aur("mesa-git", "custom", "https://www.mesa3d.org"),
+            _aur("other-git", "custom", "https://a.example"),  # twin is another project
+            _aur("gone-git", "", "https://g.example"),  # no twin in the repos
+            _aur("shut-git", "LicenseRef-proprietary", "https://s.example"),  # says non-free: kept
+            _aur("free-git", "MIT", "https://f.example"),  # already clear
+            _aur("bad-git", "custom", "https://b.example"),  # twin non-free too
+            _aur("-git", "custom", ""),  # just the suffix: no base
+            _aur("plain", "custom", ""),
+        ],
+        explicit=set(),
+        foreign={"mesa-git", "other-git", "gone-git", "shut-git", "free-git", "bad-git", "-git", "plain"},
+        orphans=set(),
+    )
+    sync = "mesa\tMIT AND SGI-B-2.0\thttps://www.mesa3d.org/\nmesa\tGPL\tx\nother\tMIT\thttps://b.example\nbad\tcustom\thttps://b.example\n"
+    seen: list[list[str]] = []
+
+    def run(cmd: list[str], **_: object) -> subprocess.CompletedProcess[str]:
+        seen.append(cmd)
+        return subprocess.CompletedProcess(cmd, 1, sync, "error: package 'gone' was not found")
+
+    monkeypatch.setattr(subprocess, "run", run)
+    scan_pacman.apply_vcs_twins(items)
+    by = {i.name: i for i in items}
+    assert seen[0][-4:] == ["bad", "gone", "mesa", "other"]
+    assert by["mesa-git"].verdict == "foss"
+    assert "repo package mesa" in by["mesa-git"].reason and "says custom" in by["mesa-git"].reason
+    assert by["mesa-git"].license == "custom"
+    for name in ("other-git", "gone-git", "shut-git", "bad-git", "-git", "plain"):
+        assert by[name].verdict == "nonfree", name
+    assert by["free-git"].verdict == "foss"
+
+
+def test_vcs_twin_with_free_form_license_keeps_the_classifier_note(monkeypatch: pytest.MonkeyPatch) -> None:
+    items = parse_expac([_aur("pd-git", "", "https://p.example")], set(), {"pd-git"}, set())
+    sync = "pd\tPublic Domain\thttps://p.example\n"
+    monkeypatch.setattr(subprocess, "run", fake_run({"expac -S": (0, sync, "")}))
+    scan_pacman.apply_vcs_twins(items)
+    assert items[0].verdict == "foss"
+    assert items[0].reason.endswith("; free-form CC/public-domain wording")
+    assert "says nothing" in items[0].reason
+
+
+def test_no_vcs_candidates_asks_no_sync_database(monkeypatch: pytest.MonkeyPatch) -> None:
+    items = parse_expac([_aur("plain", "custom", "")], set(), {"plain"}, set())
+    monkeypatch.setattr(subprocess, "run", fake_run({}))  # any call would raise KeyError
+    scan_pacman.apply_vcs_twins(items)
+    assert items[0].verdict == "nonfree"
