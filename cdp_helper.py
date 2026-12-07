@@ -1,4 +1,7 @@
-import asyncio, json, urllib.request
+import asyncio
+import json
+import urllib.request
+
 import websockets
 
 CDP = 9333

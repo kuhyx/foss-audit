@@ -1,5 +1,9 @@
 #!/usr/bin/env python3
-import asyncio, json, urllib.request, websockets
+import asyncio
+import json
+import urllib.request
+
+import websockets
 
 CDP = 9333
 _counter = [0]

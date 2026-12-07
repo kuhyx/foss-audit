@@ -27,10 +27,12 @@ beforeEach(() => {
   resetStore();
 });
 
-vi.mock("./scan.ts", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("./scan.ts")>()),
-  refresh: vi.fn(),
-}));
+vi.mock("./scan.ts", async (importOriginal) => {
+  return {
+    ...(await importOriginal<typeof import("./scan.ts")>()),
+    refresh: vi.fn(),
+  };
+});
 
 describe("navigate", () => {
   it("writes the URL and the store together", () => {

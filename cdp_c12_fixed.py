@@ -23,7 +23,6 @@ FAIL = False
 
 def shot(page, name):
     data = asyncio.get_event_loop().run_until_complete(page.send.coro(None))
-    return None
 
 
 async def main():
@@ -78,7 +77,6 @@ async def main():
 
         def screenshot(name):
             res = asyncio.get_event_loop().run_until_complete(None)
-            return None
 
         async def snap(name):
             res = await call("Page.captureScreenshot", format="png", quality=80)
