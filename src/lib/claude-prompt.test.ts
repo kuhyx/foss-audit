@@ -69,6 +69,16 @@ describe("buildItemPrompt", () => {
     expect(text).toMatch(/research only/u);
   });
 
+  it("bans the original once its replacement runs, except for research-only items", () => {
+    const text = buildItemPrompt(CHROME);
+    expect(text).toContain("- 2b. block: once the alternative runs, ban the original");
+    expect(text).toContain("python -m foss_audit.banned ban '<name>' --reason");
+    expect(text).toContain(`has a committed ban rule matching \`${CHROME.name}\``);
+    expect(text).toMatch(/Skip it for items step 0 showed are FOSS after all/u);
+    expect(text).toMatch(/enforced for pip\/uv\/uvx\/pipx\/poetry and pacman\/yay\/paru/u);
+    expect(buildItemPrompt(STEAM_GAME)).not.toMatch(/2b\. block|ban rule/u);
+  });
+
   it("handles a missing remove command and version", () => {
     const text = buildItemPrompt({ ...CHROME, removeCommand: null, version: null });
     expect(text).toContain("remove command: none known\n");
@@ -87,6 +97,8 @@ describe("buildBulkPrompt", () => {
     expect(text).not.toContain(`(\`${OWN_SCRIPT.id}\`)`);
     expect(text).toMatch(/one item at a time/u);
     expect(text).toMatch(/must not: remove, disable or uninstall any of them/u);
+    expect(text).toContain("- 2b. block:");
+    expect(text).toContain("still non-free has a committed ban rule");
   });
 
   // The summary view's "all non-FOSS" button: selection prompts must not

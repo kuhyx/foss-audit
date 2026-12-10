@@ -12,12 +12,14 @@ This Arch Linux machine. Scanner and curated verdicts: ~/src/foss-audit (data/cu
 - 0. research: find the current FOSS options for it (pacman, AUR, flatpak, upstream), including the curated ones listed for it. Verify each licence from a primary source (LICENSE file or upstream page) and check the project is still maintained.
 - 1. suggest: rank up to 3 candidates with fit (drop-in / good / partial / none), build-it effort (S / M / L / XL), lock-in and what I would lose. Update the matching entry in ~/src/foss-audit/data/curated/ (or add one), run the backend tests, commit it in that repo, then stop and ask me which one to install (or move on, for research-only items).
 - 2. install: install the alternative I pick, migrate config/data where that is cheap, and show it actually running.
+- 2b. block: once the alternative runs, ban the original so it is not installed again: from ~/src/foss-audit, \`.venv/bin/python -m foss_audit.banned ban '<name>' --reason '<why; replaced by X> (kuhy, <date>)'\`, then commit data/curated/30-banned.json. Skip it for items step 0 showed are FOSS after all and for research-only items. The ban is enforced for pip/uv/uvx/pipx/poetry and pacman/yay/paru (shims, pacman hook, Claude Bash hook) only; for any other source (npm, cargo, Maven, browser caches, Steam) still add the rule, and name the manifest line or install command that would bring it back.
 - must not: remove, disable or uninstall any of them; print their remove commands for me instead.
 - must not: install anything before I have picked from step 1.
 - optional: skip items whose curated entry is already settled and whose alternative is already installed; list them at the end instead.
 ## done
 - every item has a data/curated/ entry with verified licences, committed in that repo with \`.venv/bin/python -m pytest -q\` green.
 - every installable item I picked shows its alternative under \`alternative.installed\` in \`.venv/bin/python -m foss_audit.scan\`.
+- every item I picked for that is still non-free has a committed ban rule in data/curated/30-banned.json.
 ## verify
 On this machine, from ~/src/foss-audit: \`.venv/bin/python -m foss_audit.scan | jq '.items[] | select(.verdict != "foss") | {id, alternative}'\`.
 ## known
