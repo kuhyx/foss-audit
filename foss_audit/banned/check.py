@@ -8,6 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 
+from foss_audit import cap
 from foss_audit.banned import approvals, parse, project
 from foss_audit.banned.rules import Banned, Block
 
@@ -77,18 +78,29 @@ def unapproved(
     return with_command(banned, list({b.pkg: b for b in found}.values()))
 
 
+def under_cap(inv: parse.Invocation, cwd: str) -> int:
+    """0 while the item count has room for this install, 1 (and the reason on stderr) at the cap."""
+    stop = cap.gate(parse.request_for(inv, cwd).names, inv.manager)
+    if stop is None:
+        return 0
+    sys.stderr.write(stop + "\n")
+    cap.notify(stop)
+    return 1
+
+
 def run_shim_check(manager: str, argv: list[str], log: Path, banned: Banned) -> int:
-    """pip/uv/pipx/poetry/pacman shim: 0 = go ahead, 1 = refused. Offers the typed approval on a terminal."""
+    """pip/uv/pipx/poetry/pacman shim: 0 = go ahead, 1 = refused. Offers the typed approval on a terminal;
+    an allowed install that names packages still needs room under the item cap (foss_audit.cap)."""
     inv = parse.Invocation(manager, argv)
     cwd, env = os.getcwd(), dict(os.environ)
     blocks = unapproved(banned, [inv], cwd, log, env)
     if not blocks:
-        return 0
+        return under_cap(inv, cwd)
     text = banner(blocks, manager)
     sys.stderr.write(text + "\n")
     for b in blocks:
         approvals.prompt_approve(b.pkg, log, "")
     if not unapproved(banned, [inv], cwd, log, env):
-        return 0
+        return under_cap(inv, cwd)
     notify(blocks, manager)
     return 1

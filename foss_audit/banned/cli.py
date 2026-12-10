@@ -21,7 +21,13 @@ def cmd_check(args: argparse.Namespace) -> int:
     except BannedConfigError as err:
         sys.stderr.write(f"foss-audit: {err}\nfoss-audit: failing closed, nothing was run.\n")
         return 3
-    return check.run_shim_check(args.manager, args.argv, args.approvals, banned)
+    try:
+        return check.run_shim_check(args.manager, args.argv, args.approvals, banned)
+    except Exception as err:  # noqa: BLE001 - a broken item count must not wave an install through
+        sys.stderr.write(
+            f"foss-audit: {type(err).__name__}: {err}\nfoss-audit: failing closed, nothing was run.\n"
+        )
+        return 3
 
 
 def cmd_check_bash(args: argparse.Namespace) -> int:

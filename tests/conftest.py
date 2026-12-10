@@ -158,3 +158,15 @@ def ticks() -> Iterator[dict[str, tuple[int, int | None]]]:
     yield last
     progress.set_sink(None)
     progress.reset()
+
+
+@pytest.fixture(autouse=True)
+def cap_count(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> list[int]:
+    """The shims' item cap never scans this machine: the count comes from this list (default 0)
+    and the cached count lives in the test's tmp dir."""
+    from foss_audit import cap
+
+    counts = [0]
+    monkeypatch.setattr(cap, "COUNT_FILE", tmp_path / "cap-cache/item-count.json")
+    monkeypatch.setattr(cap, "scan_count", lambda: counts[0])
+    return counts
