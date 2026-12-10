@@ -30,26 +30,28 @@
     },
     "com.google.android.gms:play-services-base*": {
       "names": [
-        "Nothing: drop its last caller, geolocator_android (play-services-location) in umbrella and workout_app, for a LocationManager-based plugin (todo 4820da39; see play-services-location); sufler and punchme release APKs already have 0 com/google/android/gms classes (fit good, effort M)",
-        "microG client libs org.microg.gms:play-services-base / -basement 0.3.14.250932 (Apache-2.0 per Maven Central pom; microg/GmsCore pushed 2026-11-04; fit partial, effort L): Gradle dependencySubstitution, but the API is frozen near GMS 17.x so newer callers may not compile"
+        "UnifiedPush org.unifiedpush.android:connector 3.3.6 (Apache-2.0, codeberg.org/UnifiedPush/android-connector LICENSE, released 2026-11-18) in place of firebase-messaging in ksiegowosc Push.kt, with the ntfy Android app (Apache-2.0, binwiederhier/ntfy-android, pushed 2026-11-20) as distributor and a self-hosted ntfy server v2.38.4 (Apache-2.0, binwiederhier/ntfy, released 2026-12-08) or ntfy.sh with encrypted payloads; the PC's daily note POSTs to the endpoint (fit good, effort M)",
+        "No push: an androidx.work (Apache-2.0) periodic job in ksiegowosc reads /api/due and posts a local note; at least 15 min apart and Doze can delay it by hours (fit partial, effort S)",
+        "microG client libs org.microg.gms:play-services-base / -basement / -tasks 0.3.18.252432 line (Apache-2.0, microg/GmsCore released 2026-11-12) by Gradle dependencySubstitution: the API is frozen near GMS 17.x, so firebase-messaging 25.x may not build (fit partial, effort L)"
       ],
-      "candidates": ["org.microg.gms:play-services-base", "org.microg.gms:play-services-basement"],
+      "candidates": ["org.unifiedpush.android:connector", "io.heckel.ntfy", "androidx.work:work-runtime", "org.microg.gms:play-services-base"],
       "fit": "good",
       "effort": "M",
-      "effortReason": "Checked 2026-11-20: the scan finds no ~/src Gradle file that reaches it (stale cache; remove = the cache rm). The rm only clears the cache: an Android build of umbrella or workout_app fetches it again, because play-services-location 21.2.0 lists it at compile scope; it leaves for good with the geolocator swap. Same for play-services-basement",
-      "lockIn": "None once geolocator is replaced; Firebase is reached over REST",
+      "effortReason": "Checked 2026-12-10: the only ~/src caller is ksiegowosc's phone note (firebase-messaging via firebase-bom 35.3.0, Push.kt, docs/push.md; picked by kuhy). Its release APK has 10 com/google/android/gms/common classes. The umbrella/workout_app geolocator callers no longer show in the scan. Swap = Push.kt plus the PC sender, tests at 100%, the ntfy app on the phone",
+      "lockIn": "Firebase project and FCM token in Push.kt; none after the swap (ntfy is self-hostable)",
       "onlySource": "maven-cache"
     },
     "com.google.android.gms:play-services-tasks": {
       "names": [
-        "microG org.microg.gms:play-services-tasks 0.3.6.244735 (Apache-2.0 per Maven pom; fit drop-in, effort M): same Task API, via dependencySubstitution",
-        "kotlinx-coroutines (Apache-2.0) in own code; Firebase itself still needs the Task API"
+        "UnifiedPush org.unifiedpush.android:connector 3.3.6 (Apache-2.0, codeberg.org/UnifiedPush/android-connector LICENSE, released 2026-11-18) in place of firebase-messaging in ksiegowosc Push.kt, with the ntfy Android app (Apache-2.0, binwiederhier/ntfy-android, pushed 2026-11-20) as distributor and a self-hosted ntfy server v2.38.4 (Apache-2.0, binwiederhier/ntfy, released 2026-12-08) or ntfy.sh with encrypted payloads; the PC's daily note POSTs to the endpoint (fit good, effort M)",
+        "No push: an androidx.work (Apache-2.0) periodic job in ksiegowosc reads /api/due and posts a local note; at least 15 min apart and Doze can delay it by hours (fit partial, effort S)",
+        "microG client libs org.microg.gms:play-services-base / -basement / -tasks 0.3.18.252432 line (Apache-2.0, microg/GmsCore released 2026-11-12) by Gradle dependencySubstitution: the API is frozen near GMS 17.x, so firebase-messaging 25.x may not build (fit partial, effort L)"
       ],
-      "candidates": ["org.microg.gms:play-services-tasks"],
-      "fit": "partial",
+      "candidates": ["org.unifiedpush.android:connector", "io.heckel.ntfy", "androidx.work:work-runtime", "org.microg.gms:play-services-tasks"],
+      "fit": "good",
       "effort": "M",
-      "effortReason": "Checked 2026-11-20: the scan finds no ~/src Gradle file that reaches it (stale cache; remove = the cache rm). The rm only clears the cache: an Android build of umbrella or workout_app fetches it again, because play-services-location 21.2.0 lists it at compile scope (also kotlinx-coroutines-play-services); goes with todo 4820da39",
-      "lockIn": "Firebase's public API returns Task objects",
+      "effortReason": "Checked 2026-12-10: the only ~/src caller is ksiegowosc's phone note (firebase-messaging via firebase-bom 35.3.0, Push.kt, docs/push.md; picked by kuhy). Its release APK has 10 com/google/android/gms/common classes. The umbrella/workout_app geolocator callers no longer show in the scan. Swap = Push.kt plus the PC sender, tests at 100%, the ntfy app on the phone",
+      "lockIn": "Firebase project and FCM token in Push.kt; none after the swap (ntfy is self-hostable)",
       "onlySource": "maven-cache"
     },
     "com.google.android.gms:play-services-auth*": {
