@@ -13,3 +13,6 @@ fixtures/scan.sample.json
 .pytest_cache/
 .claude/
 .astro/
+
+# Stray server/debug logs.
+*.log
