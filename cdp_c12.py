@@ -1,247 +1,140 @@
 #!/usr/bin/env python3
-"""Live check C12 via Chrome DevTools Protocol over headless Chromium.
+"""Live check C12 over the Chrome DevTools Protocol: the detail panel opens on a
+row click and closes on Esc and on its Close button; shift-click extends the
+checkbox selection; Clear empties it.
 
-Exercises: detail panel opens on row click, closes on Esc, closes on clicking
-panel close button, shift-click extends selection, Clear empties it.
+Usage: python3 cdp_c12.py [UI port, default 5190] with Chromium on CDP port 9333
+(full_c12.sh starts both). Screenshots land in shots/. Exit 0 when all pass.
 """
 
+from __future__ import annotations
+
 import asyncio
-import base64
-import json
 import sys
-from pathlib import Path
 
-import websockets
+from cdp_helper import SHIFT, Cdp, center, connect_page, say
 
-SHOTS = Path(__file__).resolve().parent / "shots"
-SHOTS.mkdir(exist_ok=True)
-
-CDP_WS = "ws://127.0.0.1:9333"
-RESULTS = []
-FAIL = False
-
-
-def shot(page, name):
-    data = asyncio.get_event_loop().run_until_complete(page.send.coro(None))
+PANEL = "document.querySelectorAll('dialog[open]').length"
+CHECKED = "document.querySelectorAll('.row[role=row] input.check:checked').length"
+CLOSE = "document.querySelector('button[aria-label^=\"Close details\"]')"
+CLEAR = "document.querySelector('button[aria-label=\"Clear\"]')"
+DEFAULT_PORT = 5190
+SHIFT_FROM, SHIFT_TO = 2, 5
 
 
-async def main():
-    global FAIL
-    async with websockets.connect(CDP_WS, max_size=None) as ws:
+def row_cell(n: int) -> str:
+    """JS for the name cell of data row `n` (0-based)."""
+    return f"document.querySelectorAll('.row[role=row]')[{n}]?.querySelectorAll('[role=cell]')[1]"
 
-        def send(method, **params):
-            msg = {"id": asyncio.get_event_loop().time(), "method": method, "params": params}
-            return ws.send(json.dumps(msg))
 
-        def recv():
-            return ws.recv()
+def row_check(n: int) -> str:
+    """JS for the checkbox of data row `n` (0-based)."""
+    return f"document.querySelectorAll('.row[role=row] input.check')[{n}]"
 
-        # get page target
-        targets = json.loads(await ws.recv()) if False else None
-        targets_raw = await ws.recv()
-        targets = json.loads(targets_raw)
-        page_target = None
-        for t in targets:
-            if t.get("type") == "page":
-                page_target = t
-                break
-        if page_target is None:
-            print("FAIL: no page target")
-            sys.exit(1)
-        ws_url = page_target["webSocketDebuggerUrl"]
 
-    async with websockets.connect(ws_url, max_size=None) as page:
-        seq = 0
+async def count(cdp: Cdp, expression: str) -> int:
+    """A count the page computes."""
+    return int(await cdp.js(expression))
 
-        def send(method, **params):
-            nonlocal seq
-            seq += 1
-            msg = {"id": seq, "method": method, "params": params}
-            page.send(json.dumps(msg))
 
-        async def call(method, **params):
-            nonlocal seq
-            seq += 1
-            msg = {"id": seq, "method": method, "params": params}
-            await page.send(json.dumps(msg))
-            while True:
-                data = json.loads(await page.recv())
-                if data.get("id") == seq:
-                    return data
+async def settle(seconds: float = 0.5) -> None:
+    """Let the UI react before the next look."""
+    await asyncio.sleep(seconds)
 
-        await call("Page.enable")
-        await call("Runtime.enable")
-        await call("DOM.enable")
-        await call("Input.dispatchKeyEvent", type="keyDown", key="F5", windowsVirtualKeyCode=116)
-        await call("Page.navigate", url="http://127.0.0.1:5190/?view=table")
 
-        def screenshot(name):
-            res = asyncio.get_event_loop().run_until_complete(None)
+async def open_panel(cdp: Cdp) -> bool:
+    """C12a: a row click opens the detail panel."""
+    before = await count(cdp, PANEL)
+    await cdp.click_at(center(row_cell(1)))
+    await settle()
+    after = await count(cdp, PANEL)
+    say(f"    panels before: {before}, after row click: {after}")
+    await cdp.screenshot("c12a-panel-open")
+    return after > before
 
-        async def snap(name):
-            res = await call("Page.captureScreenshot", format="png", quality=80)
-            img = base64.b64decode(res["result"]["data"])
-            (SHOTS / f"{name}.png").write_bytes(img)
-            print(f"  [shot] {name}.png")
 
-        async def wait(ms=300):
-            await call("Page.setInterceptionPaused", delay=ms / 1000) if False else None
-            await asyncio.sleep(ms / 1000)
+async def esc_closes(cdp: Cdp) -> bool:
+    """C12b: Esc closes the panel."""
+    await cdp.escape()
+    await settle()
+    after = await count(cdp, PANEL)
+    say(f"    panels after Esc: {after}")
+    await cdp.screenshot("c12b-esc-closed")
+    return after == 0
 
-        async def el(selector):
-            res = await call("DOM.querySelector", nodeId=1, selector=selector)
-            return res["result"].get("nodeId")
 
-        async def click(node_id):
-            box = await call("DOM.getBoxModel", nodeId=node_id)
-            m = box["result"]["model"]
-            cx = (m[0] + m[2] + m[4] + m[6]) / 4
-            cy = (m[1] + m[3] + m[5] + m[7]) / 4
-            await call(
-                "Input.dispatchMouseEvent", type="mousePressed", x=cx, y=cy, button="left", clickCount=1
-            )
-            await call(
-                "Input.dispatchMouseEvent", type="mouseReleased", x=cx, y=cy, button="left", clickCount=1
-            )
+async def close_button_closes(cdp: Cdp) -> bool:
+    """C12c: the panel's Close button closes it."""
+    await cdp.click_at(center(row_cell(1)))
+    await settle()
+    if not await cdp.click_at(center(CLOSE)):
+        say("    no Close button found")
+        return False
+    await settle()
+    after = await count(cdp, PANEL)
+    say(f"    panels after Close click: {after}")
+    await cdp.screenshot("c12c-close-btn-closed")
+    return after == 0
 
-        async def click_sel(selector):
-            nid = await el(selector)
-            if nid is None:
-                print(f"  FAIL: selector not found: {selector}")
-                return False
-            await click(nid)
-            return True
 
-        async def keydown(key, code=None, shift=False, windowsKey=None):
-            await call(
-                "Input.dispatchKeyEvent",
-                type="keyDown",
-                key=key,
-                code=code or f"Key{key.upper()}",
-                windowsVirtualKeyCode=windowsKey or 0,
-                shiftKey=shift,
-            )
-            await call(
-                "Input.dispatchKeyEvent",
-                type="keyUp",
-                key=key,
-                code=code or f"Key{key.upper()}",
-                windowsVirtualKeyCode=windowsKey or 0,
-                shiftKey=shift,
-            )
+async def shift_extends(cdp: Cdp) -> bool:
+    """C12d: checking a row, then shift-clicking a later one, checks the whole range."""
+    await cdp.click_at(center(row_check(SHIFT_FROM)))
+    await settle(0.3)
+    await cdp.click_at(center(row_check(SHIFT_TO)), modifiers=SHIFT)
+    await settle()
+    checked = await count(cdp, CHECKED)
+    say(f"    checked after shift-click: {checked}")
+    await cdp.screenshot("c12d-shift-select")
+    return checked == SHIFT_TO - SHIFT_FROM + 1
 
-        async def press_esc():
-            await call(
-                "Input.dispatchKeyEvent",
-                type="keyDown",
-                key="Escape",
-                code="Escape",
-                windowsVirtualKeyCode=27,
-            )
-            await call(
-                "Input.dispatchKeyEvent", type="keyUp", key="Escape", code="Escape", windowsVirtualKeyCode=27
-            )
 
-        async def count_sel(selector):
-            res = await call("DOM.querySelectorAll", nodeId=1, selector=selector)
-            return len(res["result"]["nodeIds"])
+async def clear_empties(cdp: Cdp) -> bool:
+    """C12e: Clear empties the selection."""
+    if not await cdp.click_at(center(CLEAR)):
+        say("    no Clear button found")
+        return False
+    await settle()
+    checked = await count(cdp, CHECKED)
+    say(f"    checked after Clear: {checked}")
+    await cdp.screenshot("c12e-clear")
+    return checked == 0
 
-        async def get_attr(node_id, name):
-            res = await call("DOM.getAttributes", nodeId=node_id)
-            attrs = res["result"]["attributes"]
-            for i in range(0, len(attrs), 2):
-                if attrs[i] == name:
-                    return attrs[i + 1]
-            return None
 
-        print("==> C12: signature/detail panel behavior")
+STEPS = (
+    ("C12a row click opens panel", open_panel),
+    ("C12b Esc closes panel", esc_closes),
+    ("C12c close button closes panel", close_button_closes),
+    ("C12d shift-click extends selection", shift_extends),
+    ("C12e Clear empties selection", clear_empties),
+)
 
-        await wait(1500)
 
-        # C12a: row click opens detail panel
-        print("  [a] row click opens detail panel")
-        rows_before = await count_sel("[role='row'], tr")
-        print(f"    rows: {rows_before}")
-        panel_before = await count_sel('[role="dialog"], .detail-panel, [data-panel]')
-        print(f"    panels before: {panel_before}")
-        # click first row
-        ok = await click_sel("[role='row']:first-child, tr:first-child")
-        await wait(600)
-        panel_after = await count_sel('[role="dialog"], .detail-panel, [data-panel]')
-        print(f"    panels after row click: {panel_after}")
-        snap("c12a-panel-open")
-        RESULTS.append(("C12a row click opens panel", panel_after > panel_before))
+async def check(port: int) -> bool:
+    """Run every step against the UI on `port`; True when all pass."""
+    cdp = await connect_page(port)
+    try:
+        await cdp.reload()
+        await settle(1.5)
+        say(f"==> C12: detail panel and selection on 127.0.0.1:{port}")
+        results = []
+        for name, step in STEPS:
+            say(f"  {name}")
+            results.append((name, await step(cdp)))
+    finally:
+        await cdp.ws.close()
+    say("\n==> RESULTS")
+    for name, ok in results:
+        say(f"  [{'PASS' if ok else 'FAIL'}] {name}")
+    passed = all(ok for _, ok in results)
+    say(f"\nC12 overall: {'PASS' if passed else 'FAIL'}")
+    return passed
 
-        # C12b: Esc closes the panel
-        print("  [b] Esc closes panel")
-        await press_esc()
-        await wait(400)
-        panel_after_esc = await count_sel('[role="dialog"], .detail-panel, [data-panel]')
-        print(f"    panels after Esc: {panel_after_esc}")
-        snap("c12b-esc-closed")
-        RESULTS.append(("C12b Esc closes panel", panel_after_esc == 0))
 
-        # C12c: click panel close button closes it
-        print("  [c] click panel close button closes it")
-        # reopen
-        await click_sel("[role='row']:first-child, tr:first-child")
-        await wait(500)
-        # find close button by aria-label
-        close_nid = await el('[aria-label*="Close" i]')
-        if close_nid is None:
-            close_nid = await el("button.close, [data-close], .close-btn")
-        if close_nid:
-            await click(close_nid)
-            await wait(400)
-            panel_after_close = await count_sel('[role="dialog"], .detail-panel, [data-panel]')
-            print(f"    panels after close click: {panel_after_close}")
-            snap("c12c-close-btn-closed")
-            RESULTS.append(("C12c close button closes panel", panel_after_close == 0))
-        else:
-            print("    no close button found; marking based on panel absence")
-            RESULTS.append(("C12c close button closes panel", False))
-
-        # C12d: shift-click extends selection 2 -> 5
-        print("  [d] shift-click extends selection")
-        sel_count_before = await count_sel('[aria-selected="true"], .selected')
-        print(f"    selected before: {sel_count_before}")
-        # hold shift, click rows 3rd and 5th
-        await call(
-            "Input.dispatchKeyEvent", type="keyDown", key="Shift", code="ShiftLeft", windowsVirtualKeyCode=16
-        )
-        await click_sel("[role='row']:nth-child(3), tr:nth-child(3)")
-        await click_sel("[role='row']:nth-child(5), tr:nth-child(5)")
-        await call(
-            "Input.dispatchKeyEvent", type="keyUp", key="Shift", code="ShiftLeft", windowsVirtualKeyCode=16
-        )
-        await wait(500)
-        sel_count_after = await count_sel('[aria-selected="true"], .selected')
-        print(f"    selected after shift-click: {sel_count_after}")
-        snap("c12d-shift-select")
-        RESULTS.append(("C12d shift-click extends selection", sel_count_after > sel_count_before))
-
-        # C12e: Clear empties selection
-        print("  [e] Clear empties selection")
-        ok = await click_sel("button:has-text('Clear'), [aria-label='Clear'], .clear-btn")
-        if not ok:
-            # try any clear-ish button
-            ok = await click_sel("button")
-        await wait(400)
-        sel_count_clear = await count_sel('[aria-selected="true"], .selected')
-        print(f"    selected after Clear: {sel_count_clear}")
-        snap("c12e-clear")
-        RESULTS.append(("C12e Clear empties selection", sel_count_clear == 0))
-
-        # Summary
-        print("\n==> RESULTS")
-        all_pass = True
-        for name, ok in RESULTS:
-            print(f"  [{'PASS' if ok else 'FAIL'}] {name}")
-            if not ok:
-                all_pass = False
-        print(f"\nC12 overall: {'PASS' if all_pass else 'FAIL'}")
-        sys.exit(0 if all_pass else 1)
+def run(port: int) -> None:
+    """Exit 0 when every C12 step passes on `port`, 1 otherwise."""
+    sys.exit(0 if asyncio.run(check(port)) else 1)
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    run(int(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_PORT)

@@ -1,61 +1,41 @@
 #!/usr/bin/env python3
+"""Print the first table rows and the open dialog of the foss-audit UI, as JSON.
+
+Usage: python3 dom_inspect.py [UI port, default 5290] with Chromium on CDP port 9333.
+"""
+
+from __future__ import annotations
+
 import asyncio
 import json
-import urllib.request
+import sys
 
-import websockets
+from cdp_helper import connect_page, say
 
-CDP = 9333
-_counter = [0]
-
-
-def list_targets():
-    with urllib.request.urlopen(f"http://127.0.0.1:{CDP}/json") as r:
-        return json.load(r)
-
-
-async def ws_cmd(ws, method, params=None):
-    _counter[0] += 1
-    msg = {"id": _counter[0], "method": method}
-    if params:
-        msg["params"] = params
-    await ws.send(json.dumps(msg))
-    while True:
-        line = await ws.recv()
-        obj = json.loads(line)
-        if obj.get("id") == msg["id"]:
-            return obj
+DEFAULT_PORT = 5290
+INSPECT = """
+(() => {
+  const rows = document.querySelectorAll('[role=row], tr, [data-row]');
+  const firstRows = [...rows].slice(0, 3).map(r => {
+    const b = r.getBoundingClientRect();
+    return {tag: r.tagName, role: r.getAttribute('role'), x: b.x, y: b.y, w: b.width, h: b.height,
+            text: (r.textContent || '').slice(0, 60)};
+  });
+  const dialog = document.querySelector('dialog[open], [role=dialog]');
+  return {rowCount: rows.length, firstRows, hasDialog: !!dialog,
+          dialogHTML: dialog ? dialog.outerHTML.slice(0, 200) : null};
+})()
+"""
 
 
-async def evaluate(ws, expr):
-    res = await ws_cmd(
-        ws, "Runtime.evaluate", {"expression": expr, "returnByValue": True, "awaitPromise": True}
-    )
-    return res["result"]
+async def main(port: int) -> None:
+    """Print what INSPECT finds on the UI at `port`."""
+    cdp = await connect_page(port)
+    try:
+        say(json.dumps(await cdp.js(INSPECT), indent=2))
+    finally:
+        await cdp.ws.close()
 
 
-async def main():
-    pages = [t for t in list_targets() if t.get("type") == "page" and "5290" in t.get("url", "")]
-    target = pages[0]
-    async with websockets.connect(target["webSocketDebuggerUrl"]) as ws:
-        await ws_cmd(ws, "Runtime.enable")
-
-        # what is the DOM?
-        out = await evaluate(
-            ws,
-            """
-        (() => {
-          const rows = document.querySelectorAll('[role=row], tr, [data-row]');
-          const firstRows = [...rows].slice(0, 3).map(r => {
-            const b = r.getBoundingClientRect();
-            return {tag: r.tagName, role: r.getAttribute('role'), x: b.x, y: b.y, w: b.width, h: b.height, text: (r.textContent||'').slice(0,60)};
-          });
-          const dialog = document.querySelector('[role=dialog]');
-          return {rowCount: rows.length, firstRows, hasDialog: !!dialog, dialogHTML: dialog ? dialog.outerHTML.slice(0,200) : null};
-        })()
-        """,
-        )
-        print(json.dumps(out, indent=2))
-
-
-asyncio.run(main())
+if __name__ == "__main__":
+    asyncio.run(main(int(sys.argv[1]) if len(sys.argv) > 1 else DEFAULT_PORT))
