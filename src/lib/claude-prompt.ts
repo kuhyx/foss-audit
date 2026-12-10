@@ -89,6 +89,16 @@ export const INSTALL_STEP =
   "- 2. install: install the alternative I pick, migrate config/data where that is cheap, and show it actually running.";
 
 /**
+ * Step 2b: once the replacement runs, ban the original so nothing installs it
+ * again (kuhy, 2026-12-10). Not before: a ban while a manifest still pins it
+ * makes `uv sync` fail. Not for false alarms (step 0 proved it free) or for
+ * research-only items (a banned firmware blob would block its own upgrades).
+ * The ban list is enforced only for pip-like and pacman-like managers, so the
+ * step says so instead of promising more.
+ */
+export const BLOCK_STEP = `- 2b. block: once the alternative runs, ban the original so it is not installed again: from ${REPO}, \`.venv/bin/python -m foss_audit.banned ban '<name>' --reason '<why; replaced by X> (kuhy, <date>)'\`, then commit data/curated/30-banned.json. Skip it for items step 0 showed are FOSS after all and for research-only items. The ban is enforced for pip/uv/uvx/pipx/poetry and pacman/yay/paru (shims, pacman hook, Claude Bash hook) only; for any other source (npm, cargo, Maven, browser caches, Steam) still add the rule, and name the manifest line or install command that would bring it back.`;
+
+/**
 Prompt for a single item; see the module comment for the format.
 */
 export function buildItemPrompt(item: RemovableItem): string {
@@ -98,11 +108,12 @@ export function buildItemPrompt(item: RemovableItem): string {
     : `Replace ${item.name} with a FOSS alternative`;
   const steps = isResearch
     ? [RESEARCH_STEP, suggestStep("stop: this item is research only, there is no install step")]
-    : [RESEARCH_STEP, suggestStep("stop and ask me which one to install"), INSTALL_STEP];
+    : [RESEARCH_STEP, suggestStep("stop and ask me which one to install"), INSTALL_STEP, BLOCK_STEP];
   const installDone = isResearch
     ? []
     : [
         `- 2: a rescan lists the chosen alternative under \`alternative.installed\` for \`${item.id}\`, and its launch output is shown.`,
+        `- 2b: unless step 0 found it FOSS, data/curated/30-banned.json has a committed ban rule matching \`${item.name}\`.`,
       ];
 
   return [
@@ -150,12 +161,14 @@ export function buildBulkPrompt(items: readonly RemovableItem[]): string {
     RESEARCH_STEP,
     suggestStep("stop and ask me which one to install (or move on, for research-only items)"),
     INSTALL_STEP,
+    BLOCK_STEP,
     "- must not: remove, disable or uninstall any of them; print their remove commands for me instead.",
     "- must not: install anything before I have picked from step 1.",
     "- optional: skip items whose curated entry is already settled and whose alternative is already installed; list them at the end instead.",
     "## done",
     "- every item has a data/curated/ entry with verified licences, committed in that repo with `.venv/bin/python -m pytest -q` green.",
     `- every installable item I picked shows its alternative under \`alternative.installed\` in \`${SCAN}\`.`,
+    "- every item I picked for that is still non-free has a committed ban rule in data/curated/30-banned.json.",
     "## verify",
     `On this machine, from ${REPO}: \`${SCAN} | jq '.items[] | select(.verdict != "foss") | {id, alternative}'\`.`,
     "## known",

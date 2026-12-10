@@ -18,6 +18,7 @@
 import type { Item, RemovableItem } from "./schema.ts";
 
 import {
+  BLOCK_STEP,
   factLines,
   INSTALL_STEP,
   isPromptCandidate,
@@ -170,6 +171,7 @@ function render(items: readonly RemovableItem[], left: number): string {
         RESEARCH_STEP,
         suggestStep("stop and ask me which one to install for the whole group (or move on, for research-only items)"),
         INSTALL_STEP,
+        BLOCK_STEP,
         ...(hasUnranked ? [RANK_STEP] : []),
         "- must not: install anything for a group before I have picked from its step 1.",
       ]
@@ -184,6 +186,7 @@ function render(items: readonly RemovableItem[], left: number): string {
         "- every group has a data/curated/ entry per item with verified licences, committed in that repo with `.venv/bin/python -m pytest -q` green.",
         ...(hasUnranked ? ["- every unranked item is in `ranking.fit` and `ranking.effort` of data/curated/40-ranking.json with a reason, and its rescanned entry no longer says `unranked`."] : []),
         `- every installable group I picked for shows its alternative under \`alternative.installed\` in \`${SCAN}\`.`,
+        "- every item of those groups that is still non-free has a committed ban rule in data/curated/30-banned.json.",
       ]
     : [];
   const fossDone = hasFoss

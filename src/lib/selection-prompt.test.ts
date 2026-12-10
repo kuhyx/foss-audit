@@ -91,10 +91,15 @@ describe("buildSelectionPrompt", () => {
     expect(text).not.toContain("### already FOSS");
   });
 
+  it("asks for a ban rule on whatever stays non-free after the install", () => {
+    expect(prompt).toContain("- 2b. block: once the alternative runs, ban the original");
+    expect(prompt).toContain("still non-free has a committed ban rule in data/curated/30-banned.json");
+  });
+
   it("drops the replace steps when only FOSS items are selected", () => {
     const text = buildSelectionPrompt([BASH]);
     expect(text).toContain("### already FOSS");
-    expect(text).not.toMatch(/0\. research|### Group/u);
+    expect(text).not.toMatch(/0\. research|### Group|2b\. block/u);
     expect(text).toMatch(/must not: remove, disable or uninstall any of them/u);
   });
 });
