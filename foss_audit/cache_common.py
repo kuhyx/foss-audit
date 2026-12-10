@@ -35,8 +35,8 @@ from foss_audit.model import NO_LICENSE, Item, Source, Verdict
 HOME = Path.home()
 SRC = HOME / "src"
 # Lockfiles and build files sit at most this deep under ~/src
-# (~/src/<repo>/<app>/android/app/build.gradle is depth 4).
-PROJECT_DEPTH = 4
+# (~/src/<repo>/apps/<app>/android/app/build.gradle.kts is depth 5).
+PROJECT_DEPTH = 5
 HTTP_CACHE = HOME / ".cache/foss-audit/http"
 FETCH_TIMEOUT_S = 15
 SEVERITY: dict[Verdict, int] = {"foss": 0, "foss-partial": 1, "nonfree": 2}
