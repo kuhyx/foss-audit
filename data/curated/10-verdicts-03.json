@@ -89,10 +89,6 @@
       "nonfree",
       "bundles Widevine (WidevineCdm/_platform_specific/linux_x64/libwidevinecdm.so): Google's closed DRM module. Playwright's browsers.json titles this build 'Chrome for Testing' (1248 = 156.0.8078.4) and its ABOUT reads 'Google Chrome ... All rights reserved ... Terms of Service'; only herosi's Python playwright 1.64 uses it (checked 2026-12-10)",
       {"homepage": "https://github.com/GoogleChromeLabs/chrome-for-testing"}
-    ],
-    "ty": [
-      "foss",
-      "Astral's Python type checker: github.com/astral-sh/ty LICENSE is MIT (Copyright 2025 Astral Software Inc.) and PyPI's per-version JSON carries 'License :: OSI Approved :: MIT License' on 1.1.0, 1.2.0 and 1.3.0. The 1.1.0 'no license' came only from the system-maintenance pin: no ~/src venv or package cache holds that version, so there was nothing to read. Upstream active, last push 2026-12-09 (checked 2026-12-10)"
     ]
   }
 }

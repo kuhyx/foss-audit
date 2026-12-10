@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -10,6 +11,7 @@ import pytest
 from foss_audit import scan, scan_cache_pip_net, scan_cache_pip_used
 from foss_audit import scan_project_deps as pd
 from foss_audit.banned import walk
+from foss_audit.scan_cache_pip_meta import Record
 
 
 @pytest.fixture
@@ -136,6 +138,42 @@ def test_scan_items_ecosystems_pins_and_removal(src: Path) -> None:
     assert "license field of ~/src/d/package-lock.json" in npm.note
     assert items["six [cargo]"].note.startswith("cargo package; ")
     assert "skipped" not in items
+
+
+def test_pinned_only_pypi_versions_take_pypis_licence(src: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """ty 1.1.0 was pinned, installed nowhere and read as 'no license'; PyPI says MIT for it."""
+    asked: list[tuple[str, str, str]] = []
+    local = {"mine": [src / "mine"]}
+    monkeypatch.setattr(scan_cache_pip_used, "checkouts", lambda: local)
+
+    def fake(records: list[Record], checkouts: dict[str, list[Path]]) -> list[Record]:
+        assert checkouts is local
+        asked.extend((r.name, r.version, r.license_from) for r in records)
+        return [
+            replace(
+                r, license="MIT License", license_from=f"PyPI JSON https://pypi.org/pypi/ty/{r.version}/json"
+            )
+            if r.name == "ty" and not r.license
+            else r
+            if r.license
+            else replace(r, license_from=f"{r.license_from}; PyPI JSON (no license)")
+            for r in records
+        ]
+
+    monkeypatch.setattr(scan_cache_pip_net, "resolve", fake)
+    dist(src / "a/.venv", "ty", "1.2.0", "MIT")
+    (src / "s").mkdir()
+    (src / "s/requirements.txt").write_text("ty==1.1.0\ngone==2\n")
+    (src / "d").mkdir()
+    (src / "d/package-lock.json").write_text(json.dumps({"packages": {"node_modules/x": {"version": "1"}}}))
+    items = {i.name: i for i in pd.scan_project_deps()}
+    pinned = [(n, v) for n, v, w in asked if w.endswith(pd.NOT_INSTALLED)]
+    assert pinned == [("ty", "1.1.0"), ("gone", "2")]  # the npm pin and the installed 1.2.0 are not looked up
+    ty = items["ty"]
+    assert ty.verdict == "foss" and "no license" not in ty.reason
+    assert ty.license == "MIT" and ty.version == "1.2.0, 1.1.0"
+    gone = items["gone"]
+    assert gone.verdict == "nonfree" and "PyPI JSON (no license)" in gone.reason
 
 
 def test_many_install_paths_are_summarised(src: Path) -> None:
