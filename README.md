@@ -113,19 +113,33 @@ For `uv sync`, `uv run` and `npm ci`, the shim reads the whole repo.
 For `pacman`, the shim asks `pacman` for each name the call would add.
 For a new `pip`, `npm` or `cargo` name, it asks the real tool too.
 So the count takes in each package that the name pulls in.
-If that tool fails, the shim counts just the names you typed.
+The shim gives the tool each name as you typed it, with its version.
+So `fastapi[standard]` counts the parts that `[standard]` adds too.
+And `ripgrep@14` counts that version, not the last one out.
+The shim gives the tool flags such as `--python` and `--features` too.
+If the tool fails on the net, the shim asks its cache.
+If that fails too, the shim stops the call and says why.
+Such a call could not get the package from the net at all.
 The shim lets a call run while its new names fit in the cap.
 The shims keep the last count for two hours, then scan again.
 Each call that gets through adds its new names to that count.
 If the count fails, the shim runs nothing.
 
 The `python -m foss_audit.cap` command prints the count and the cap.
-Past the cap, it gives exit code 1 and sends a desktop note.
+Past the cap, it gives exit code 1.
 The `install` mode writes a `systemd` user job that runs it each hour.
+This job keeps the count fresh for the shims and the hook.
 Caches grow with no install, so this job finds what the shims miss.
 The scan for the count reads one source at a time.
 So it needs a tenth of the RAM it used to need.
 A plain `sudo pacman -S` skips the shims, so a `pacman` hook checks it.
 The `print-pacman-hook --cap` mode prints the text of that hook.
 The hook runs as you, and it checks each new package in the call.
+The hook lets each `pacman -Syu` run past the cap.
+It adds the new packages of that run to the count.
+The cap stops a name you type with it, as in `pacman -Syu foo`.
+If the check breaks in a `pacman -Syu` run, the hook lets it run.
+In a plain `pacman -S`, the hook stops the call if its check breaks.
+No part of the tool sends desktop notes.
+When it stops a call, the tool prints the cause in that shell.
 The scan also walks the `~/vendor` folder.

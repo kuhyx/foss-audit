@@ -8,7 +8,8 @@ compared by `key`: PEP 503 for PyPI, `_` = `-` for crates, lower case everywhere
 from __future__ import annotations
 
 import re
-from collections.abc import Iterable
+from collections.abc import Iterable, Mapping
+from dataclasses import dataclass, field
 
 from foss_audit.model import Item
 
@@ -31,6 +32,21 @@ SOURCE_ECO = {
     "cargo-cache": CARGO,
 }
 SUFFIX = re.compile(r" \[[^\]]*\]$")
+
+
+@dataclass(frozen=True)
+class Want:
+    """What one call fetches: package names in one ecosystem, and how to resolve the new ones.
+
+    `specs` maps a name's key to what the resolver gets instead of the bare name (`flask[async]>=3`,
+    `vite@^5`, `ripgrep@=14.1.0`); `flags` go to the resolving tool as they are (`--python 3.12`,
+    `--features pcre2`); `locked` keys come from a lockfile, which pins every dependency already."""
+
+    eco: str
+    names: tuple[str, ...]
+    specs: Mapping[str, str] = field(default_factory=dict, compare=False, hash=False)
+    flags: tuple[str, ...] = field(default=(), compare=False)
+    locked: frozenset[str] = field(default=frozenset(), compare=False)
 
 
 def key(eco: str, name: str) -> str:

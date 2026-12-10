@@ -4,9 +4,10 @@ The cap lives in `data/cap.json` (`{"maxItems": 6000}`). Each package-manager sh
 before it runs: a call whose packages are all counted already (installed, cached, or pinned in a
 ~/src lockfile) goes ahead, and one that would add new names goes ahead only while the count plus
 those names and what they pull in (cap_resolve) stays within the cap. `python -m foss_audit.cap`
-rescans, prints `count/cap`, and exits 1 (with a desktop notice) when over; the systemd user timer
+rescans, prints `count/cap`, and exits 1 when over; the systemd user timer
 runs it every hour. `python -m foss_audit.cap hook` is the pacman PreTransaction hook (as kuhy, via
-runuser): it gates every package a transaction installs, `sudo pacman` and AUR helpers included.
+runuser): it gates every package a transaction installs, `sudo pacman` and AUR helpers included;
+a system upgrade is counted but never blocked.
 
 `~/.cache/foss-audit/item-count.json` keeps the last count with the names it saw, per ecosystem
 (cap_known), for two hours, so a shim rescans only when the timer has not run; each allowed install
@@ -14,15 +15,15 @@ adds its new names to it."""
 
 from __future__ import annotations
 
-import contextlib
 import json
-import subprocess
+import os
 import sys
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
 from foss_audit import cap_resolve
+from foss_audit.banned.parse import parse_pacman
 from foss_audit.cap_known import PACMAN, key
 from foss_audit.cap_request import Want
 
@@ -99,59 +100,116 @@ def refusal(count: int, new: list[str], cap: int, manager: str) -> str | None:
     )
 
 
+def unresolved(names: list[str], manager: str) -> str:
+    shown = ", ".join(names[:SHOWN]) + (f" and {len(names) - SHOWN} more" if len(names) > SHOWN else "")
+    return (
+        f"foss-audit: cannot tell what this {manager} call pulls in with {shown}: the resolver failed "
+        "online and from its cache. Refused, so the item count stays exact (data/cap.json): check the "
+        "names and versions, or retry online."
+    )
+
+
+def new_names(snap: Snapshot, want: Want) -> list[str] | None:
+    """Keys of what the call adds that the snapshot lacks, dependencies included; None when unknown."""
+    seen = snap.known.setdefault(want.eco, set())
+    typed = sorted({key(want.eco, n) for n in want.names} - seen)
+    loose = [n for n in typed if n not in want.locked]
+    found = cap_resolve.closure(want.eco, loose, dict(want.specs), want.flags) if loose else []
+    if found is None:
+        return None
+    return sorted(({key(want.eco, n) for n in found} | set(typed)) - seen)
+
+
+def record(snap: Snapshot, eco: str, new: list[str]) -> None:
+    snap.known.setdefault(eco, set()).update(new)
+    snap.count += len(new)
+    save(snap)
+
+
 def gate(want: Want | None, manager: str, max_age: float = MAX_AGE_S) -> str | None:
     """Refusal text, or None (and the call's new names added to the saved snapshot)."""
     if want is None or not want.names:
         return None
     snap = current(max_age)
-    seen = snap.known.setdefault(want.eco, set())
-    typed = sorted({key(want.eco, n) for n in want.names} - seen)
-    if not typed:
+    new = new_names(snap, want)
+    if new is None:
+        return unresolved(sorted(want.names), manager)
+    if not new:
         return None
-    new = sorted({key(want.eco, n) for n in cap_resolve.closure(want.eco, typed)} - seen)
     stop = refusal(snap.count, new, limit(), manager)
     if stop is None:
-        seen.update(new)
-        snap.count += len(new)
-        save(snap)
+        record(snap, want.eco, new)
     return stop
 
 
-def notify(text: str) -> None:
-    """A desktop notice; silent when notify-send is missing."""
-    with contextlib.suppress(OSError, subprocess.SubprocessError):
-        subprocess.run(
-            ["notify-send", "-u", "critical", "foss-audit cap", text],
-            check=False,
-            timeout=10,
-            capture_output=True,
-        )
+def ancestors(pid: int, depth: int = 12) -> list[list[str]]:
+    """argv of each process above `pid`, nearest first (unreadable ones skipped)."""
+    found: list[list[str]] = []
+    for _ in range(depth):
+        try:
+            stat = Path(f"/proc/{pid}/stat").read_text()
+            pid = int(stat.rpartition(")")[2].split()[1])
+            argv = Path(f"/proc/{pid}/cmdline").read_bytes().split(b"\0")
+        except OSError, ValueError, IndexError:
+            break
+        found.append([a.decode(errors="replace") for a in argv if a])
+        if pid <= 1:
+            break
+    return found
 
 
-def hook(lines: list[str]) -> int:
+def upgrade_typed(chain: list[list[str]]) -> list[str] | None:
+    """In a system upgrade (`pacman -Syu`, `yay -Syu x`, ...): the names typed with it; else None."""
+    managers = [argv[1:] for argv in chain if argv and is_pacman_like(argv[0])]
+    sysupgrade = any(
+        a == "--sysupgrade" or (a.startswith("-") and not a.startswith("--") and "u" in a[1:])
+        for argv in managers
+        for a in argv
+    )
+    if not sysupgrade:
+        return None
+    return [n for argv in managers for n in parse_pacman(argv).names]
+
+
+def is_pacman_like(token: str) -> bool:
+    base = Path(token).name
+    return base.startswith("pacman") or base in ("yay", "paru")
+
+
+def hook(lines: list[str], chain: list[list[str]]) -> int:
     """pacman hook: the packages a transaction installs (one per line, deps included) must fit.
 
-    The saved count is used however old (the timer keeps it fresh): no 25 s rescan inside pacman."""
+    The saved count is used however old (the timer keeps it fresh): no 25 s rescan inside pacman.
+    A system upgrade is never blocked (held-back updates cost more than a few items): what it pulls
+    in is counted, and only the names typed with it face the cap; a broken check lets it through.
+    A plain install fails closed. No desktop notices: the refusal goes to pacman's output."""
     names = tuple(n for line in lines if (n := line.strip()))
-    stop = gate(Want(PACMAN, names), "pacman", max_age=float("inf"))
+    typed = upgrade_typed(chain)
+    if typed is None:
+        stop = gate(Want(PACMAN, names), "pacman", max_age=float("inf"))
+    else:
+        try:
+            stop = gate(Want(PACMAN, tuple(n for n in names if n in typed)), "pacman", max_age=float("inf"))
+            snap = current(float("inf"))
+            if stop is None and (rest := new_names(snap, Want(PACMAN, names))):
+                record(snap, PACMAN, rest)
+        except Exception as err:  # noqa: BLE001 - an upgrade must not hang on a broken cap check
+            sys.stderr.write(f"foss-audit: the cap check broke ({err!r}); this upgrade goes ahead\n")
+            return 0
     if stop is None:
         return 0
     sys.stderr.write(stop + "\n")
-    notify(stop)
     return 1
 
 
 def main(argv: list[str]) -> int:
-    """Print `count/cap`; exit 1 (and notify) when over. `--fresh` ignores the saved count."""
+    """Print `count/cap`; exit 1 when over. `--fresh` ignores the saved count."""
     if argv[:1] == ["hook"]:
-        return hook(sys.stdin.readlines())
+        return hook(sys.stdin.readlines(), ancestors(os.getpid()))
     count = current(max_age=0 if "--fresh" in argv else MAX_AGE_S).count
     cap = limit()
     sys.stdout.write(f"{count}/{cap}\n")
-    if count > cap:
-        notify(f"{count} items installed, over the cap of {cap}")
-        return 1
-    return 0
+    return 1 if count > cap else 0
 
 
 if __name__ == "__main__":

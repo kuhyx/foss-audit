@@ -36,7 +36,7 @@ def render_cap(repo: Path, uid: int) -> str:
     user = pwd.getpwuid(uid)
     exec_line = (
         f"/usr/bin/runuser -u {user.pw_name} -- /usr/bin/env HOME={user.pw_dir} PYTHONPATH={repo} "
-        f"DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/{uid}/bus /usr/bin/python3 -m foss_audit.cap hook"
+        "/usr/bin/python3 -m foss_audit.cap hook"
     )
     return (
         "[Trigger]\nOperation = Install\nType = Package\nTarget = *\n\n"

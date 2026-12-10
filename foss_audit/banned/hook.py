@@ -48,5 +48,4 @@ def decide(event: dict[str, Any], banned: Banned, log: Path) -> tuple[str, str]:
     )
     if not blocks:
         return "", ""
-    check.notify(blocks, "Claude Bash")
     return check.claude_line(blocks[0]), check.banner(blocks, "Claude Bash")

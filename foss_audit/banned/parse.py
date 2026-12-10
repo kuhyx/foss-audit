@@ -196,6 +196,8 @@ class Request:
     indexes: list[str] = field(default_factory=list)
     # Project dirs the call installs (uv sync/run/add, poetry install/add, pip install . / -e .).
     projects: list[str] = field(default_factory=list)
+    # The requirement strings behind `names` as typed (`flask[async]>=3`), for the item cap's resolver.
+    specs: list[str] = field(default_factory=list)
 
 
 def program(token: str) -> str:
@@ -228,22 +230,35 @@ def spec_name(spec: str) -> str | None:
     return found.group(1) if found else None
 
 
-def requirement_names(path: str, cwd: str, depth: int = 0) -> list[str]:
-    """Names listed in a requirements file (one level of nested -r)."""
+def requirement_specs(path: str, cwd: str, depth: int = 0) -> list[str]:
+    """Requirement lines of a requirements file that name a package (one level of nested -r)."""
     try:
         lines = Path(cwd, path).expanduser().read_text().splitlines()
     except OSError:
         return []
-    names: list[str] = []
+    specs: list[str] = []
     for raw in lines:
         line = raw.split(" #")[0].strip()
         nested = re.match(r"-r\s*(\S+)", line)
         if nested and depth < 1:
-            names += requirement_names(nested.group(1), cwd, depth + 1)
+            specs += requirement_specs(nested.group(1), cwd, depth + 1)
             continue
-        if (name := spec_name(line)) and not line.startswith("-"):
-            names.append(name)
-    return names
+        if spec_name(line) and not line.startswith("-"):
+            specs.append(line)
+    return specs
+
+
+def requirement_names(path: str, cwd: str, depth: int = 0) -> list[str]:
+    """Names listed in a requirements file (one level of nested -r)."""
+    return [n for s in requirement_specs(path, cwd, depth) if (n := spec_name(s))]
+
+
+def add_specs(req: Request, specs: list[str]) -> None:
+    """Names (and their specs) of the requirement strings that name a package."""
+    for spec in specs:
+        if name := spec_name(spec):
+            req.names.append(name)
+            req.specs.append(spec.strip().strip("'\""))
 
 
 def parse_pip_like(manager: str, argv: list[str], cwd: str = ".") -> Request:
@@ -268,7 +283,7 @@ def parse_pip_like(manager: str, argv: list[str], cwd: str = ".") -> Request:
         elif key == "--torch-backend" and val == "cpu":
             req.indexes.append("torch-backend:cpu")
         elif key in SPEC_OPTS:
-            req.names += [n for s in val.split(",") if (n := spec_name(s))]
+            add_specs(req, val.split(","))
         elif key in PATH_OPTS:
             paths[PATH_OPTS[key]].append(val)
     files = paths["files"]
@@ -283,8 +298,8 @@ def parse_pip_like(manager: str, argv: list[str], cwd: str = ".") -> Request:
     if manager == "uv" and words[:2] == ["pip", "sync"]:
         files += chosen
         chosen = []
-    req.names += [n for w in chosen if (n := spec_name(w))]
-    req.names += [n for f in files for n in requirement_names(f, cwd)]
+    add_specs(req, chosen)
+    add_specs(req, [s for f in files for s in requirement_specs(f, cwd)])
     # `pip install .[ml]`, `-e ../x`: a local project path installs what that project declares.
     local = [p for p in [*chosen, *paths["editables"]] if spec_name(p) is None]
     req.projects += where.installed_from(cwd, local)
