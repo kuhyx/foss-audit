@@ -141,7 +141,7 @@
       ],
       "fit": "good",
       "effort": "S",
-      "effortReason": "Checked 2026-12-10: not stale. ksiegowosc/apps/app/android/app/build.gradle.kts names it for passkey sign-in (Passkeys.kt, Channels.kt); the scan misses it because that file is depth 5 and PROJECT_DEPTH is 4. Swap = drop one Gradle line, set minSdk 34, register a new passkey with the chosen provider. It brings play-services-auth, -auth-blockstore, -fido, -identity-credentials and googleid, so those go with it",
+      "effortReason": "2026-12-10: done with option 1. ksiegowosc (the only user; its build.gradle.kts is depth 5, which PROJECT_DEPTH now reaches) dropped it for minSdk 34 (commit 'app: passkeys through Android's own Credential Manager'); its release APK has 0 classes from play-services-auth, -auth-blockstore, -fido, -identity-credentials and googleid; on the Pixel 6a (Android 17) the passkey sheet opens and CredentialManager asks KeePassDX 4.6.0 (added as a provider) and Google Password Manager",
       "lockIn": "None in code; the passkeys saved in Google Password Manager stay there and are not moved. Android 9-13 phones lose passkey sign-in",
       "onlySource": "maven-cache"
     }

@@ -23,12 +23,15 @@ An artifact no project reaches is stale: the command is that `rm -rf` alone. Ste
 g:x → g:y → <artifact>` (one shortest chain per reaching declaration, at most five per project),
 or `stale: no ~/src project reaches it`.
 
-`removeCommand` of a `pip-cache`, `npm-cache`, `pub-cache` or `cargo-cache` item is never null and
-removes the package for good (`cache_remove.py` + `cache_remove_<eco>.py`). Deleting the cache alone
-is not enough while a `~/src` project pulls the package in, since the next build downloads it again.
-Projects are the manifests and lockfiles at most four levels under `~/src`, plus workspace members up
-to three levels below a lockfile; build output, vendored copies and hidden directories (including
-`.claude/worktrees/*` checkouts) are not projects.
+- Each `pip-cache`, `npm-cache`, `pub-cache` or `cargo-cache` item has a `removeCommand`.
+- That command drops the package for good (`cache_remove.py` + `cache_remove_<eco>.py`).
+- A wipe of the cache can not do that while a repo needs it.
+- The next build would just get the package back.
+- The scan reads lock files and build files up to five steps in `~/src`.
+- It finds the parts of a work space three steps past its lock file.
+- It skips what a build writes, and each dot folder.
+- It skips the code that a repo keeps a copy of, too.
+- So it skips each `.claude/worktrees/*` check-out too.
 
 - a manifest that declares it gets the ecosystem's remove command, run in that manifest's own
   directory (`(cd ~/src/x/sub && cargo remove --dev foo)`);

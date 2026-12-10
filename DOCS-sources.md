@@ -136,21 +136,41 @@ is `dangling: true`, reason `launcher without target: <exec path>`, `removeComma
 A live target's `removeCommand` is `rm '<target>' '<desktop file>'` (removeVia: files beside
 the program stay).
 
-Package caches (`cache_common.py` + `scan_cache_<eco>.py`; sources `maven-cache`
-(`~/.gradle/caches/modules-2` + `~/.m2`), `pub-cache`, `npm-cache` (pnpm stores + `~/.npm/_cacache`),
-`cargo-cache`, `pip-cache`): one item per package (`group:artifact` for Maven), `version` lists every
-cached version newest first. The license is read from the package itself (POM and its parents,
-Cargo.toml, package.json, METADATA, else its LICENSE file), with a cached registry lookup only when
-the cache holds none; a failed lookup stays in the reason. The verdict is the worst over all cached
-versions (the note says when versions are licensed differently); a free package whose newest version
-has a runtime dependency on a non-free package of the same cache is `foss-partial`
-(`depends on non-free <name>`). `requiredBy` is filled from `~/src` lockfiles/build files at most
-four levels deep; empty means no project names it (transitive or stale), and the note says so.
-`scripts/check_cache_licenses.py` runs them on the real caches and fails while any package's
-license is unknown. Raw per-artifact license readings (never items, verdicts, `requiredBy` or remove
-commands) are memoized per source in `~/.cache/foss-audit/memo/`, keyed on content ids or path, size
-and mtime plus `MEMO_VERSION`; a damaged memo reads as empty and `?refresh=full` rebuilds it. An
-unchanged rescan then takes about 4 s, plus any upstream lookup that failed outright (network down), which is retried each scan; a tag that cannot be fetched is answered from the default branch and cached for 30 days.
+### The scan reads the package caches
+
+- `cache_common.py` and `scan_cache_<eco>.py` scan the package caches.
+- They fill the `maven-cache`, `pub-cache`, `npm-cache`, `cargo-cache` and `pip-cache` sources.
+- `maven-cache` reads `~/.gradle/caches/modules-2` and `~/.m2`.
+- `npm-cache` reads the `pnpm` stores and `~/.npm/_cacache`.
+- Each package makes one item, and a `Maven` item takes a `group:artifact` name.
+- Its `version` lists each one that the cache holds, the new ones first.
+- The scan reads the license from the files of the package.
+- It reads the `POM` and its `parent` files, `Cargo.toml`, `package.json` or `METADATA`.
+- With none of those, it reads the `LICENSE` file.
+- With no license in the cache, the scan asks the web.
+- It keeps what it gets back.
+- If that ask fails, the `reason` notes it.
+- The `verdict` takes the worst of all the kept builds.
+- The note tells you when those builds have more than one license.
+- A free package may need a non-free one to run.
+- The same cache holds both.
+- Then its `verdict` reads `foss-partial`.
+- Its note shows `depends on non-free <name>`.
+- The scan fills `requiredBy` from the lock and build files in `~/src`.
+- It reads files five steps deep, like `<repo>/apps/<app>/android/app/build.gradle.kts`.
+- An empty `requiredBy` means that no repo names it.
+- The note tells you that too.
+- `scripts/check_cache_licenses.py` runs these scans on the real caches.
+- It fails the check while a package lacks a known license.
+- Each source keeps its raw license reads in `~/.cache/foss-audit/memo/`.
+- It keeps no items, no `verdict`, no `requiredBy` and no `removeCommand` there.
+- A file's `sha`, or its path, size and time, plus `MEMO_VERSION` pick each read.
+- The scan treats a bad `memo` file as an empty one.
+- `?refresh=full` builds it new.
+- So a scan with no change takes about 4 `s`.
+- Each scan tries each failed look-up once more, like one with no net.
+- When it can not get a tag, it reads the main branch.
+- It keeps that for 30 days.
 
 NuGet packages (`nuget-cache`), bun's, yarn's and pre-commit's caches (`bun-cache`, `yarn-cache`,
 `pre-commit-cache`), model weights (`hf-models`), browser downloads (`browser-cache`),

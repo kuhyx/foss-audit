@@ -87,6 +87,15 @@ def test_project_files_bounded_and_skip_node_modules(tmp_path: Path) -> None:
     assert project_of(tmp_path / "a/app/pubspec.lock", tmp_path) == "~/src/a"
 
 
+def test_project_files_default_depth_reaches_a_monorepo_android_app(tmp_path: Path) -> None:
+    deep = tmp_path / "ksiegowosc/apps/app/android/app/build.gradle.kts"
+    deeper = tmp_path / "x/1/2/3/4/5/build.gradle.kts"
+    for f in (deep, deeper):
+        f.parent.mkdir(parents=True)
+        f.write_text("")
+    assert project_files(["build.gradle.kts"], tmp_path) == [deep]
+
+
 def test_fetch_cached_fetches_once(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     calls: list[tuple[str, int]] = []
 

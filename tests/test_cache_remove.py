@@ -52,10 +52,10 @@ def test_projects_skip_worktrees_build_output_and_vendored_copies(tmp_path: Path
         (tmp_path / rel / "Cargo.toml").write_text("")
     assert cache_remove.projects(["Cargo.toml"], tmp_path) == [tmp_path / "app/Cargo.toml"]
     # A workspace member deeper than the global search, found below its lockfile.
-    deep = tmp_path / "a/b/ws/crates/x/Cargo.toml"
+    deep = tmp_path / "a/b/c/ws/crates/x/Cargo.toml"
     deep.parent.mkdir(parents=True)
     deep.write_text("")
-    (tmp_path / "a/b/ws/Cargo.lock").write_text("")
+    (tmp_path / "a/b/c/ws/Cargo.lock").write_text("")
     assert deep not in cache_remove.projects(["Cargo.toml"], tmp_path)
     assert deep in cache_remove.projects(["Cargo.toml"], tmp_path, lock="Cargo.lock")
 
