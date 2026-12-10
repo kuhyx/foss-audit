@@ -157,7 +157,7 @@
       ],
       "fit": "good",
       "effort": "S",
-      "effortReason": "Only herosi pulls it in (Python playwright in .venv; the Node repos use chromium_headless_shell-1254/1255 only). The full build is Google Chrome for Testing: ABOUT says 'Copyright Google LLC. All rights reserved ... Terms of Service' and it ships WidevineCdm/libwidevinecdm.so. Swap = one executable_path in ~5 launch calls; Playwright only guarantees its bundled revision, so a newer system Chromium can drift on CDP (checked 2026-12-10)",
+      "effortReason": "Only herosi pulls it in (Python playwright in .venv; the Node repos use chromium_headless_shell-1254/1255 only). The full build is Google Chrome for Testing: ABOUT says 'Copyright Google LLC. All rights reserved ... Terms of Service' and it ships WidevineCdm/libwidevinecdm.so. Swap = one executable_path in ~5 launch calls; Playwright only guarantees its bundled revision, so a newer system Chromium can drift on CDP (checked 2026-12-10). 2026-12-10: done with option 1: herosi 98c9b90 passes executable_path=/usr/bin/chromium (tools/chromium_path.py) on all 7 launch calls; browser.version 158.0.8127.88, web_smoke (CDP) 0 errors, phone_preview_test (headed, Xvfb) and itch_page_test ok. The cached chromium-1248 dir is now unused",
       "lockIn": "None in code; you lose Widevine DRM playback and the exact Chromium revision Playwright tests against",
       "onlySource": "browser-cache"
     }

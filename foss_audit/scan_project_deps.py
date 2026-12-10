@@ -11,8 +11,9 @@ read from `.pnpm/<key>/node_modules/<name>` alone, so its symlinks never count
 twice). Editable/local-dir installs (the repo's own code) are skipped.
 A package pinned (scan_project_deps_locks) by a project with no env beside its
 lockfile, and installed nowhere in its repo, gets the lockfile's license
-(package-lock.json carries one) or none: `fold` in scan.py drops every version a
-package cache already judges.
+(package-lock.json carries one), else for PyPI the one PyPI states for that version
+(scan_cache_pip_net, as for a blank cached wheel), else none: `fold` in scan.py
+drops every version a package cache already judges.
 
 One Item per name, plain (curated verdicts match it), npm/cargo names that clash
 with a PyPI one get an ` [npm]`/` [cargo]` suffix; the note starts with the
@@ -23,7 +24,7 @@ from __future__ import annotations
 
 from collections.abc import Iterable
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from functools import partial
 from pathlib import Path
 
@@ -221,6 +222,30 @@ def add_pin(eco: Eco, pin: Declared, repo: str, lock: str) -> None:
     art.versions.append(CachedVersion(pin.version, pin.license, whence))
 
 
+def fill_pins(eco: Eco, local: dict[str, list[Path]]) -> None:
+    """Pinned-only PyPI versions with no licence: looked up like a blank cached wheel (scan_cache_pip_net).
+
+    Without this a pin nothing on the machine holds read as "no license" (ty 1.1.0, an MIT
+    package, came out non-free); names a ~/src checkout builds stay local, never PyPI.
+    """
+    blank = [
+        (art, i)
+        for art in eco.arts.values()
+        for i, v in enumerate(art.versions)
+        if not v.license and v.license_from.endswith(NOT_INSTALLED)
+    ]
+    pins = [art.versions[i] for art, i in blank]
+    records = [
+        Record(art.name, art.versions[i].version, "", art.versions[i].license_from, (), None)
+        for art, i in blank
+    ]
+    for (art, i), pin, found in zip(blank, pins, scan_cache_pip_net.resolve(records, local), strict=True):
+        where = f"{pin.license_from.removesuffix(NOT_INSTALLED)}{found.license_from}"
+        art.versions[i] = replace(
+            pin, license=found.license, license_from=where if found.license else found.license_from
+        )
+
+
 def label(eco: str, name: str, taken: set[str]) -> str:
     """The item name: plain unless another ecosystem already uses it."""
     return f"{name} [{eco}]" if name in taken else name
@@ -272,11 +297,13 @@ def scan_project_deps() -> list[Item]:
     records, py_where = python_installed(tree.venvs, store)
     node_arts, node_where = node_installed(tree.modules, store)
     store.save()
-    resolved = scan_cache_pip_net.resolve(per_version(records), scan_cache_pip_used.checkouts())
+    local = scan_cache_pip_used.checkouts()
+    resolved = scan_cache_pip_net.resolve(per_version(records), local)
     ecos = {
         PYPI: installed_eco(artifacts(resolved), py_where),
         NPM: installed_eco(node_arts, node_where),
         CARGO: Eco(),
     }
     add_pins(ecos, tree)
+    fill_pins(ecos[PYPI], local)
     return items_of(ecos)
