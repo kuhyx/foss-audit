@@ -9,7 +9,10 @@ import os
 import pwd
 from pathlib import Path
 
-SHIMS = ("pip", "pip3", "uv", "uvx", "pipx", "poetry", "pacman", "yay", "paru")
+SHIMS = (
+    "pip", "pip3", "uv", "uvx", "pipx", "poetry", "pacman", "yay", "paru",
+    "npm", "npx", "pnpm", "yarn", "bun", "bunx", "cargo",
+)  # fmt: skip
 MATCHER = "Bash|Edit|Write|MultiEdit|NotebookEdit"
 PATH_LINE = 'export PATH="$HOME/.local/share/foss-audit/shims:$PATH"  # foss-audit banned-package shims'
 
@@ -55,6 +58,8 @@ Description=foss-audit item cap: rescan and notify when over data/cap.json
 Type=oneshot
 Environment=PYTHONPATH={repo}
 ExecStart=/usr/bin/python3 -m foss_audit.cap --fresh
+# The kernel drops read cache past this, so a cold scan peaks here too (the scan itself needs ~210 MB).
+MemoryHigh=240M
 SuccessExitStatus=1
 """
 
@@ -62,7 +67,7 @@ CAP_TIMER = """[Unit]
 Description=foss-audit item cap check, hourly
 
 [Timer]
-OnBootSec=10min
+OnBootSec=2min
 OnUnitActiveSec=1h
 Persistent=true
 
@@ -101,13 +106,15 @@ def run(repo: Path, dry: bool = False, base: Path | None = None) -> list[str]:
     shim_dir = base / ".local/share/foss-audit/shims"
     hook = base / ".claude/hooks/banned_pretool.sh"
     settings = base / ".claude/settings.json"
-    rc = base / ".zshenv"
+    # .zshenv covers non-interactive shells; .zshrc prepends pyenv, nvm and ~/.local/bin later,
+    # so the same line has to come last there too or pip, uv, npm and cargo skip the shims.
+    rcs = (base / ".zshenv", base / ".zshrc")
     units = base / ".config/systemd/user"
     log = [
         f"shims in {shim_dir}: {', '.join(SHIMS)}",
         f"hook shim {hook}",
         f"settings entry in {settings}",
-        f"PATH line in {rc}",
+        f"PATH line in {rcs[0]} and at the end of {rcs[1]}",
         f"item-cap timer {units}/foss-audit-cap.timer",
     ]
     if dry:
@@ -118,13 +125,14 @@ def run(repo: Path, dry: bool = False, base: Path | None = None) -> list[str]:
     register(settings, str(hook))
     write(units / "foss-audit-cap.service", CAP_SERVICE.format(repo=repo), 0o644)
     write(units / "foss-audit-cap.timer", CAP_TIMER, 0o644)
-    text = rc.read_text() if rc.exists() else ""
-    if PATH_LINE not in text:
-        rc.write_text(text + ("" if text.endswith("\n") or not text else "\n") + PATH_LINE + "\n")
+    for rc in rcs:
+        text = rc.read_text() if rc.exists() else ""
+        if PATH_LINE not in text:
+            rc.write_text(text + ("" if text.endswith("\n") or not text else "\n") + PATH_LINE + "\n")
     return [
         "wrote:",
         *log,
-        "open a new shell (or `source ~/.zshenv`) so the shims come first on PATH",
+        "open a new shell (or `source ~/.zshrc`) so the shims come first on PATH",
         "start the cap timer: systemctl --user daemon-reload && "
         "systemctl --user enable --now foss-audit-cap.timer",
     ]

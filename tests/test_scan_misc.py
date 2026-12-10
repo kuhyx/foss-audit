@@ -267,3 +267,14 @@ def test_local_bin_wrapper_takes_its_checkout_license(home: Path, monkeypatch: p
     assert (other.verdict, other.own, other.loose) == ("nonfree", False, False)
     assert other.reason.startswith(f"wrapper, execs {foreign / 'run.sh'}; ")
     assert (by["stray"].own, by["stray"].loose) == (True, True)
+
+
+def test_cited_terms_finds_a_marker_across_a_chunk_seam(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    from foss_audit import cited_terms as module
+
+    monkeypatch.setattr(module, "CHUNK", 16)
+    binary = tmp_path / "split"
+    binary.write_bytes(ELF + b"x" * 9 + b"per Anthropic's Commercial Terms" + b"y" * 40)
+    assert cited_terms(binary) == "LicenseRef-Anthropic-Commercial-Terms"

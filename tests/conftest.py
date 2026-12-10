@@ -162,11 +162,12 @@ def ticks() -> Iterator[dict[str, tuple[int, int | None]]]:
 
 @pytest.fixture(autouse=True)
 def cap_count(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> list[int]:
-    """The shims' item cap never scans this machine: the count comes from this list (default 0)
-    and the cached count lives in the test's tmp dir."""
-    from foss_audit import cap
+    """The shims' item cap never scans this machine: a rescan counts counts[0] items and knows no
+    names, the saved snapshot lives in the test's tmp dir, and pacman is never asked."""
+    from foss_audit import cap, cap_request
 
     counts = [0]
     monkeypatch.setattr(cap, "COUNT_FILE", tmp_path / "cap-cache/item-count.json")
-    monkeypatch.setattr(cap, "scan_count", lambda: counts[0])
+    monkeypatch.setattr(cap, "scan_snapshot", lambda at: cap.Snapshot(counts[0], at, {}))
+    monkeypatch.setattr(cap_request, "pacman_closure", lambda names: names)
     return counts

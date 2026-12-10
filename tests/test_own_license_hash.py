@@ -87,3 +87,23 @@ def test_tracked_symlinks_and_deleted_files_are_skipped(tmp_path: Path, repo: Pa
     copy.write_text(SHIM)
     assert own_license.origin_of(copy) == real
     assert own_license.origin_of(tmp_path / "bin/missing") is None
+
+
+def test_only_a_same_sized_file_is_hashed(
+    tmp_path: Path, repo: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    named = track(repo, "tools/nmap", SHIM)
+    hashed: list[Path] = []
+    real = own_license._digest
+    monkeypatch.setattr(own_license, "_digest", lambda p: hashed.append(p) or real(p))
+    bigger = tmp_path / "bin/nmap"
+    bigger.parent.mkdir()
+    bigger.write_text(SHIM + "# local edit, no tracked file has this size\n")
+    assert own_license.origin_of(bigger) == named  # the same name still wins
+    assert own_license.origin_of(tmp_path / "bin/gone") is None  # a missing file: no stat, no hash
+    assert hashed == []
+
+
+def test_digest_and_size_of_what_is_not_a_file(tmp_path: Path) -> None:
+    assert own_license._digest(tmp_path / "gone") == ""
+    assert own_license._size(tmp_path) == -1

@@ -59,3 +59,8 @@ def store_many(cache_file: str, tag: str) -> None:
 def bypass_flag() -> list[Item]:
     """One item named after the memo bypass this worker was started with."""
     return [item(str(memo._bypass))]
+
+
+def pid_item() -> list[Item]:
+    """The worker's pid, so a test can tell whether two sources shared a process."""
+    return [item(str(os.getpid()))]

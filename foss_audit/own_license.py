@@ -217,15 +217,25 @@ def tracked_by_size() -> dict[int, tuple[Path, ...]]:
 
 
 def _digest(path: Path) -> str:
-    return hashlib.sha256(path.read_bytes()).hexdigest() if path.is_file() else ""
-
-
-def _copy_of(script: Path, want: str) -> Path | None:
-    """A tracked file with exactly the script's bytes, whatever its name."""
+    """sha256 of the file, read in chunks (a binary here can be 300 MB); "" once it is gone."""
     try:
-        size = script.stat().st_size
+        with path.open("rb") as fh:
+            return hashlib.file_digest(fh, "sha256").hexdigest()
     except OSError:
-        return None
+        return ""
+
+
+def _size(path: Path) -> int:
+    """Size of a regular file, -1 for anything else (gone, a directory)."""
+    try:
+        info = path.stat()
+    except OSError:
+        return -1
+    return info.st_size if stat.S_ISREG(info.st_mode) else -1
+
+
+def _copy_of(script: Path, size: int, want: str) -> Path | None:
+    """A tracked file with exactly the script's bytes, whatever its name."""
     return next((c for c in tracked_by_size().get(size, ()) if _digest(c) == want), None)
 
 
@@ -234,8 +244,13 @@ def origin_of(script: Path) -> Path | None:
 
     Identical content wins (same name first, then any name: nmap_shim.sh is
     deployed as /usr/local/bin/nmap), else the first same-named tracked file.
+    Only a file that some tracked file matches in size gets hashed at all.
     """
     candidates = tracked_by_name().get(script_key(script.name), ())
+    size = _size(script)
+    sized = [c for c in candidates if _size(c) == size]
+    if size < 0 or not (sized or tracked_by_size().get(size)):
+        return candidates[0] if candidates else None
     want = _digest(script)
-    same = next((c for c in candidates if _digest(c) == want), None)
-    return same or _copy_of(script, want) or (candidates[0] if candidates else None)
+    same = next((c for c in sized if _digest(c) == want), None)
+    return same or _copy_of(script, size, want) or (candidates[0] if candidates else None)

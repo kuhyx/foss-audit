@@ -95,3 +95,10 @@ def test_drain_applies_messages_until_the_sentinel() -> None:
     queue = FakeQueue([("start", "a"), ("tick", "a", 1, 5), None, ("start", "b")])
     scan_runner._drain(queue, state)  # type: ignore[arg-type]
     assert state.snapshot()["running"] == [{"source": "a", "done": 1, "total": 5}]
+
+
+def test_the_low_memory_mode_gives_every_source_a_fresh_worker() -> None:
+    sources = {"a": helpers.pid_item, "b": helpers.pid_item, "c": helpers.pid_item}
+    items, errors = scan_runner.run_sources(sources, progress.ScanProgress(), workers=1)
+    assert errors == []
+    assert len({i.name for i in items}) == 3

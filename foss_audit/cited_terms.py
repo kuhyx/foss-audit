@@ -3,7 +3,7 @@ it is "a Beta product per Anthropic's Commercial Terms of Service")."""
 
 from __future__ import annotations
 
-import mmap
+import os
 from pathlib import Path
 
 from foss_audit.model import Item
@@ -18,15 +18,28 @@ def is_elf(path: Path) -> bool:
         return fh.read(4) == b"\x7fELF"
 
 
+CHUNK = 1 << 20
+OVERLAP = max(len(marker) for marker, _ in CITED_TERMS) - 1
+
+
 def cited_terms(path: Path) -> str:
     """LicenseRef of the terms an ELF binary cites, "" when it names none.
 
-    mmap, not read(): the claude binary is ~250 MB.
-    """
+    Read in 1 MB chunks (with an overlap so a marker on a seam is found), and each read
+    chunk is dropped from the page cache: the claude binary is ~290 MB, and a whole read
+    or an mmap kept all of it in memory (the cap timer's scan peaked past 2 GB)."""
     if not is_elf(path):
         return ""
-    with path.open("rb") as fh, mmap.mmap(fh.fileno(), 0, access=mmap.ACCESS_READ) as data:
-        return next((ref for marker, ref in CITED_TERMS if data.find(marker) >= 0), "")
+    tail = b""
+    with path.open("rb") as fh:
+        while chunk := fh.read(CHUNK):
+            data = tail + chunk
+            found = next((ref for marker, ref in CITED_TERMS if marker in data), "")
+            os.posix_fadvise(fh.fileno(), 0, fh.tell(), os.POSIX_FADV_DONTNEED)
+            if found:
+                return found
+            tail = data[-OVERLAP:]
+    return ""
 
 
 def cited_item(name: str, target: Path, link: str) -> Item | None:

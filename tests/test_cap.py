@@ -1,4 +1,4 @@
-"""The item cap: cached count, refusal at the cap, the shim gate and the timer's check."""
+"""The item cap: saved snapshot, only new names count, the shim gate and the timer's check."""
 
 from __future__ import annotations
 
@@ -9,9 +9,11 @@ from pathlib import Path
 import pytest
 from banned_helpers import make_banned, write_curated
 
-from foss_audit import cap, scan
+from foss_audit import cap, fold, scan_runner
 from foss_audit.banned import approvals, check, cli
-from foss_audit.cap import scan_count as real_scan_count
+from foss_audit.cap import scan_snapshot as real_scan_snapshot
+from foss_audit.cap_request import Want
+from foss_audit.model import Item
 
 
 @pytest.fixture(autouse=True)
@@ -22,50 +24,76 @@ def quiet(monkeypatch: pytest.MonkeyPatch) -> list[list[str]]:
     return sent
 
 
+CAP = 6000  # data/cap.json
+
+
+def seed(count: int, known: dict[str, set[str]]) -> None:
+    cap.save(cap.Snapshot(count, 1e12, known))
+
+
 def test_limit_reads_data_cap_json(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
-    assert cap.limit() == 5000  # the real file
+    assert cap.limit() == CAP  # the real file
     monkeypatch.setattr(cap, "CAP_FILE", tmp_path / "cap.json")
     (tmp_path / "cap.json").write_text('{"maxItems": 7}')
     assert cap.limit() == 7
 
 
-def test_scan_count_counts_the_scan_rows(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(scan, "run_scan", lambda: {"items": [{}, {}, {}]})
-    assert real_scan_count() == 3
+def test_scan_snapshot_folds_one_worker_and_keeps_the_names(monkeypatch: pytest.MonkeyPatch) -> None:
+    seen: list[int] = []
+
+    def run_sources(scanners: object, state: object, workers: int) -> tuple[list[Item], list[object]]:
+        seen.append(workers)
+        return [
+            Item(name="Requests", source="pip-cache", verdict="foss"),
+            Item(name="x", source="docker", verdict="foss"),
+        ], []
+
+    monkeypatch.setattr(scan_runner, "run_sources", run_sources)
+    monkeypatch.setattr(fold, "fold", lambda items: items)
+    snap = real_scan_snapshot(5.0)
+    assert (snap.count, snap.at, snap.known, seen) == (2, 5.0, {"pypi": {"requests"}}, [cap.CAP_WORKERS])
 
 
-def test_current_scans_once_then_trusts_the_cache_while_fresh(cap_count: list[int]) -> None:
+def test_current_scans_once_then_trusts_the_snapshot_while_fresh(cap_count: list[int]) -> None:
     cap_count[0] = 42
-    assert cap.current(now=1000.0) == 42
+    assert cap.current(now=1000.0).count == 42
     cap_count[0] = 99
-    assert cap.current(now=1000.0 + cap.MAX_AGE_S - 1) == 42
-    assert cap.current(now=1000.0 + cap.MAX_AGE_S) == 99
-    assert json.loads(cap.COUNT_FILE.read_text()) == {"count": 99, "at": 1000.0 + cap.MAX_AGE_S}
+    assert cap.current(now=1000.0 + cap.MAX_AGE_S - 1).count == 42
+    assert cap.current(now=1000.0 + cap.MAX_AGE_S).count == 99
+    assert json.loads(cap.COUNT_FILE.read_text()) == {"count": 99, "at": 1000.0 + cap.MAX_AGE_S, "known": {}}
 
 
-@pytest.mark.parametrize("body", ["{", '{"at": 1}', '{"count": 1, "at": null}', "[]"])
-def test_current_rescans_on_a_broken_cache(cap_count: list[int], body: str) -> None:
+@pytest.mark.parametrize(
+    "body", ["{", '{"at": 1, "count": 1}', '{"count": 1, "at": null, "known": {}}', "[]"]
+)
+def test_current_rescans_on_a_broken_or_old_file(cap_count: list[int], body: str) -> None:
     cap.COUNT_FILE.parent.mkdir(parents=True)
     cap.COUNT_FILE.write_text(body)
     cap_count[0] = 5
-    assert cap.current() == 5
+    assert cap.current().count == 5
 
 
-def test_refusal_starts_at_the_cap() -> None:
-    assert cap.refusal(4999, 5000, "pip") is None
-    text = cap.refusal(5000, 5000, "yay")
+def test_refusal_names_the_new_packages_past_the_cap() -> None:
+    assert cap.refusal(4999, ["a"], 5000, "pip") is None
+    text = cap.refusal(4999, list("abcdefgh"), 5000, "yay")
     assert text is not None
-    assert "5000 items" in text and "yay" in text
+    assert "adds 8 new (a, b, c, d, e, f and 2 more)" in text and "cap of 5000" in text
+    assert "adds 1 new (z)," in (cap.refusal(5000, ["z"], 5000, "pip") or "")
 
 
-def test_gate_lets_reads_through_and_counts_each_allowed_install(cap_count: list[int]) -> None:
-    assert cap.gate([], "pip") is None
-    assert not cap.COUNT_FILE.exists()  # no scan for a call that installs nothing
-    cap_count[0] = 4998
-    assert cap.gate(["a"], "pip") is None
-    assert cap.gate(["b"], "pip") is None  # 4999 cached
-    assert cap.gate(["c"], "pip") is not None  # 5000 cached: refused, count unchanged
-    assert json.loads(cap.COUNT_FILE.read_text())["count"] == 5000
+def test_gate_counts_only_names_the_scan_has_not_seen() -> None:
+    assert cap.gate(None, "pip") is None
+    assert cap.gate(Want("pypi", ()), "pip") is None
+    assert not cap.COUNT_FILE.exists()  # no scan for a call that fetches nothing
+    seed(CAP, {"pypi": {"requests"}})
+    assert cap.gate(Want("pypi", ("Requests",)), "pip") is None  # cached already: no new item
+    assert cap.gate(Want("npm", ("requests",)), "npm") is not None  # another ecosystem's name is new
+    seed(CAP - 2, {"pypi": {"requests"}})
+    assert cap.gate(Want("pypi", ("a", "requests")), "pip") is None
+    assert cap.gate(Want("pypi", ("a",)), "pip") is None  # counted by the call before
+    assert cap.gate(Want("pypi", ("b", "c")), "pip") is not None
+    saved = json.loads(cap.COUNT_FILE.read_text())
+    assert saved["count"] == CAP - 1 and saved["known"]["pypi"] == ["a", "requests"] and saved["at"] == 1e12
 
 
 def test_notify_survives_a_missing_notify_send(monkeypatch: pytest.MonkeyPatch) -> None:
@@ -79,48 +107,46 @@ def test_notify_survives_a_missing_notify_send(monkeypatch: pytest.MonkeyPatch) 
 def test_main_prints_and_notifies_only_over_the_cap(
     cap_count: list[int], quiet: list[list[str]], capsys: pytest.CaptureFixture[str]
 ) -> None:
-    cap_count[0] = 5000
+    cap_count[0] = CAP
     assert cap.main([]) == 0
-    assert capsys.readouterr().out == "5000/5000\n"
-    cap_count[0] = 5001
-    assert cap.main([]) == 0  # cached 5000 still fresh
+    cap_count[0] = CAP + 1
+    assert cap.main([]) == 0  # the saved count is still fresh
     assert cap.main(["--fresh"]) == 1
-    assert capsys.readouterr().out == "5000/5000\n5001/5000\n"
-    assert quiet[-1][-1] == "5001 items installed, over the cap of 5000"
+    assert capsys.readouterr().out == f"{CAP}/{CAP}\n{CAP}/{CAP}\n{CAP + 1}/{CAP}\n"
+    assert quiet[-1][-1] == f"{CAP + 1} items installed, over the cap of {CAP}"
 
 
-def test_shim_refuses_an_install_at_the_cap(
-    tmp_path: Path, cap_count: list[int], quiet: list[list[str]], capsys: pytest.CaptureFixture[str]
+def test_shim_refuses_only_new_names_past_the_cap(
+    tmp_path: Path, quiet: list[list[str]], capsys: pytest.CaptureFixture[str]
 ) -> None:
     banned, log = make_banned(tmp_path), tmp_path / "approvals.log"
-    cap_count[0] = 5000
-    assert check.run_shim_check("pip", ["install", "requests"], log, banned) == 1
-    assert "the cap is 5000" in capsys.readouterr().err
+    seed(CAP, {"pypi": {"requests"}, "npm": {"left-pad"}})
+    assert check.run_shim_check("pip3", ["install", "flask"], log, banned) == 1
+    assert "adds 1 new (flask)" in capsys.readouterr().err
     assert quiet
-    assert check.run_shim_check("pip", ["list"], log, banned) == 0
-    assert check.run_shim_check("pacman", ["-Syu"], log, banned) == 0  # upgrades name no package
-    assert check.run_shim_check("yay", ["-S", "foo"], log, banned) == 1
+    assert check.run_shim_check("pip3", ["install", "requests"], log, banned) == 0
+    assert check.run_shim_check("pip", ["install", "--dry-run", "flask"], log, banned) == 0
+    assert check.run_shim_check("pacman", ["-Syu"], log, banned) == 0  # an upgrade names no package
+    assert check.run_shim_check("npm", ["install", "left-pad@1"], log, banned) == 0  # no ban check for npm
+    assert check.run_shim_check("cargo", ["install", "ripgrep"], log, banned) == 1
 
 
-def test_shim_applies_the_cap_after_an_approval(
-    tmp_path: Path, cap_count: list[int], monkeypatch: pytest.MonkeyPatch
-) -> None:
+def test_shim_applies_the_cap_after_an_approval(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     banned, log = make_banned(tmp_path), tmp_path / "approvals.log"
     monkeypatch.setattr(approvals, "prompt_approve", lambda pkg, path, _: approvals.record(pkg, path))
-    cap_count[0] = 5000
+    seed(CAP, {})
     assert check.run_shim_check("pip", ["install", "nvidia-cufft"], log, banned) == 1
-    cap_count[0] = 0
-    cap.COUNT_FILE.unlink()
+    seed(0, {})
     assert check.run_shim_check("pip", ["install", "nvidia-cufft"], log, banned) == 0
 
 
 def test_cli_check_fails_closed_when_the_count_breaks(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    def boom() -> int:
+    def boom(at: float) -> cap.Snapshot:
         raise RuntimeError("scan broke")
 
-    monkeypatch.setattr(cap, "scan_count", boom)
+    monkeypatch.setattr(cap, "scan_snapshot", boom)
     curated = write_curated(tmp_path / "c.json")
     argv = [
         "--curated",
