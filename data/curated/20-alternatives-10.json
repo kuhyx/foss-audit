@@ -144,6 +144,22 @@
       "effortReason": "2026-12-10: done with option 1. ksiegowosc (the only user; its build.gradle.kts is depth 5, which PROJECT_DEPTH now reaches) dropped it for minSdk 34 (commit 'app: passkeys through Android's own Credential Manager'); its release APK has 0 classes from play-services-auth, -auth-blockstore, -fido, -identity-credentials and googleid; on the Pixel 6a (Android 17) the passkey sheet opens and CredentialManager asks KeePassDX 4.6.0 (added as a provider) and Google Password Manager",
       "lockIn": "None in code; the passkeys saved in Google Password Manager stay there and are not moved. Android 9-13 phones lose passkey sign-in",
       "onlySource": "maven-cache"
+    },
+    "ms-playwright/chromium-[0-9]*": {
+      "names": [
+        "Point Playwright at the installed ungoogled-chromium-bin 158.0.8127.88 (/usr/bin/chromium; BSD-3-Clause per ungoogled-software/ungoogled-chromium LICENSE, last push 2026-12-09; Chromium itself BSD-3-Clause per chromium/src LICENSE) with executable_path= on herosi's chromium.launch*/launch_persistent_context calls: headed and headless, CDPSession still works, no Widevine (fit good, effort S)",
+        "Same with Arch's own chromium 159.0.8154.58 (extra, BSD-3-Clause): official package, but it conflicts with ungoogled-chromium-bin, which owns /usr/bin/chromium today (fit good, effort S)",
+        "Playwright's patched Firefox (MPL-2.0; microsoft/playwright Apache-2.0, last push 2026-12-10) via playwright install firefox: fully free, but herosi's web_smoke.py drives a CDPSession, which is Chromium-only (fit partial, effort M)"
+      ],
+      "candidates": [
+        "ungoogled-chromium-bin",
+        "chromium"
+      ],
+      "fit": "good",
+      "effort": "S",
+      "effortReason": "Only herosi pulls it in (Python playwright in .venv; the Node repos use chromium_headless_shell-1254/1255 only). The full build is Google Chrome for Testing: ABOUT says 'Copyright Google LLC. All rights reserved ... Terms of Service' and it ships WidevineCdm/libwidevinecdm.so. Swap = one executable_path in ~5 launch calls; Playwright only guarantees its bundled revision, so a newer system Chromium can drift on CDP (checked 2026-12-10)",
+      "lockIn": "None in code; you lose Widevine DRM playback and the exact Chromium revision Playwright tests against",
+      "onlySource": "browser-cache"
     }
   }
 }

@@ -37,7 +37,7 @@ FREE_PAT = re.compile(
     r"|Unicode|icu|glew|lib32-glew|GC|docbook|Ispell|SCOWL|soxr|qhull|pooch|libmng|libavif"
     r"|libcdr|JasPer|Info-ZIP|leancrypto|Less|LGPL-exception|GPL-|zlib|OFL|AOMPL|Google-Patent"
     r"|PathScale|cfitsio|XSD2|RNG2|Batch|OCB1|MPICH|Adobe-Display-PostScript|DEC-3-Clause"
-    r"|HPND|xkeyboard-config|Arev-Fonts|ICS|LLVM-exception|TOST-1\.0))",
+    r"|HPND|xkeyboard-config|Arev-Fonts|ICS|LLVM-exception|TOST-1\.0)|EDL-?(v?1\.0)?$)",
 )
 OPERATORS = frozenset({"OR", "AND", "WITH"})
 # Free-form words packagers put in the field ("GPL3 or any later version",
@@ -59,7 +59,11 @@ FREE_TEXT = re.compile(
     r"|CDLA-Permissive|bzip2-1\.0\.6|Apache-?2|MPL-?2|GPLv[23]|LGPLv[23]|wxWindows|ODC-By"
     r"|ASLv2|Bouncy Castle|Zope Public|ZPL|Historical Permission Notice|PSFL|Expat"
     # innosetup (npm): Inno Setup's own zlib-style permissive license.
-    r"|Inno Setup License)\b"
+    r"|Inno Setup License"
+    # Eclipse Distribution License 1.0 (Jakarta Activation/JAXB poms say "EDL 1.0"):
+    # eclipse.org/org/documents/edl-v10.php gives its SPDX id as BSD-3-Clause,
+    # OSI-approved "by means of the New BSD License".
+    r"|EDL)\b"
     r"|License agreement for matplotlib|SciPy Develope",
     re.IGNORECASE,
 )
