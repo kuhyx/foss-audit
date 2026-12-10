@@ -2,9 +2,7 @@
 
 from __future__ import annotations
 
-import contextlib
 import os
-import subprocess
 import sys
 from pathlib import Path
 
@@ -29,18 +27,6 @@ def banner(blocks: list[Block], via: str) -> str:
 def claude_line(block: Block) -> str:
     """The only text Claude sees: one line, well under 25 words."""
     return f"BANNED {block.pkg}: user approval required, ask the user, do not retry"
-
-
-def notify(blocks: list[Block], via: str) -> None:
-    """Desktop notification, best effort (no display or no notify-send is fine)."""
-    names = ", ".join(b.pkg for b in blocks)
-    with contextlib.suppress(OSError, subprocess.SubprocessError):
-        subprocess.run(
-            ["notify-send", "-u", "critical", f"BANNED package refused ({via})", names],
-            timeout=3,
-            check=False,
-            capture_output=True,
-        )
 
 
 def with_command(banned: Banned, blocks: list[Block]) -> list[Block]:
@@ -87,7 +73,6 @@ def under_cap(manager: str, argv: list[str], cwd: str) -> int:
     if stop is None:
         return 0
     sys.stderr.write(stop + "\n")
-    cap.notify(stop)
     return 1
 
 
@@ -108,5 +93,4 @@ def run_shim_check(manager: str, argv: list[str], log: Path, banned: Banned) -> 
         approvals.prompt_approve(b.pkg, log, "")
     if not unapproved(banned, [inv], cwd, log, env):
         return under_cap(manager, argv, cwd)
-    notify(blocks, manager)
     return 1

@@ -4,7 +4,9 @@ from __future__ import annotations
 
 import io
 import json
+import subprocess
 import sys
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -15,11 +17,21 @@ from foss_audit.banned.rules import Block
 
 
 @pytest.fixture(autouse=True)
-def quiet_notify(monkeypatch: pytest.MonkeyPatch) -> list[str]:
-    sent: list[str] = []
-    monkeypatch.setattr(check.subprocess, "run", lambda cmd, **_: sent.append(cmd[-1]))
+def quiet_notify(monkeypatch: pytest.MonkeyPatch) -> Iterator[list[list[str]]]:
+    """Desktop notices sent (there must be none); other subprocess calls run as usual."""
+    sent: list[list[str]] = []
+    real = subprocess.run
+
+    def spy(cmd: list[str], *args: object, **kwargs: object) -> object:
+        if cmd and cmd[0] == "notify-send":
+            sent.append(cmd)
+            return None
+        return real(cmd, *args, **kwargs)  # type: ignore[call-overload]
+
+    monkeypatch.setattr(subprocess, "run", spy)
     monkeypatch.setattr(approvals, "human_terminal", lambda: False)
-    return sent
+    yield sent
+    assert not sent, "no desktop notices"
 
 
 def test_banner_names_package_rule_reason_and_the_cpu_command(tmp_path: Path) -> None:
@@ -33,14 +45,6 @@ def test_claude_line_is_short() -> None:
     line = check.claude_line(Block("nvidia-cublas-cu12", "r", "why"))
     assert line == "BANNED nvidia-cublas-cu12: user approval required, ask the user, do not retry"
     assert len(line.split()) <= 25
-
-
-def test_notify_survives_a_missing_notify_send(monkeypatch: pytest.MonkeyPatch) -> None:
-    def boom(*_: object, **__: object) -> None:
-        raise FileNotFoundError
-
-    monkeypatch.setattr(check.subprocess, "run", boom)
-    check.notify([Block("x", "r", "w")], "pip")
 
 
 def test_shim_refuses_then_allows_after_approval(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
@@ -105,12 +109,11 @@ def event(command: str, tool: str = "Bash", **extra: str) -> dict[str, object]:
     return {"tool_name": tool, "tool_input": {"command": command, **extra}, "cwd": "."}
 
 
-def test_hook_denies_with_one_line(tmp_path: Path, quiet_notify: list[str]) -> None:
+def test_hook_denies_with_one_line(tmp_path: Path) -> None:
     banned, log = make_banned(tmp_path), tmp_path / "a.log"
     text, shown = hook.decide(event("pip install nvidia-cublas-cu12"), banned, log)
     assert text == "BANNED nvidia-cublas-cu12: user approval required, ask the user, do not retry"
     assert TORCH_CMD in shown
-    assert quiet_notify == ["nvidia-cublas-cu12"]
     assert json.loads(hook.deny(text))["hookSpecificOutput"]["permissionDecision"] == "deny"
 
 

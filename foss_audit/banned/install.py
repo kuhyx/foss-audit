@@ -52,7 +52,7 @@ exit 0
 
 
 CAP_SERVICE = """[Unit]
-Description=foss-audit item cap: rescan and notify when over data/cap.json
+Description=foss-audit item cap: rescan, exit 1 when over data/cap.json
 
 [Service]
 Type=oneshot

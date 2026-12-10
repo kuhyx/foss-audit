@@ -4,8 +4,10 @@ from __future__ import annotations
 
 import io
 import json
+import os
 import subprocess
 import sys
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
@@ -19,11 +21,21 @@ from foss_audit.model import Item
 
 
 @pytest.fixture(autouse=True)
-def quiet(monkeypatch: pytest.MonkeyPatch) -> list[list[str]]:
+def quiet(monkeypatch: pytest.MonkeyPatch) -> Iterator[list[list[str]]]:
+    """Desktop notices sent (there must be none); other subprocess calls run as usual."""
     sent: list[list[str]] = []
-    monkeypatch.setattr(cap.subprocess, "run", lambda cmd, **_: sent.append(cmd))
+    real = subprocess.run
+
+    def spy(cmd: list[str], *args: object, **kwargs: object) -> object:
+        if cmd and cmd[0] == "notify-send":
+            sent.append(cmd)
+            return None
+        return real(cmd, *args, **kwargs)  # type: ignore[call-overload]
+
+    monkeypatch.setattr(subprocess, "run", spy)
     monkeypatch.setattr(approvals, "human_terminal", lambda: False)
-    return sent
+    yield sent
+    assert not sent, "no desktop notices"
 
 
 CAP = 6000  # data/cap.json
@@ -98,16 +110,8 @@ def test_gate_counts_only_names_the_scan_has_not_seen() -> None:
     assert saved["count"] == CAP - 1 and saved["known"]["pypi"] == ["a", "requests"] and saved["at"] == 1e12
 
 
-def test_notify_survives_a_missing_notify_send(monkeypatch: pytest.MonkeyPatch) -> None:
-    def boom(*_: object, **__: object) -> None:
-        raise subprocess.TimeoutExpired("notify-send", 10)
-
-    monkeypatch.setattr(cap.subprocess, "run", boom)
-    cap.notify("x")
-
-
-def test_main_prints_and_notifies_only_over_the_cap(
-    cap_count: list[int], quiet: list[list[str]], capsys: pytest.CaptureFixture[str]
+def test_main_prints_and_exits_1_only_over_the_cap(
+    cap_count: list[int], capsys: pytest.CaptureFixture[str]
 ) -> None:
     cap_count[0] = CAP
     assert cap.main([]) == 0
@@ -115,17 +119,13 @@ def test_main_prints_and_notifies_only_over_the_cap(
     assert cap.main([]) == 0  # the saved count is still fresh
     assert cap.main(["--fresh"]) == 1
     assert capsys.readouterr().out == f"{CAP}/{CAP}\n{CAP}/{CAP}\n{CAP + 1}/{CAP}\n"
-    assert quiet[-1][-1] == f"{CAP + 1} items installed, over the cap of {CAP}"
 
 
-def test_shim_refuses_only_new_names_past_the_cap(
-    tmp_path: Path, quiet: list[list[str]], capsys: pytest.CaptureFixture[str]
-) -> None:
+def test_shim_refuses_only_new_names_past_the_cap(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
     banned, log = make_banned(tmp_path), tmp_path / "approvals.log"
     seed(CAP, {"pypi": {"requests"}, "npm": {"left-pad"}})
     assert check.run_shim_check("pip3", ["install", "flask"], log, banned) == 1
     assert "adds 1 new (flask)" in capsys.readouterr().err
-    assert quiet
     assert check.run_shim_check("pip3", ["install", "requests"], log, banned) == 0
     assert check.run_shim_check("pip", ["install", "--dry-run", "flask"], log, banned) == 0
     assert check.run_shim_check("pacman", ["-Syu"], log, banned) == 0  # an upgrade names no package
@@ -168,7 +168,7 @@ def test_cli_check_fails_closed_when_the_count_breaks(
 def test_gate_resolves_only_new_names_and_counts_their_deps(monkeypatch: pytest.MonkeyPatch) -> None:
     asked: list[list[str]] = []
 
-    def deps(names: list[str]) -> list[str]:
+    def deps(names: list[str], flags: tuple[str, ...]) -> list[str]:
         asked.append(names)
         return [*names, "Werkzeug", "click", "requests"]
 
@@ -178,19 +178,80 @@ def test_gate_resolves_only_new_names_and_counts_their_deps(monkeypatch: pytest.
     assert asked == []  # nothing new: nothing to resolve
     assert cap.gate(Want("pypi", ("flask", "jinja2")), "pip") is None  # flask, werkzeug, click: 3 fit
     assert asked == [["flask"]]
+    assert cap.gate(
+        Want("pypi", ("Django", "lockpin"), {"django": "django>=5"}, locked=frozenset({"lockpin"})), "pip"
+    )
+    assert asked[-1] == ["django>=5"]  # the typed spec; a lockfile name is never resolved
     assert sorted(cap.load().known["pypi"]) == ["click", "flask", "jinja2", "requests", "werkzeug"]
     stop = cap.gate(Want("pypi", ("django",)), "pip")
     assert stop is not None and "adds 1 new (django)" in stop  # its deps are all known now
 
 
 def test_hook_gates_the_transaction_on_the_saved_count_however_old(
-    monkeypatch: pytest.MonkeyPatch, quiet: list[list[str]], capsys: pytest.CaptureFixture[str]
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
     cap.save(cap.Snapshot(CAP, 1.0, {"pacman": {"zsh"}}))  # decades old: still used, no rescan
     monkeypatch.setattr(cap, "scan_snapshot", lambda at: pytest.fail("rescan inside pacman"))
+    monkeypatch.setattr(
+        cap, "ancestors", lambda pid: [["python3"], ["runuser"], ["/usr/bin/pacman", "-S", "x"]]
+    )
     monkeypatch.setattr(sys, "stdin", io.StringIO("zsh\n\n"))
     assert cap.main(["hook"]) == 0
     monkeypatch.setattr(sys, "stdin", io.StringIO("zsh\nfish\n"))
     assert cap.main(["hook"]) == 1
     assert "this pacman call adds 1 new (fish)" in capsys.readouterr().err
-    assert quiet and "fish" in quiet[-1][-1]
+
+
+def test_gate_refuses_what_it_cannot_resolve(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(cap_resolve, "RESOLVERS", {"cargo": lambda specs, flags: None})
+    seed(0, {"cargo": {"serde"}})
+    stop = cap.gate(Want("cargo", tuple("abcdefgh")), "cargo")
+    assert (
+        stop is not None
+        and "cannot tell what this cargo call pulls in with a, b, c, d, e, f and 2 more" in stop
+    )
+    assert cap.gate(Want("cargo", ("serde",)), "cargo") is None  # known: nothing to resolve
+    assert cap.gate(Want("cargo", ("x",), locked=frozenset({"x"})), "cargo") is None  # pinned by a lockfile
+    assert cap.load().count == 1
+
+
+def test_upgrade_typed_reads_the_pacman_and_helper_argv() -> None:
+    assert cap.upgrade_typed([["runuser"], ["/usr/bin/pacman.orig", "-S", "--asdeps", "dep"]]) is None
+    assert cap.upgrade_typed([["pacman", "-Syu"]]) == []
+    assert cap.upgrade_typed([["pacman", "-S", "--asdeps", "d"], ["sudo"], ["yay", "-Syu", "foo"]]) == [
+        "d",
+        "foo",
+    ]
+    assert cap.upgrade_typed([["paru", "--sync", "--sysupgrade", "x"]]) == ["x"]
+    assert cap.upgrade_typed([[], ["bash", "-Syu"]]) is None  # only package managers count
+
+
+def test_ancestors_walks_proc(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    chain = cap.ancestors(os.getpid())
+    assert chain and chain[0]  # pytest's parent: some shell or runner
+    assert cap.ancestors(os.getpid(), depth=1) == chain[:1]
+    assert cap.ancestors(10**9) == []  # no such process
+    assert cap.ancestors(1) == []  # init's parent is no process
+
+
+def test_hook_lets_a_system_upgrade_through_and_counts_it(
+    monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
+) -> None:
+    cap.save(cap.Snapshot(CAP - 1, 1.0, {"pacman": {"zsh"}}))
+    upgrade = [["python3"], ["/usr/bin/pacman", "-Syu", "fish"]]
+    assert cap.hook(["zsh\n", "newdep\n"], upgrade) == 0  # one new dep fits
+    assert cap.load().count == CAP
+    assert cap.hook(["dep2\n", "dep3\n"], upgrade) == 0  # past the cap, yet an upgrade goes ahead
+    assert cap.load().count == CAP + 2 and capsys.readouterr().err == ""  # counted, silently
+    assert cap.hook(["fish\n", "dep4\n"], upgrade) == 1  # what was typed with -Syu still faces the cap
+    assert "adds 1 new (fish)" in capsys.readouterr().err and cap.load().count == CAP + 2
+    assert cap.hook(["zsh\n"], upgrade) == 0 and cap.load().count == CAP + 2
+
+    def broken(at: float) -> cap.Snapshot:
+        raise OSError("disk")
+
+    cap.COUNT_FILE.unlink()
+    monkeypatch.setattr(cap, "scan_snapshot", broken)
+    assert cap.hook(["x\n"], upgrade) == 0 and "the cap check broke" in capsys.readouterr().err
+    with pytest.raises(OSError, match="disk"):
+        cap.hook(["x\n"], [["pacman", "-S", "x"]])  # a plain install fails closed (pacman aborts)
