@@ -16,7 +16,11 @@
         "Tesseract4Android 4.9.0 (Apache-2.0, GitHub adaptech-cz/Tesseract4Android LICENSE, release 2025-06-11) with tessdata_fast eng.traineddata (Apache-2.0) in assets: word boxes and per-word confidence via ResultIterator, so page_reader_mlkit.dart's SeenLine maps 1:1; the existing four-turn loop covers rotation (fit good, effort M)",
         "RapidOCR PP-OCRv5 ONNX models (Apache-2.0, RapidAI/RapidOCR pushed 2026-11-01) on com.microsoft.onnxruntime:onnxruntime-android 1.31.1 (MIT): better on curved or dim photos, line boxes only (no per-word boxes), larger APK (fit partial, effort L)"
       ],
-      "candidates": ["cz.adaptech.tesseract4android:tesseract4android", "com.github.adaptech-cz:tesseract4android", "com.microsoft.onnxruntime:onnxruntime-android"],
+      "candidates": [
+        "cz.adaptech.tesseract4android:tesseract4android",
+        "com.github.adaptech-cz:tesseract4android",
+        "com.microsoft.onnxruntime:onnxruntime-android"
+      ],
       "fit": "good",
       "effort": "M",
       "effortReason": "google_mlkit_text_recognition 0.17.1 in book-guard only, Latin script only (CJK and Devanagari models are compileOnly); one new PageReader behind createPageReader() plus a Kotlin channel",
@@ -122,6 +126,24 @@
       "effortReason": "Specific games are not replaceable; FOSS clones cover genres",
       "lockIn": "Per-title proprietary content",
       "onlySource": "steam"
+    },
+    "androidx.credentials:credentials-play-services-auth": {
+      "names": [
+        "Drop the bridge, keep androidx.credentials:credentials (Apache-2.0 per its pom on dl.google.com; 1.5.0 in use, 1.7.0-alpha03 latest, maven-metadata updated 2026-07-29) with minSdk 34: Android 14+ serves passkeys through the platform CredentialManager, and KeePassDX 4.6.0 (GPL-3.0, Kunzisoft/KeePassDX LICENSE, released 2026-12-06) holds them on the phone (fit good, effort S)",
+        "Same bridge-free build with Bitwarden 2026.11.1 (GPL-3.0, bitwarden/android LICENSE.txt, released 2026-11-19) as the passkey provider, synced through a self-hosted Vaultwarden: passkeys on every device, but one more server to run (fit good, effort M)",
+        "Keep the bridge and run microG GmsCore v0.3.18.252432 (Apache-2.0, microg/GmsCore, released 2026-11-12) on the phone in place of Google Play services: the APK still links the non-free GMS client libraries, so the item stays (fit partial, effort L)"
+      ],
+      "candidates": [
+        "androidx.credentials:credentials",
+        "com.kunzisoft.keepass.libre",
+        "com.x8bit.bitwarden",
+        "org.microg.gms:play-services-base"
+      ],
+      "fit": "good",
+      "effort": "S",
+      "effortReason": "Checked 2026-12-10: not stale. ksiegowosc/apps/app/android/app/build.gradle.kts names it for passkey sign-in (Passkeys.kt, Channels.kt); the scan misses it because that file is depth 5 and PROJECT_DEPTH is 4. Swap = drop one Gradle line, set minSdk 34, register a new passkey with the chosen provider. It brings play-services-auth, -auth-blockstore, -fido, -identity-credentials and googleid, so those go with it",
+      "lockIn": "None in code; the passkeys saved in Google Password Manager stay there and are not moved. Android 9-13 phones lose passkey sign-in",
+      "onlySource": "maven-cache"
     }
   }
 }
