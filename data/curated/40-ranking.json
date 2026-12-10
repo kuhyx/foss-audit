@@ -35,6 +35,7 @@
       "pacman:lib32-nvidia-utils",
       "local-bin:claude",
       "pacman:linux-firmware-realtek",
+      "maven-cache:androidx.credentials:credentials-play-services-auth",
       "pacman:7zip",
       "pacman:linux-firmware-amd",
       "aur:steamcmd",
@@ -75,6 +76,7 @@
       "npm-cache:@anthropic-ai/claude-agent-sdk",
       "npm-cache:@anthropic-ai/claude-agent-sdk-linux-x64",
       "npm-cache:@anthropic-ai/claude-agent-sdk-linux-x64-musl",
+      "maven-cache:androidx.credentials:credentials-play-services-auth",
       "pacman:7zip",
       "pacman:linux-firmware-amd",
       "aur:steamcmd",
@@ -118,7 +120,8 @@
       "pip-cache:nvidia-nvjitlink": "Stale pip-cache entry only; JIT linker for CUDA kernels, nothing needs it without CUDA, S",
       "pip-cache:nvidia-cufile": "Stale pip-cache entry only; GPUDirect Storage reader this PC cannot use, S",
       "pip-cache:nvidia-nvtx": "Stale pip-cache entry only; trace-marker library, no-op without a profiler, S",
-      "docker:cleanup-plate/bash32": "Only the licence label is missing, every layer is free, drop-in fit and S effort"
+      "docker:cleanup-plate/bash32": "Only the licence label is missing, every layer is free, drop-in fit and S effort",
+      "maven-cache:androidx.credentials:credentials-play-services-auth": "Free itself but bridges to five GMS libraries; on Android 14+ the platform CredentialManager does passkeys without it: good fit, S"
     }
   }
 }
