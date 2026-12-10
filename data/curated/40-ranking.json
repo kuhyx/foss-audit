@@ -128,9 +128,9 @@
       "pip-cache:nvidia-nvtx": "Stale pip-cache entry only; trace-marker library, no-op without a profiler, S",
       "docker:cleanup-plate/bash32": "Only the licence label is missing, every layer is free, drop-in fit and S effort",
       "maven-cache:androidx.credentials:credentials-play-services-auth": "Free itself but bridges to five GMS libraries; on Android 14+ the platform CredentialManager does passkeys without it: good fit, S",
-      "maven-cache:com.google.android.gms:play-services-base": "Pulled only by ksiegowosc's FCM phone note; UnifiedPush + ntfy (Apache-2.0) replaces it: good fit, M",
-      "maven-cache:com.google.android.gms:play-services-basement": "Same caller as play-services-base (firebase-messaging in ksiegowosc); leaves with the UnifiedPush swap: good fit, M",
-      "maven-cache:com.google.android.gms:play-services-tasks": "Task API under firebase-messaging only; leaves with the UnifiedPush swap: good fit, M"
+      "maven-cache:com.google.android.gms:play-services-base": "Was pulled only by ksiegowosc's FCM phone note; now a WorkManager (Apache-2.0) poll of its own server, no other app: good fit, done",
+      "maven-cache:com.google.android.gms:play-services-basement": "Same caller as play-services-base (firebase-messaging in ksiegowosc); gone with the WorkManager poll: good fit, done",
+      "maven-cache:com.google.android.gms:play-services-tasks": "Task API under firebase-messaging only; gone with the WorkManager poll: good fit, done"
     }
   }
 }
