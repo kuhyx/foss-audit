@@ -39,6 +39,7 @@
       "maven-cache:com.google.android.gms:play-services-basement",
       "maven-cache:com.google.android.gms:play-services-tasks",
       "maven-cache:androidx.credentials:credentials-play-services-auth",
+      "browser-cache:ms-playwright/chromium-1248",
       "pacman:7zip",
       "pacman:linux-firmware-amd",
       "aur:steamcmd",
@@ -83,12 +84,14 @@
       "maven-cache:com.google.android.gms:play-services-basement",
       "maven-cache:com.google.android.gms:play-services-tasks",
       "maven-cache:androidx.credentials:credentials-play-services-auth",
+      "browser-cache:ms-playwright/chromium-1248",
       "pacman:7zip",
       "pacman:linux-firmware-amd",
       "aur:steamcmd",
       "docker:cleanup-plate/bash32"
     ],
     "reasons": {
+      "browser-cache:ms-playwright/chromium-1248": "Google Chrome for Testing with closed Widevine, only herosi's Python Playwright uses it; the installed ungoogled-chromium via executable_path: good fit, S",
       "pacman:amd-ucode": "No free microcode on any x86 CPU and open board firmware still carries it: no fit, XL",
       "pacman:steam": "No free client or store, the whole game library depends on it, and VAC runs inside it (54 of 1048 games use anti-cheat)",
       "pacman:linux-firmware-amdgpu": "Closed GPU firmware with no free replacement; avoidable only by turning the iGPU off, mandatory with an AMD card",

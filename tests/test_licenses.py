@@ -120,7 +120,19 @@ def test_maven_nonfree_license_names(text: str) -> None:
         "Expat License",
         "Inno Setup License",
         "Historical Permission Notice and Disclaimer (HPND)",
+        "EDL 1.0",
+        "Eclipse Distribution License - v 1.0",
     ],
 )
 def test_crate_free_license_ids(text: str) -> None:
     assert classify_text(text) == ("foss", "")
+
+
+@pytest.mark.parametrize("expr", ["EDL", "EDL-1.0", "EDL 1.0", "EPL-2.0 OR EDL-v1.0"])
+def test_edl_is_bsd_3_clause(expr: str) -> None:
+    """Eclipse Distribution License 1.0 is BSD-3-Clause per eclipse.org, so not an unknown token."""
+    assert classify_spdx("jakarta.activation-api", expr) == ("foss", "")
+
+
+def test_edl_does_not_open_up_lookalike_tokens() -> None:
+    assert classify_spdx("x", "EDLX") == ("nonfree", "unrecognised license: EDLX")
