@@ -18,11 +18,11 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
-          python-version: "3.15.2"
+          python-version: "3.15.3"
       - run: pip install -e ".[dev]"
       - name: Format
         run: ruff format --check foss_audit tests
-      - name: Tests + 100% branch coverage
+      - name: Tests
         run: pytest
       - name: No banned package present (scan --strict exits 2 on one)
         run: python -m foss_audit.scan --strict > /dev/null
