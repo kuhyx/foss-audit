@@ -35,8 +35,10 @@ def test_install_writes_only_under_home_and_is_idempotent(tmp_path: Path) -> Non
     for name in install.SHIMS:
         assert (tmp_path / ".local/share/foss-audit/shims" / name).stat().st_mode & 0o111
     assert (tmp_path / ".zshenv").read_text().count(install.PATH_LINE) == 1
+    assert (tmp_path / ".zshrc").read_text().count(install.PATH_LINE) == 1
     service = (tmp_path / ".config/systemd/user/foss-audit-cap.service").read_text()
     assert f"PYTHONPATH={REPO}" in service and "foss_audit.cap --fresh" in service
+    assert "MemoryHigh=240M" in service
     assert "OnUnitActiveSec=1h" in (tmp_path / ".config/systemd/user/foss-audit-cap.timer").read_text()
 
 

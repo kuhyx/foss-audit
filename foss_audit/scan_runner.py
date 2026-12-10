@@ -58,11 +58,13 @@ def submit_order(scanners: dict[str, Scanner]) -> list[str]:
 
 
 def run_sources(
-    scanners: dict[str, Scanner], state: progress.ScanProgress, full: bool = False
+    scanners: dict[str, Scanner], state: progress.ScanProgress, full: bool = False, workers: int = MAX_WORKERS
 ) -> tuple[list[Item], list[ScanError]]:
     """Every scanner's items (in `scanners` order) and one error per failed scanner.
 
-    `full` makes the workers ignore the license memo (see memo.py)."""
+    `full` makes the workers ignore the license memo (see memo.py). Fewer `workers` than
+    MAX_WORKERS is the low-memory mode (the cap timer): each worker also exits after one
+    source, so no source's caches stay alive into the next."""
     context = multiprocessing.get_context("spawn")
     queue = context.SimpleQueue()
     drain = threading.Thread(target=_drain, args=(queue, state), daemon=True)
@@ -71,8 +73,9 @@ def run_sources(
     failures: dict[str, ScanError] = {}
     try:
         with ProcessPoolExecutor(
-            max_workers=min(MAX_WORKERS, len(scanners)),
+            max_workers=min(workers, len(scanners)),
             mp_context=context,
+            max_tasks_per_child=1 if workers < MAX_WORKERS else None,
             initializer=_init_worker,
             initargs=(queue, full),
         ) as pool:

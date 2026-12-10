@@ -8,7 +8,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-from foss_audit import cap
+from foss_audit import cap, cap_request
 from foss_audit.banned import approvals, parse, project
 from foss_audit.banned.rules import Banned, Block
 
@@ -78,9 +78,12 @@ def unapproved(
     return with_command(banned, list({b.pkg: b for b in found}.values()))
 
 
-def under_cap(inv: parse.Invocation, cwd: str) -> int:
-    """0 while the item count has room for this install, 1 (and the reason on stderr) at the cap."""
-    stop = cap.gate(parse.request_for(inv, cwd).names, inv.manager)
+BANNED_MANAGERS = parse.PIP_LIKE | parse.PACMAN_LIKE | {"uvx"}
+
+
+def under_cap(manager: str, argv: list[str], cwd: str) -> int:
+    """0 while the item count has room for what this call adds, 1 (and the reason on stderr) when not."""
+    stop = cap.gate(cap_request.wanted(manager, argv, cwd), manager)
     if stop is None:
         return 0
     sys.stderr.write(stop + "\n")
@@ -89,18 +92,21 @@ def under_cap(inv: parse.Invocation, cwd: str) -> int:
 
 
 def run_shim_check(manager: str, argv: list[str], log: Path, banned: Banned) -> int:
-    """pip/uv/pipx/poetry/pacman shim: 0 = go ahead, 1 = refused. Offers the typed approval on a terminal;
-    an allowed install that names packages still needs room under the item cap (foss_audit.cap)."""
-    inv = parse.Invocation(manager, argv)
+    """Shim check: 0 = go ahead, 1 = refused. pip/uv/pipx/poetry/pacman calls face the ban list first
+    (with the typed approval on a terminal); every call then needs room under the item cap (cap.py)."""
+    manager = parse.program(manager)
     cwd, env = os.getcwd(), dict(os.environ)
+    if manager not in BANNED_MANAGERS:
+        return under_cap(manager, argv, cwd)
+    inv = parse.Invocation(manager, argv)
     blocks = unapproved(banned, [inv], cwd, log, env)
     if not blocks:
-        return under_cap(inv, cwd)
+        return under_cap(manager, argv, cwd)
     text = banner(blocks, manager)
     sys.stderr.write(text + "\n")
     for b in blocks:
         approvals.prompt_approve(b.pkg, log, "")
     if not unapproved(banned, [inv], cwd, log, env):
-        return under_cap(inv, cwd)
+        return under_cap(manager, argv, cwd)
     notify(blocks, manager)
     return 1

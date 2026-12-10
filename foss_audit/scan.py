@@ -55,7 +55,7 @@ from foss_audit.curated import Curated, apply
 from foss_audit.fold import fold
 from foss_audit.model import Item, ScanError
 from foss_audit.progress import ScanProgress
-from foss_audit.scan_runner import run_sources
+from foss_audit.scan_runner import MAX_WORKERS, run_sources
 
 PROGRESS_INTERVAL_S = 0.5
 HOME = Path.home()  # where banned.walk looks for venvs, manifests and wheel caches
@@ -120,14 +120,16 @@ def run_scan(
     scanners: dict[str, Callable[[], list[Item]]] = SCANNERS,
     progress: ScanProgress | None = None,
     full: bool = False,
+    workers: int = MAX_WORKERS,
 ) -> dict[str, Any]:
     """Scan everything; one failing source becomes an error entry, not a crash.
 
-    `full` re-reads every artifact instead of trusting the license memo."""
+    `full` re-reads every artifact instead of trusting the license memo; `workers` below
+    MAX_WORKERS trades speed for memory (scan_runner.run_sources)."""
     start = time.monotonic()
     state = progress or ScanProgress()
     state.begin(len(scanners))
-    items, errors = run_sources(scanners, state, full)
+    items, errors = run_sources(scanners, state, full, workers)
     items = fold(items)
     apply(items, Curated.load())
     present = banned_present(items, errors)

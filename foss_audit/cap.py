@@ -1,10 +1,14 @@
 """Hard cap on the scan's item count (every row it shows: programs, dependencies, caches).
 
-The cap lives in `data/cap.json` (`{"maxItems": 5000}`). The package-manager shims refuse an install
-that names packages while the count is at or over the cap; `python -m foss_audit.cap` prints the count
-and exits 1 (with a desktop notice) when over it, which the systemd user timer runs every hour.
-The last count is kept in `~/.cache/foss-audit/item-count.json` for ten minutes, so a run of
-installs does not rescan each time; each allowed install adds its package count to it."""
+The cap lives in `data/cap.json` (`{"maxItems": 6000}`). Each package-manager shim asks `gate`
+before it runs: a call whose packages are all counted already (installed, cached, or pinned in a
+~/src lockfile) goes ahead, and one that would add new names goes ahead only while the count plus
+those names stays within the cap. `python -m foss_audit.cap` rescans, prints `count/cap`, and exits
+1 (with a desktop notice) when over; the systemd user timer runs it every hour.
+
+`~/.cache/foss-audit/item-count.json` keeps the last count with the names it saw, per ecosystem
+(cap_known), for two hours, so a shim rescans only when the timer has not run; each allowed install
+adds its new names to it."""
 
 from __future__ import annotations
 
@@ -13,11 +17,24 @@ import json
 import subprocess
 import sys
 import time
+from dataclasses import dataclass, field
 from pathlib import Path
+
+from foss_audit.cap_known import key
+from foss_audit.cap_request import Want
 
 CAP_FILE = Path(__file__).resolve().parent.parent / "data" / "cap.json"
 COUNT_FILE = Path.home() / ".cache" / "foss-audit" / "item-count.json"
-MAX_AGE_S = 600
+MAX_AGE_S = 2 * 3600
+CAP_WORKERS = 1
+SHOWN = 6
+
+
+@dataclass
+class Snapshot:
+    count: int
+    at: float
+    known: dict[str, set[str]] = field(default_factory=dict)
 
 
 def limit() -> int:
@@ -25,50 +42,74 @@ def limit() -> int:
     return int(json.loads(CAP_FILE.read_text())["maxItems"])
 
 
-def scan_count() -> int:
-    """A fresh scan's item count."""
-    from foss_audit.scan import run_scan  # noqa: PLC0415 - every shim call imports cap; only a rescan needs scan
+def scan_snapshot(at: float) -> Snapshot:
+    """A fresh count: the scan's sources one at a time, folded like the scan folds them.
 
-    return len(run_scan()["items"])
+    No curated verdicts and no banned-package walk: neither changes the count, and this way
+    the hourly run stays near 200 MB where the 12-worker UI scan takes ~600 MB."""
+    from foss_audit.cap_known import known  # noqa: PLC0415 - every shim call imports cap; only a rescan needs these
+    from foss_audit.fold import fold  # noqa: PLC0415
+    from foss_audit.progress import ScanProgress  # noqa: PLC0415
+    from foss_audit.scan import SCANNERS  # noqa: PLC0415
+    from foss_audit.scan_runner import run_sources  # noqa: PLC0415
+
+    found, _ = run_sources(SCANNERS, ScanProgress(), workers=CAP_WORKERS)
+    items = fold(found)
+    return Snapshot(len(items), at, {eco: set(names) for eco, names in known(items).items()})
 
 
-def save(count: int, at: float) -> None:
+def save(snap: Snapshot) -> None:
     COUNT_FILE.parent.mkdir(parents=True, exist_ok=True)
-    COUNT_FILE.write_text(json.dumps({"count": count, "at": at}))
+    known = {eco: sorted(names) for eco, names in snap.known.items()}
+    COUNT_FILE.write_text(json.dumps({"count": snap.count, "at": snap.at, "known": known}))
 
 
-def current(max_age: float = MAX_AGE_S, now: float | None = None) -> int:
-    """The item count: the cached one while fresh, else a new scan (and the cache refreshed)."""
+def load() -> Snapshot:
+    raw = json.loads(COUNT_FILE.read_text())
+    known = {str(eco): {str(n) for n in names} for eco, names in raw["known"].items()}
+    return Snapshot(int(raw["count"]), float(raw["at"]), known)
+
+
+def current(max_age: float = MAX_AGE_S, now: float | None = None) -> Snapshot:
+    """The saved snapshot while fresh, else a new scan (saved)."""
     at = time.time() if now is None else now
     try:
-        saved = json.loads(COUNT_FILE.read_text())
-        if at - float(saved["at"]) < max_age:
-            return int(saved["count"])
-    except OSError, ValueError, KeyError, TypeError:
+        snap = load()
+        if at - snap.at < max_age:
+            return snap
+    except OSError, ValueError, KeyError, TypeError, AttributeError:
         pass
-    count = scan_count()
-    save(count, at)
-    return count
+    snap = scan_snapshot(at)
+    save(snap)
+    return snap
 
 
-def refusal(count: int, cap: int, manager: str) -> str | None:
-    """The message that stops an install at or over the cap, None while there is room."""
-    if count < cap:
+def refusal(count: int, new: list[str], cap: int, manager: str) -> str | None:
+    """The message that stops a call whose new names would pass the cap, None while they fit."""
+    if count + len(new) <= cap:
         return None
+    more = f" and {len(new) - SHOWN} more" if len(new) > SHOWN else ""
     return (
-        f"foss-audit: {count} items installed, the cap is {cap} (data/cap.json). "
-        f"Refusing this {manager} install: uninstall something first (see the foss-audit UI)."
+        f"foss-audit: {count} items installed; this {manager} call adds {len(new)} new "
+        f"({', '.join(new[:SHOWN])}{more}), past the cap of {cap} (data/cap.json). "
+        "Refused: uninstall something first (see the foss-audit UI)."
     )
 
 
-def gate(names: list[str], manager: str) -> str | None:
-    """Refusal text for an install of `names`, or None (and the cached count raised by len(names))."""
-    if not names:
+def gate(want: Want | None, manager: str) -> str | None:
+    """Refusal text, or None (and the call's new names added to the saved snapshot)."""
+    if want is None or not want.names:
         return None
-    count = current()
-    stop = refusal(count, limit(), manager)
+    snap = current()
+    seen = snap.known.setdefault(want.eco, set())
+    new = sorted({key(want.eco, n) for n in want.names} - seen)
+    if not new:
+        return None
+    stop = refusal(snap.count, new, limit(), manager)
     if stop is None:
-        save(count + len(names), time.time())
+        seen.update(new)
+        snap.count += len(new)
+        save(snap)
     return stop
 
 
@@ -84,8 +125,8 @@ def notify(text: str) -> None:
 
 
 def main(argv: list[str]) -> int:
-    """Print `count/cap`; exit 1 (and notify) when over. `--fresh` ignores the cached count."""
-    count = current(max_age=0 if "--fresh" in argv else MAX_AGE_S)
+    """Print `count/cap`; exit 1 (and notify) when over. `--fresh` ignores the saved count."""
+    count = current(max_age=0 if "--fresh" in argv else MAX_AGE_S).count
     cap = limit()
     sys.stdout.write(f"{count}/{cap}\n")
     if count > cap:

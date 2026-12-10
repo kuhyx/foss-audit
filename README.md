@@ -99,18 +99,28 @@ The `pacman` hook also needs a copy in `/etc`.
 
 ## The tool caps the item count
 
-The file `data/cap.json` sets the cap at 5000 items.
+The file `data/cap.json` sets the cap at 6000 items.
 The cap counts the same items that the scan shows.
 So it counts caches and the packages that tools need.
-At the cap, the shims block each install that names a package.
-The shims let a call with no package name run, like `pacman -Syu`.
-The shims keep the last count for ten minutes, then scan again.
-Each install that gets through adds its packages to that count.
+The tool puts shims on `pip`, `uv`, `pipx`, `poetry` and `pacman`.
+It puts shims on `yay`, `paru`, `npm`, `npx`, `pnpm`, `yarn`, `bun` and `cargo`.
+Each shim finds the names that a call would get.
+A dry run gets no names, so the shim lets it run.
+The shim skips each name that the scan has seen.
+So the shim lets you add a package you have at the cap.
+The scan has seen each name in a lock file in `~/src` too.
+For `uv sync`, `uv run` and `npm ci`, the shim reads the whole repo.
+For `pacman`, the shim asks `pacman` for each name the call would add.
+The shim lets a call run while its new names fit in the cap.
+The shims keep the last count for two hours, then scan again.
+Each call that gets through adds its new names to that count.
 If the count fails, the shim runs nothing.
 
 The `python -m foss_audit.cap` command prints the count and the cap.
 Past the cap, it gives exit code 1 and sends a desktop note.
 The `install` mode writes a `systemd` user job that runs it each hour.
 Caches grow with no install, so this job finds what the shims miss.
+The scan for the count reads one source at a time.
+So it needs a tenth of the RAM it used to need.
 A plain `sudo pacman -S` skips the shims, so the cap does not see it.
 The scan also walks the `~/vendor` folder.
