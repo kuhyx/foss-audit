@@ -1,4 +1,5 @@
-"""Finding banned packages that got in anyway: venvs, lockfiles, manifests, caches, scanned items; scan flag and --strict."""
+"""Finding banned packages that got in anyway: venvs, lockfiles, manifests, caches, scanned items;
+the scan flag and --strict."""
 
 from __future__ import annotations
 
@@ -61,7 +62,8 @@ def test_lockfiles_and_manifests(tmp_path: Path) -> None:
     )
     (proj / "pyproject.toml").write_text(
         '[project]\nname="m"\ndependencies=["cuda-python>=1","requests"]\n'
-        '[project.optional-dependencies]\nml=["nvidia-nccl-cu13"]\n[dependency-groups]\ndev=["pytest", {include-group="x"}]\n'
+        '[project.optional-dependencies]\nml=["nvidia-nccl-cu13"]\n'
+        '[dependency-groups]\ndev=["pytest", {include-group="x"}]\n'
         '[tool.poetry.dependencies]\nnvidia-nvtx="1"\n[tool.poetry.group.t.dependencies]\ncuda_bindings="1"\n'
         '[tool.uv]\ndev-dependencies=["nvidia-cufft"]\n'
     )

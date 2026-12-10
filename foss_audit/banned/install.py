@@ -27,7 +27,10 @@ real=""
 IFS=: read -ra dirs <<<"$PATH"
 for d in "${{dirs[@]}}"; do
     resolved=$(cd "$d" 2>/dev/null && pwd -P)
-    [[ -n "$d" && "$resolved" != "$here" && ( -z "$pyenv_shims" || "$resolved" != "$pyenv_shims" ) && -x "$d/{name}" && ! -d "$d/{name}" ]] && {{ real="$d/{name}"; break; }}
+    [[ -n "$d" && "$resolved" != "$here" && -x "$d/{name}" && ! -d "$d/{name}" ]] || continue
+    [[ -z "$pyenv_shims" || "$resolved" != "$pyenv_shims" ]] || continue
+    real="$d/{name}"
+    break
 done
 [[ -n "$real" ]] || {{ echo "foss-audit shim: no real {name} on PATH" >&2; exit 127; }}
 PYTHONPATH={repo} /usr/bin/python3 -m foss_audit.banned check {name} -- "$@"
