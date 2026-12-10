@@ -306,28 +306,33 @@ def parse_pip_like(manager: str, argv: list[str], cwd: str = ".") -> Request:
     return req
 
 
+# Per manager, in match order: (leading words, (first package index, how many)).
+INSTALL_HEADS: dict[str, list[tuple[tuple[str, ...], tuple[int, int | None]]]] = {
+    "pip": [(("install",), (1, None)), (("download",), (1, None)), (("wheel",), (1, None))],
+    "poetry": [(("add",), (1, None))],
+    "pipx": [
+        (("install",), (1, None)),
+        (("upgrade",), (1, None)),
+        (("run",), (1, 1)),
+        (("inject",), (2, None)),
+    ],
+    "uvx": [((), (0, 1))],
+    "uv": [
+        (("add",), (1, None)),
+        (("pip", "install"), (2, None)),
+        (("pip", "sync"), (2, None)),
+        (("tool", "install"), (2, None)),
+        (("tool", "upgrade"), (2, None)),
+        (("tool", "run"), (2, 1)),
+    ],
+}
+
+
 def installs(manager: str, words: list[str]) -> tuple[int, int | None] | None:
     """(first index, how many) of the package words, None when the call fetches nothing."""
-    head = words[:1]
-    if manager == "pip" and head in (["install"], ["download"], ["wheel"]):
-        return 1, None
-    if manager == "poetry" and head == ["add"]:
-        return 1, None
-    if manager == "pipx":
-        if head in (["install"], ["upgrade"]):
-            return 1, None
-        if head == ["run"]:
-            return 1, 1
-        return (2, None) if head == ["inject"] else None
-    if manager == "uvx":
-        return 0, 1
-    if manager == "uv":
-        if head == ["add"]:
-            return 1, None
-        if words[:2] in (["pip", "install"], ["pip", "sync"], ["tool", "install"], ["tool", "upgrade"]):
-            return 2, None
-        if words[:2] == ["tool", "run"]:
-            return 2, 1
+    for lead, span in INSTALL_HEADS.get(manager, []):
+        if tuple(words[: len(lead)]) == lead:
+            return span
     return None
 
 
@@ -426,9 +431,9 @@ def parse_command(command: str, depth: int = 0) -> list[Invocation]:
     for seg in segments:
         if inv := invocation(seg):
             found.append(inv)
-        seg = strip_wrappers(seg)
-        if depth < MAX_DEPTH and seg and program(seg[0]) in {"bash", "sh", "zsh", "dash", "eval"}:
-            body = seg[1:] if program(seg[0]) == "eval" else _dash_c(seg[1:])
+        bare = strip_wrappers(seg)
+        if depth < MAX_DEPTH and bare and program(bare[0]) in {"bash", "sh", "zsh", "dash", "eval"}:
+            body = bare[1:] if program(bare[0]) == "eval" else _dash_c(bare[1:])
             for text in body:
                 found += parse_command(text, depth + 1)
     if depth < MAX_DEPTH:
