@@ -96,4 +96,21 @@ With `pip`, you pass it on the command line.
 
 The ban does nothing until the `install` mode has run.
 The `pacman` hook also needs a copy in `/etc`.
+
+## The tool caps the item count
+
+The file `data/cap.json` sets the cap at 5000 items.
+The cap counts the same items that the scan shows.
+So it counts caches and the packages that tools need.
+At the cap, the shims block each install that names a package.
+The shims let a call with no package name run, like `pacman -Syu`.
+The shims keep the last count for ten minutes, then scan again.
+Each install that gets through adds its packages to that count.
+If the count fails, the shim runs nothing.
+
+The `python -m foss_audit.cap` command prints the count and the cap.
+Past the cap, it gives exit code 1 and sends a desktop note.
+The `install` mode writes a `systemd` user job that runs it each hour.
+Caches grow with no install, so this job finds what the shims miss.
+A plain `sudo pacman -S` skips the shims, so the cap does not see it.
 The scan also walks the `~/vendor` folder.
