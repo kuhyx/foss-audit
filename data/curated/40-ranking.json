@@ -35,6 +35,9 @@
       "pacman:lib32-nvidia-utils",
       "local-bin:claude",
       "pacman:linux-firmware-realtek",
+      "maven-cache:com.google.android.gms:play-services-base",
+      "maven-cache:com.google.android.gms:play-services-basement",
+      "maven-cache:com.google.android.gms:play-services-tasks",
       "maven-cache:androidx.credentials:credentials-play-services-auth",
       "pacman:7zip",
       "pacman:linux-firmware-amd",
@@ -76,6 +79,9 @@
       "npm-cache:@anthropic-ai/claude-agent-sdk",
       "npm-cache:@anthropic-ai/claude-agent-sdk-linux-x64",
       "npm-cache:@anthropic-ai/claude-agent-sdk-linux-x64-musl",
+      "maven-cache:com.google.android.gms:play-services-base",
+      "maven-cache:com.google.android.gms:play-services-basement",
+      "maven-cache:com.google.android.gms:play-services-tasks",
       "maven-cache:androidx.credentials:credentials-play-services-auth",
       "pacman:7zip",
       "pacman:linux-firmware-amd",
@@ -121,7 +127,10 @@
       "pip-cache:nvidia-cufile": "Stale pip-cache entry only; GPUDirect Storage reader this PC cannot use, S",
       "pip-cache:nvidia-nvtx": "Stale pip-cache entry only; trace-marker library, no-op without a profiler, S",
       "docker:cleanup-plate/bash32": "Only the licence label is missing, every layer is free, drop-in fit and S effort",
-      "maven-cache:androidx.credentials:credentials-play-services-auth": "Free itself but bridges to five GMS libraries; on Android 14+ the platform CredentialManager does passkeys without it: good fit, S"
+      "maven-cache:androidx.credentials:credentials-play-services-auth": "Free itself but bridges to five GMS libraries; on Android 14+ the platform CredentialManager does passkeys without it: good fit, S",
+      "maven-cache:com.google.android.gms:play-services-base": "Pulled only by ksiegowosc's FCM phone note; UnifiedPush + ntfy (Apache-2.0) replaces it: good fit, M",
+      "maven-cache:com.google.android.gms:play-services-basement": "Same caller as play-services-base (firebase-messaging in ksiegowosc); leaves with the UnifiedPush swap: good fit, M",
+      "maven-cache:com.google.android.gms:play-services-tasks": "Task API under firebase-messaging only; leaves with the UnifiedPush swap: good fit, M"
     }
   }
 }
