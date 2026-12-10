@@ -166,3 +166,46 @@ def test_quoted_project_path(home: Path) -> None:
     assert "~/'src/my app/build.gradle'; rm -rf" in str(lib.removeCommand)
     run(str(lib.removeCommand), home)
     assert (home / "src/my app/build.gradle").read_text() == ""
+
+
+APP_MARKER = "com.android.application:com.android.application.gradle.plugin"
+ACTIVATION = "com.sun.activation:all"
+AGP_GRAPH = {APP_MARKER: {remove.AGP}, remove.AGP: {ACTIVATION}, ACTIVATION: set()}
+
+
+def test_android_gradle_plugin_dependency_is_kept(home: Path) -> None:
+    plugin = 'plugins {\n    id("com.android.application")\n}\n'
+    files(home / "src", {f"{p}/app/build.gradle.kts": plugin for p in ("a1", "a2")})
+    activation = item(ACTIVATION)
+    activation.note = "licenses differ by version"
+    remove.add_removals([activation], declarations(home / "src"), AGP_GRAPH, cache(home, ACTIVATION))
+    assert activation.removeCommand is None
+    chain_text = f"{APP_MARKER} → {remove.AGP} → {ACTIVATION}"
+    kept = f"{remove.KEPT} 2 ~/src projects)"
+    assert activation.removeVia == f"{kept}: ~/src/a1 via {chain_text}; ~/src/a2 via {chain_text}"
+    assert activation.note == f"licenses differ by version; {kept}"
+
+
+def test_android_gradle_plugin_itself_on_a_classpath_line(home: Path) -> None:
+    files(home / "src", {"app/build.gradle": "    classpath 'com.android.tools.build:gradle:9.5.1'\n"})
+    agp = item(remove.AGP, "~/src/app")
+    remove.add_removals([agp], declarations(home / "src"), {}, cache(home, remove.AGP))
+    assert agp.removeCommand is None
+    assert agp.removeVia.endswith("of 1 ~/src project): ~/src/app declares it")
+    assert agp.note.startswith("kept, comes with the Android Gradle Plugin")
+
+
+def test_other_gradle_plugins_stay_removable(home: Path) -> None:
+    files(home / "src", {"app/build.gradle.kts": '    id("com.google.gms.google-services")\n'})
+    marker = "com.google.gms.google-services:com.google.gms.google-services.gradle.plugin"
+    services = item(marker, "~/src/app")
+    remove.add_removals([services], declarations(home / "src"), {}, cache(home, marker))
+    assert str(services.removeCommand).startswith("sed -i ")
+    assert services.note == ""
+
+
+def test_is_agp() -> None:
+    assert remove.is_agp(remove.AGP)
+    assert remove.is_agp("com.android.library:com.android.library.gradle.plugin")
+    assert not remove.is_agp("com.android.tools:repository")
+    assert not remove.is_agp("org.jetbrains.kotlin.android:org.jetbrains.kotlin.android.gradle.plugin")

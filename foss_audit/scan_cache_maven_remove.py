@@ -11,6 +11,11 @@ file, so their line numbers still hold; the `sed -i` steps after them match
 lines by exact content, so they survive earlier edits and stay a no-op on a
 line already gone. Steps are joined by `; ` so one failing step does not hide
 the others. Paths under the home directory keep an expandable `~/`.
+
+An artifact a project reaches through the Android Gradle Plugin gets no
+command: dropping its `id("com.android.application")` (or the AGP classpath
+line) would end that project's Android build, and AGP would download the
+artifact again on the next one. removeVia and the note say why.
 """
 
 from __future__ import annotations
@@ -33,6 +38,14 @@ STALE = "stale: no ~/src project reaches it"
 # Special in a sed basic regex delimited by '#'; `]` is literal once `[` is escaped.
 BRE_SPECIAL = re.compile(r"([\\.*\[^$#])")
 SPACE = "[[:space:]]*"
+# The Android Gradle Plugin: its artifact and the markers of its com.android.* plugin ids.
+AGP = "com.android.tools.build:gradle"
+KEPT = "kept, comes with the Android Gradle Plugin (removing it would drop the Android build of"
+
+
+def is_agp(name: str) -> bool:
+    """Whether `name` is the Android Gradle Plugin or one of its plugin markers."""
+    return name == AGP or (name.startswith("com.android.") and name.endswith(".gradle.plugin"))
 
 
 def shell_path(path: Path) -> str:
@@ -106,11 +119,20 @@ def add_removals(
     for item in items:
         steps: list[str] = []
         via: list[str] = []
+        android: list[str] = []
         for project, declared in sorted(by_project.items()):
             roots = sorted(root for root in declared if item.name in reached[root])
             if roots:
                 steps += project_steps(decl for root in roots for decl in declared[root])
                 via.append(_via(project, item.name, roots, reached))
+            if any(is_agp(root) for root in roots):
+                android.append(project)
+        if android:
+            kept = f"{KEPT} {len(android)} ~/src project{'s' if len(android) > 1 else ''})"
+            item.removeCommand = None
+            item.removeVia = f"{kept}: {'; '.join(via)}"
+            item.note = f"{item.note}; {kept}" if item.note else kept
+            continue
         steps.append("rm -rf " + " ".join(shell_path(d) for d in dirs[item.name]))
         item.removeCommand = "; ".join(steps)
         item.removeVia = "; ".join(via) or STALE
