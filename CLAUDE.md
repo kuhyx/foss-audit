@@ -11,7 +11,7 @@
 - coverage-gaps: n/a: dropped (kuhy, 2026-11-27)
 - dependency freshness: `scripts/check_dependency_freshness.sh package.json`
 - backend setup: `python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'`
-- backend test: `.venv/bin/python -m pytest -q` (100% branch gate)
+- backend test: `.venv/bin/python -m pytest -q`
 - backend lint: `.venv/bin/ruff check foss_audit tests && .venv/bin/mypy`
 - one-shot scan: `.venv/bin/python -m foss_audit.scan --summary`
 - load time: `scripts/e2e/load_time.py warm 'http://127.0.0.1:5190/?view=table'` (median of 5 fresh-browser loads, API on a saved scan) or `cold <ui-url> <shot-dir> 2 8`
