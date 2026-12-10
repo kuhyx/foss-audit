@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
+import io
 import json
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
 from banned_helpers import make_banned, write_curated
 
-from foss_audit import cap, fold, scan_runner
+from foss_audit import cap, cap_resolve, fold, scan_runner
 from foss_audit.banned import approvals, check, cli
 from foss_audit.cap import scan_snapshot as real_scan_snapshot
 from foss_audit.cap_request import Want
@@ -161,3 +163,34 @@ def test_cli_check_fails_closed_when_the_count_breaks(
     ]
     assert cli.main(argv) == 3
     assert "RuntimeError: scan broke" in capsys.readouterr().err
+
+
+def test_gate_resolves_only_new_names_and_counts_their_deps(monkeypatch: pytest.MonkeyPatch) -> None:
+    asked: list[list[str]] = []
+
+    def deps(names: list[str]) -> list[str]:
+        asked.append(names)
+        return [*names, "Werkzeug", "click", "requests"]
+
+    monkeypatch.setattr(cap_resolve, "RESOLVERS", {"pypi": deps})
+    seed(CAP - 3, {"pypi": {"requests", "jinja2"}})
+    assert cap.gate(Want("pypi", ("requests",)), "pip") is None
+    assert asked == []  # nothing new: nothing to resolve
+    assert cap.gate(Want("pypi", ("flask", "jinja2")), "pip") is None  # flask, werkzeug, click: 3 fit
+    assert asked == [["flask"]]
+    assert sorted(cap.load().known["pypi"]) == ["click", "flask", "jinja2", "requests", "werkzeug"]
+    stop = cap.gate(Want("pypi", ("django",)), "pip")
+    assert stop is not None and "adds 1 new (django)" in stop  # its deps are all known now
+
+
+def test_hook_gates_the_transaction_on_the_saved_count_however_old(
+    monkeypatch: pytest.MonkeyPatch, quiet: list[list[str]], capsys: pytest.CaptureFixture[str]
+) -> None:
+    cap.save(cap.Snapshot(CAP, 1.0, {"pacman": {"zsh"}}))  # decades old: still used, no rescan
+    monkeypatch.setattr(cap, "scan_snapshot", lambda at: pytest.fail("rescan inside pacman"))
+    monkeypatch.setattr(sys, "stdin", io.StringIO("zsh\n\n"))
+    assert cap.main(["hook"]) == 0
+    monkeypatch.setattr(sys, "stdin", io.StringIO("zsh\nfish\n"))
+    assert cap.main(["hook"]) == 1
+    assert "this pacman call adds 1 new (fish)" in capsys.readouterr().err
+    assert quiet and "fish" in quiet[-1][-1]

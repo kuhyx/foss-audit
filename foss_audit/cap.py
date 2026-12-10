@@ -3,8 +3,10 @@
 The cap lives in `data/cap.json` (`{"maxItems": 6000}`). Each package-manager shim asks `gate`
 before it runs: a call whose packages are all counted already (installed, cached, or pinned in a
 ~/src lockfile) goes ahead, and one that would add new names goes ahead only while the count plus
-those names stays within the cap. `python -m foss_audit.cap` rescans, prints `count/cap`, and exits
-1 (with a desktop notice) when over; the systemd user timer runs it every hour.
+those names and what they pull in (cap_resolve) stays within the cap. `python -m foss_audit.cap`
+rescans, prints `count/cap`, and exits 1 (with a desktop notice) when over; the systemd user timer
+runs it every hour. `python -m foss_audit.cap hook` is the pacman PreTransaction hook (as kuhy, via
+runuser): it gates every package a transaction installs, `sudo pacman` and AUR helpers included.
 
 `~/.cache/foss-audit/item-count.json` keeps the last count with the names it saw, per ecosystem
 (cap_known), for two hours, so a shim rescans only when the timer has not run; each allowed install
@@ -20,7 +22,8 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from foss_audit.cap_known import key
+from foss_audit import cap_resolve
+from foss_audit.cap_known import PACMAN, key
 from foss_audit.cap_request import Want
 
 CAP_FILE = Path(__file__).resolve().parent.parent / "data" / "cap.json"
@@ -96,15 +99,16 @@ def refusal(count: int, new: list[str], cap: int, manager: str) -> str | None:
     )
 
 
-def gate(want: Want | None, manager: str) -> str | None:
+def gate(want: Want | None, manager: str, max_age: float = MAX_AGE_S) -> str | None:
     """Refusal text, or None (and the call's new names added to the saved snapshot)."""
     if want is None or not want.names:
         return None
-    snap = current()
+    snap = current(max_age)
     seen = snap.known.setdefault(want.eco, set())
-    new = sorted({key(want.eco, n) for n in want.names} - seen)
-    if not new:
+    typed = sorted({key(want.eco, n) for n in want.names} - seen)
+    if not typed:
         return None
+    new = sorted({key(want.eco, n) for n in cap_resolve.closure(want.eco, typed)} - seen)
     stop = refusal(snap.count, new, limit(), manager)
     if stop is None:
         seen.update(new)
@@ -124,8 +128,23 @@ def notify(text: str) -> None:
         )
 
 
+def hook(lines: list[str]) -> int:
+    """pacman hook: the packages a transaction installs (one per line, deps included) must fit.
+
+    The saved count is used however old (the timer keeps it fresh): no 25 s rescan inside pacman."""
+    names = tuple(n for line in lines if (n := line.strip()))
+    stop = gate(Want(PACMAN, names), "pacman", max_age=float("inf"))
+    if stop is None:
+        return 0
+    sys.stderr.write(stop + "\n")
+    notify(stop)
+    return 1
+
+
 def main(argv: list[str]) -> int:
     """Print `count/cap`; exit 1 (and notify) when over. `--fresh` ignores the saved count."""
+    if argv[:1] == ["hook"]:
+        return hook(sys.stdin.readlines())
     count = current(max_age=0 if "--fresh" in argv else MAX_AGE_S).count
     cap = limit()
     sys.stdout.write(f"{count}/{cap}\n")

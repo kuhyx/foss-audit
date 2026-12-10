@@ -266,3 +266,19 @@ def test_cli_install_dry_run_writes_nothing(tmp_path: Path, capsys: pytest.Captu
         == 0
     )
     assert "dry run" in capsys.readouterr().out
+
+
+def test_cli_print_pacman_hook_cap(tmp_path: Path, capsys: pytest.CaptureFixture[str]) -> None:
+    curated, log = write_curated(tmp_path / "c.json"), tmp_path / "a.log"
+    assert run_cli(["print-pacman-hook", "--cap", "--raw"], curated, log) == 0
+    raw = capsys.readouterr().out
+    assert "Target = *\n" in raw and "AbortOnFail" in raw and "NeedsTargets" in raw
+    assert "/usr/bin/runuser -u " in raw and raw.rstrip().endswith("NeedsTargets")
+    assert "-m foss_audit.cap hook" in raw and "PYTHONPATH=" in raw and "HOME=/" in raw
+    assert run_cli(["print-pacman-hook", "--cap"], curated, log) == 0
+    shown = capsys.readouterr().out
+    assert (
+        f"print-pacman-hook --cap --raw | sudo tee {pacman_hook.HOOK_DIR}/{pacman_hook.CAP_HOOK_NAME}"
+        in shown
+    )
+    assert raw in shown

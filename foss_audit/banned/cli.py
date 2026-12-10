@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import sys
 from pathlib import Path
 
@@ -95,9 +96,11 @@ def cmd_pacman_hook(args: argparse.Namespace) -> int:
 
 
 def cmd_print_pacman_hook(args: argparse.Namespace) -> int:
-    banned = Banned.load(args.curated)
-    body = pacman_hook.render(banned, args.repo, args.approvals, args.curated)
-    sys.stdout.write(body if args.raw else pacman_hook.instructions(body))
+    if args.cap:
+        body = pacman_hook.render_cap(args.repo, os.getuid())
+    else:
+        body = pacman_hook.render(Banned.load(args.curated), args.repo, args.approvals, args.curated)
+    sys.stdout.write(body if args.raw else pacman_hook.instructions(body, cap=args.cap))
     return 0
 
 
@@ -132,6 +135,7 @@ def parser() -> argparse.ArgumentParser:
     sub.add_parser("pacman-hook", help="libalpm PreTransaction hook").set_defaults(fn=cmd_pacman_hook)
     show = sub.add_parser("print-pacman-hook", help="print /etc/pacman.d/hooks file and its install command")
     show.add_argument("--raw", action="store_true", help="only the file body")
+    show.add_argument("--cap", action="store_true", help="the item-cap hook instead of the ban-list one")
     show.set_defaults(fn=cmd_print_pacman_hook)
     inst = sub.add_parser(
         "install", help="write the PATH shims, the Claude hook shim and its settings.json entry"

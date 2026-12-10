@@ -111,6 +111,9 @@ So the shim lets you add a package you have at the cap.
 The scan has seen each name in a lock file in `~/src` too.
 For `uv sync`, `uv run` and `npm ci`, the shim reads the whole repo.
 For `pacman`, the shim asks `pacman` for each name the call would add.
+For a new `pip`, `npm` or `cargo` name, it asks the real tool too.
+So the count takes in each package that the name pulls in.
+If that tool fails, the shim counts just the names you typed.
 The shim lets a call run while its new names fit in the cap.
 The shims keep the last count for two hours, then scan again.
 Each call that gets through adds its new names to that count.
@@ -122,5 +125,7 @@ The `install` mode writes a `systemd` user job that runs it each hour.
 Caches grow with no install, so this job finds what the shims miss.
 The scan for the count reads one source at a time.
 So it needs a tenth of the RAM it used to need.
-A plain `sudo pacman -S` skips the shims, so the cap does not see it.
+A plain `sudo pacman -S` skips the shims, so a `pacman` hook checks it.
+The `print-pacman-hook --cap` mode prints the text of that hook.
+The hook runs as you, and it checks each new package in the call.
 The scan also walks the `~/vendor` folder.
