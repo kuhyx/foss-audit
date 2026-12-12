@@ -7,7 +7,7 @@ from pathlib import Path
 
 import pytest
 
-from foss_audit import cache_common, scan, scan_cache_nuget
+from foss_audit import cache_common, scan, scan_cache_nuget, scan_cache_nuget_upstream, upstream_license
 from foss_audit import scan_cache_nuget as nuget
 
 MIT = "MIT License\n\nPermission is hereby granted, free of charge, to any person...\n"
@@ -33,6 +33,8 @@ def web(monkeypatch: pytest.MonkeyPatch) -> dict[str, bytes]:
         return answers[url]
 
     monkeypatch.setattr(cache_common, "fetch_cached", fetch)
+    monkeypatch.setattr(scan_cache_nuget_upstream.http_fetch, "get", lambda url, _t: fetch(url))
+    monkeypatch.setattr(upstream_license, "upstream_license", lambda url, ref="": ("", f"offline: {url}"))
     return answers
 
 
@@ -167,3 +169,66 @@ def test_project_users(home: Path, web: dict[str, bytes]) -> None:
     assert items["newtonsoft.json"].requiredBy == ["~/src/game"]
     assert items["newtonsoft.json"].removeVia == "cache only: ~/src/game restore it again"
     assert items["serilog"].requiredBy == ["~/src/tool"]
+
+
+SHA = "bca4aee1c349985b0119eed24aba83e2dd63492d"
+OTHER = "0" * 40
+
+
+def search(*repos: tuple[str, bool]) -> bytes:
+    items = [{"repository": {"html_url": url, "fork": fork}} for url, fork in repos]
+    return json.dumps({"total_count": len(items), "items": items}).encode()
+
+
+def test_no_license_metadata_asks_the_nuspec_repository(
+    home: Path, web: dict[str, bytes], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    asked: list[tuple[str, str]] = []
+
+    def upstream(url: str, ref: str = "") -> tuple[str, str]:
+        asked.append((url, ref))
+        return (
+            ("Apache-2.0", f"upstream {url} {ref or 'HEAD'}: LICENSE file")
+            if "nolicense" not in url
+            else ("", "none")
+        )
+
+    monkeypatch.setattr(upstream_license, "upstream_license", upstream)
+    # Commit only (HidSharpCore 1.3.0): GitHub's commit search names the one non-fork repository.
+    package(home, "hid", "1.3.0", f'<repository type="git" commit="{SHA}" />')
+    web[scan_cache_nuget_upstream.COMMIT_SEARCH.format(sha=SHA)] = search(
+        ("https://github.com/OpenTabletDriver/HIDSharpCore", False), ("https://github.com/me/fork", True)
+    )
+    package(
+        home, "url", "2.0.0", '<repository type="git" url="https://github.com/o/r.git" commit="abc123" />'
+    )
+    package(home, "proj", "1.0.0", "<projectUrl>https://github.com/o/p</projectUrl>")
+    # Ambiguous or failed searches and an unlicensed project answer nothing, and say what was checked.
+    package(home, "many", "1.0.0", f'<repository type="git" commit="{OTHER}" />')
+    web[scan_cache_nuget_upstream.COMMIT_SEARCH.format(sha=OTHER)] = search(
+        ("https://github.com/a/x", False), ("https://github.com/b/x", False)
+    )
+    package(home, "offline", "1.0.0", f'<repository type="git" commit="{"1" * 40}" />')
+    package(
+        home,
+        "bare",
+        "1.0.0",
+        '<repository type="git" commit="short" /><projectUrl>https://x.dev</projectUrl>',
+    )
+    package(home, "unlic", "1.0.0", "<projectUrl>https://github.com/o/nolicense</projectUrl>")
+    items = by_name(nuget.scan_nuget_cache())
+    assert (items["hid"].verdict, items["hid"].license) == ("foss", "Apache-2.0")
+    assert "found by GitHub commit search" in items["hid"].note
+    assert ("https://github.com/OpenTabletDriver/HIDSharpCore", SHA) in asked
+    assert ("https://github.com/o/r", "abc123") in asked
+    assert items["proj"].license == "Apache-2.0" and "(default branch, not 1.0.0)" in items["proj"].note
+    assert items["many"].license == "" and "2 non-fork repositories" in items["many"].reason
+    assert items["offline"].license == "" and "commit search for 1111111111 failed" in items["offline"].reason
+    assert items["bare"].license == "" and "no repository or forge projectUrl" in items["bare"].reason
+    assert items["unlic"].license == "" and "none (default branch, not 1.0.0)" in items["unlic"].reason
+    assert {u for u, _ in asked} == {
+        "https://github.com/OpenTabletDriver/HIDSharpCore",
+        "https://github.com/o/r",
+        "https://github.com/o/p",
+        "https://github.com/o/nolicense",
+    }
