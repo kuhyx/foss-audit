@@ -49,6 +49,15 @@ def test_alternative_attached_with_installed_candidates() -> None:
     assert items[1].alternative is None  # free items never get one
 
 
+def test_versioned_candidate_needs_that_exact_version() -> None:
+    alt = ALT | {"candidates": ["org.json:json@20260814", "org.json:json@20990101"]}
+    curated = Curated(verdicts={}, alternatives={"org.json:json": alt})
+    item = Item(name="org.json:json", source="maven-cache", verdict="nonfree", version="20260814, 20180813")
+    apply([item], curated)
+    assert item.alternative is not None
+    assert item.alternative.installed == ["org.json:json@20260814"]
+
+
 def test_null_entry_blocks_broader_globs() -> None:
     proton = Item(name="Proton 9.0", source="steam", verdict="foss-partial")
     game = Item(name="Some Game", source="steam", verdict="nonfree")

@@ -75,8 +75,16 @@ class Curated:
 
 
 def installed_names(items: list[Item]) -> set[str]:
-    """Every name present on the machine, for 'alternative already installed'."""
-    return {i.name.lower() for i in items}
+    """Every name present on the machine, for 'alternative already installed'.
+
+    Also `name@version` for each listed version, so a candidate can be a free
+    release of the same package (org.json:json@20260814) and counts only once
+    that exact version is present.
+    """
+    names = {i.name.lower() for i in items}
+    for i in items:
+        names |= {f"{i.name}@{v.strip()}".lower() for v in (i.version or "").split(",") if v.strip()}
+    return names
 
 
 def to_replace(item: Item) -> bool:
