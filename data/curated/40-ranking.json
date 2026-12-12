@@ -43,7 +43,8 @@
       "pacman:7zip",
       "pacman:linux-firmware-amd",
       "aur:steamcmd",
-      "docker:cleanup-plate/bash32"
+      "docker:cleanup-plate/bash32",
+      "maven-cache:org.json:json"
     ],
     "effort": [
       "pacman:amd-ucode",
@@ -88,7 +89,8 @@
       "pacman:7zip",
       "pacman:linux-firmware-amd",
       "aur:steamcmd",
-      "docker:cleanup-plate/bash32"
+      "docker:cleanup-plate/bash32",
+      "maven-cache:org.json:json"
     ],
     "reasons": {
       "browser-cache:ms-playwright/chromium-1248": "Google Chrome for Testing with closed Widevine, only herosi's Python Playwright uses it; the installed ungoogled-chromium via executable_path: good fit, S",
@@ -133,7 +135,8 @@
       "maven-cache:androidx.credentials:credentials-play-services-auth": "Free itself but bridges to five GMS libraries; on Android 14+ the platform CredentialManager does passkeys without it: good fit, S",
       "maven-cache:com.google.android.gms:play-services-base": "Was pulled only by ksiegowosc's FCM phone note; now a WorkManager (Apache-2.0) poll of its own server, no other app: good fit, done",
       "maven-cache:com.google.android.gms:play-services-basement": "Same caller as play-services-base (firebase-messaging in ksiegowosc); gone with the WorkManager poll: good fit, done",
-      "maven-cache:com.google.android.gms:play-services-tasks": "Task API under firebase-messaging only; gone with the WorkManager poll: good fit, done"
+      "maven-cache:com.google.android.gms:play-services-tasks": "Task API under firebase-messaging only; gone with the WorkManager poll: good fit, done",
+      "maven-cache:org.json:json": "Same artifact, Public Domain since 20230227; only build classpaths pull the old JSON-License versions, and one Gradle init script already forces 20260814: drop-in, S"
     }
   }
 }
