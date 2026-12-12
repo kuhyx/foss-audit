@@ -5,7 +5,9 @@ SPDX expression, else the `<license type="file">` it ships, else the `<licenseUr
 Known URLs are mapped without the network (licenses.nuget.org/<spdx>,
 opensource.org/licenses/<id>, Microsoft's EULA fwlinks); any other URL is answered
 by a LICENSE file in the package, else by fetching it once (`fetch_cached`). A
-failed fetch stays in the reason. The cache is untrusted: files are only read.
+failed fetch stays in the reason. A package naming no license at all is looked up
+upstream from its nuspec <repository>/<projectUrl> (scan_cache_nuget_upstream).
+The cache is untrusted: files are only read.
 """
 
 from __future__ import annotations
@@ -15,7 +17,7 @@ import urllib.parse
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from foss_audit import cache_common, progress
+from foss_audit import cache_common, progress, scan_cache_nuget_upstream
 from foss_audit.cache_common import CachedArtifact, CachedVersion, project_files, project_of, to_items
 from foss_audit.model import Item
 from foss_audit.own_license import identify
@@ -138,7 +140,10 @@ def license_of(folder: Path, fields: dict[str, ET.Element]) -> tuple[str, str]:
     local = license_files(folder)
     if local:
         return local, "LICENSE file in the package"
-    return "", "nuspec license, licenseUrl and LICENSE files"
+    found, checked = scan_cache_nuget_upstream.nuspec_upstream(fields, folder.name)
+    if found:
+        return found, checked
+    return "", f"nuspec license, licenseUrl and LICENSE files; {checked}"
 
 
 def read_version(folder: Path) -> tuple[CachedVersion, str | None]:
