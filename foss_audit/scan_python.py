@@ -11,7 +11,15 @@ from urllib.parse import unquote
 
 from foss_audit.licenses import classify_text
 from foss_audit.model import Item, Source
-from foss_audit.own_license import OWN_MARKER, checkout_for_url, declared_license, is_kuhy_repo, repo_root
+from foss_audit.own_license import (
+    LICENSE_FILE,
+    OWN_MARKER,
+    checkout_for_url,
+    declared_license,
+    identify,
+    is_kuhy_repo,
+    repo_root,
+)
 from foss_audit.remove_cmd import shell_path, sudo_for
 
 HOME = Path.home()
@@ -81,9 +89,30 @@ def is_own_install(dist_info: Path, homepage: str) -> bool:
     return root is not None and is_kuhy_repo(root)
 
 
+def shipped_license(meta: Path) -> str:
+    """License identified from the files the dist-info ships: the paths its
+    License-File headers name (PEP 639 puts them under licenses/), then any
+    LICENSE/COPYING beside the METADATA. Empty when none is there."""
+    folder = meta.parent
+    header = HeaderParser().parsestr(meta.read_text(errors="replace"))
+    named = [str(p).strip() for p in header.get_all("License-File") or [] if str(p).strip()]
+    candidates = [
+        *(folder / "licenses" / n for n in named),
+        *(folder / n for n in named),
+        *sorted(p for p in folder.glob("licenses/**/*") if LICENSE_FILE.match(p.name)),
+        *sorted(p for p in folder.glob("*") if LICENSE_FILE.match(p.name)),
+    ]
+    for path in candidates:
+        if path.is_file() and (text := path.read_text(errors="replace")).strip():
+            return identify(text)
+    return ""
+
+
 def dist_license(meta: Path) -> tuple[str, str, str, str, bool]:
-    """(name, version, license, homepage, own); local installs fall back to the checkout's LICENSE."""
+    """(name, version, license, homepage, own); without a license field the
+    dist-info's own license files count, then a local install's checkout."""
     name, version, lic, url = read_metadata(meta)
+    lic = lic or shipped_license(meta)
     checkout = checkout_of(meta.parent)
     if not lic and checkout and checkout.is_dir():
         lic = declared_license(checkout, repo_root(checkout) or checkout)

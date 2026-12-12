@@ -57,6 +57,25 @@ def test_pip_user_license_sources_and_own(home: Path) -> None:
     assert by["expr"].removeCommand == "pip uninstall --break-system-packages expr"
 
 
+def test_pip_user_reads_license_files_the_dist_info_ships(home: Path) -> None:
+    """A wheel with only `License-File` (no License field) is licensed by that
+    file, even when the checkout it was built from has since moved away."""
+    site = home / ".local/lib/python3.14/site-packages"
+    mit = "MIT License\n\nPermission is hereby granted, free of charge, to any person\n"
+    gone = {"url": f"file://{home}/src/moved-away"}
+    dist(site, "pep639", "License-File: LICENSE", gone)
+    (site / "pep639-1.0.dist-info/licenses").mkdir()
+    (site / "pep639-1.0.dist-info/licenses/LICENSE").write_text(mit)
+    dist(site, "legacy", "")
+    (site / "legacy-1.0.dist-info/LICENSE.txt").write_text(mit)
+    dist(site, "stated", "License-Expression: Apache-2.0")
+    (site / "stated-1.0.dist-info/LICENSE").write_text(mit)
+    by = {i.name: i for i in scan_python.scan_pip_user()}
+    assert (by["pep639"].verdict, by["pep639"].license) == ("foss", "MIT")
+    assert (by["legacy"].verdict, by["legacy"].license) == ("foss", "MIT")
+    assert by["stated"].license == "Apache-2.0"
+
+
 def test_tool_venvs_pick_the_matching_distribution(home: Path) -> None:
     pipx_site = home / "pipx/pre-commit/lib/python3.14/site-packages"
     dist(pipx_site, "cfgv", "License: MIT")
