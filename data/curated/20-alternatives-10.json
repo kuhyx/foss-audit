@@ -159,6 +159,23 @@
       "effortReason": "Only herosi pulls it in (Python playwright in .venv; the Node repos use chromium_headless_shell-1254/1255 only). The full build is Google Chrome for Testing: ABOUT says 'Copyright Google LLC. All rights reserved ... Terms of Service' and it ships WidevineCdm/libwidevinecdm.so. Swap = one executable_path in ~5 launch calls; Playwright only guarantees its bundled revision, so a newer system Chromium can drift on CDP (checked 2026-12-10). 2026-12-10: done with option 1: herosi 98c9b90 passes executable_path=/usr/bin/chromium (tools/chromium_path.py) on all 7 launch calls; browser.version 158.0.8127.88, web_smoke (CDP) 0 errors, phone_preview_test (headed, Xvfb) and itch_page_test ok. The cached chromium-1248 dir is now unused",
       "lockIn": "None in code; you lose Widevine DRM playback and the exact Chromium revision Playwright tests against",
       "onlySource": "browser-cache"
+    },
+    "microsoft.codecoverage": {
+      "names": [
+        "Do not restore OpenTabletDriver.Tests in the AUR opentabletdriver build: prepare() runs dotnet sln remove on it, so the solution-wide dotnet restore (eng/bash/lib.sh) never fetches Microsoft.NET.Test.Sdk -> Microsoft.CodeCoverage; the test project is never published (fit drop-in, effort S)",
+        "Upstream OTD: move OpenTabletDriver.Tests from Microsoft.NET.Test.Sdk + xunit 2 to xunit.v3 4.0.4 (Apache-2.0) on Microsoft.Testing.Platform 2.5.3 (microsoft/testfx MIT, Telemetry/TrxReport/MSBuild too), coverage by coverlet (coverlet-coverage/coverlet MIT, pushed 2026-12-12), which the project already references (fit good, effort M)",
+        "AltCover 9.1.2 (SteveGilham/altcover MIT, pushed 2026-12-10) for coverage; it does not drop the VSTest SDK, so only with option 2 (fit partial, effort M)"
+      ],
+      "candidates": [
+        "coverlet.collector",
+        "xunit.v3",
+        "altcover"
+      ],
+      "fit": "drop-in",
+      "effort": "S",
+      "effortReason": "Closed source per github.com/microsoft/codecoverage README ('Microsoft code coverage functionality is closed source'). Only the AUR opentabletdriver 0.6.8.1 build fetches it: dotnet restore of the whole solution restores OpenTabletDriver.Tests (Microsoft.NET.Test.Sdk 18.0.1 -> Microsoft.CodeCoverage 18.0.1). Nothing installed by the package uses it (checked 2026-12-12)",
+      "lockIn": "None; a local PKGBUILD change must be kept across AUR updates",
+      "onlySource": "nuget-cache"
     }
   }
 }
