@@ -162,7 +162,7 @@
     },
     "microsoft.codecoverage": {
       "names": [
-        "Do not restore OpenTabletDriver.Tests in the AUR opentabletdriver build: prepare() runs dotnet sln remove on it, so the solution-wide dotnet restore (eng/bash/lib.sh) never fetches Microsoft.NET.Test.Sdk -> Microsoft.CodeCoverage; the test project is never published (fit drop-in, effort S)",
+        "Installed 2026-12-12: the AUR opentabletdriver PKGBUILD (~/.cache/yay/opentabletdriver, local commit 4d2a4c7) does not restore OpenTabletDriver.Tests: prepare() runs dotnet sln remove on it, so the solution-wide dotnet restore (eng/bash/lib.sh) never fetches Microsoft.NET.Test.Sdk -> Microsoft.CodeCoverage; the test project is never published (fit drop-in, effort S)",
         "Upstream OTD: move OpenTabletDriver.Tests from Microsoft.NET.Test.Sdk + xunit 2 to xunit.v3 4.0.4 (Apache-2.0) on Microsoft.Testing.Platform 2.5.3 (microsoft/testfx MIT, Telemetry/TrxReport/MSBuild too), coverage by coverlet (coverlet-coverage/coverlet MIT, pushed 2026-12-12), which the project already references (fit good, effort M)",
         "AltCover 9.1.2 (SteveGilham/altcover MIT, pushed 2026-12-10) for coverage; it does not drop the VSTest SDK, so only with option 2 (fit partial, effort M)"
       ],
