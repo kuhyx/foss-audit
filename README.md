@@ -100,7 +100,7 @@ The `pacman` hook also needs a copy in `/etc`.
 
 ## The tool caps the item count
 
-The file `data/cap.json` sets the cap at 6000 items.
+The file `data/cap.json` sets the cap at 5000 items.
 The cap counts the same items that the scan shows.
 So it counts caches and the packages that tools need.
 The tool puts shims on `pip`, `uv`, `pipx`, `poetry` and `pacman`.

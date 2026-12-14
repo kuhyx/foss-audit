@@ -38,7 +38,7 @@ def quiet(monkeypatch: pytest.MonkeyPatch) -> Iterator[list[list[str]]]:
     assert not sent, "no desktop notices"
 
 
-CAP = 6000  # data/cap.json
+CAP = 5000  # data/cap.json
 
 
 def seed(count: int, known: dict[str, set[str]]) -> None:
