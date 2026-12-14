@@ -2,6 +2,7 @@
   "banned": {
     "_comment": "One list for every enforcement layer (pip/uv/pipx/poetry/pacman shims, the Claude Bash hook, the pacman hook, the scan). A match is refused unless ~/.config/foss-audit/approvals.log has a line for that exact name from the last hour (written only by `python -m foss_audit.banned approve NAME` in a real terminal). Add rules only with `python -m foss_audit.banned ban GLOB --reason TEXT`; names compare lower-case with - _ . treated alike.",
     "patterns": [
+      {"glob": "com.google.ar:core", "reason": "ARCore SDK: closed (ARCore Additional Terms / Google APIs ToS, prebuilt libarcore_sdk, needs Google Play Services for AR); replaced by remont's own OpenVINS tracker (TrackActivity) (kuhy, 2026-12-14)"},
       {"glob": "facebook/VGGT-1B*", "reason": "VGGT-1B weights CC-BY-NC-4.0, VGGT-1B-Commercial under the VGGT License (gated, AUP); replaced by COLMAP (pycolmap) + gpu-mvs + free OpenMVS (kuhy, 2026-12-14)"},
       {"glob": "vggt", "reason": "VGGT License (Meta, 2025-07-29): AUP field-of-use bans, terminable, derivatives same terms; leftover of remont's 2026-12-13 CUDA trial; replaced by COLMAP (pycolmap) + gpu-mvs + free OpenMVS (kuhy, 2026-12-14)"},
       {"glob": "introlab3it/rtabmap", "reason": "Docker images bundle Google's Tango SDK, ARCore 1.18 and the Android SDK, and build OpenCV with OPENCV_ENABLE_NONFREE; replaced by remont's photo pass -> COLMAP (pycolmap) -> gpu-mvs. Record only (docker is not enforced): docker pull introlab3it/rtabmap:android30 / :noble brings it back (kuhy, 2026-12-14)"},
