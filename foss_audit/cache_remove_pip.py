@@ -9,7 +9,9 @@ and `[build-system] requires` have no remove CLI: an anchored, case- and
 separator-insensitive `sed -i` deletes the requirement. The graph is the
 nearest uv.lock / poetry.lock plus the cached METADATA's Requires-Dist; lock
 members (editable/virtual sources) are local. The cache step is
-`uv cache clean <name>` for uv's cache plus `rm -rf` of the exact uv entries:
+`uv cache clean --force <name>` for uv's cache (--force: a long `uv run`
+holds the cache lock, and a plain clean waits up to 5 min per name for it)
+plus `rm -rf` of the exact uv entries:
 the clean only touches the bucket version of the uv first on PATH (uv 0.13.7
 uses wheels-v7, 0.13.12 wheels-v8), so the `archive-v0/<id>` dirs the scan read
 and the existing `wheels-v*` / `sdists-v*` pointer dirs (`pypi/<name>`,
@@ -192,7 +194,8 @@ class CacheFiles:
             else:
                 header = path.with_suffix("")
                 paths += [path, *([header] if path.suffix == ".body" and header.is_file() else [])]
-        clean = f"uv cache clean --cache-dir {shell_path(self.uv_cache)} {shlex.quote(name)}" if uv else ""
+        cache = shell_path(self.uv_cache)
+        clean = f"uv cache clean --force --cache-dir {cache} {shlex.quote(name)}" if uv else ""
         paths += self.pointers(name) if uv else []
         return joined([clean, rm(paths)]), "; ".join(dict.fromkeys(notes))
 

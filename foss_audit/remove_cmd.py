@@ -30,6 +30,11 @@ def sudo_for(path: Path) -> str:
     return "" if path.stat().st_uid == os.getuid() else "sudo "
 
 
+def sudo_to_delete(path: Path) -> str:
+    """ "sudo " unless we own `path` and may write its parent: `rm -rf` needs both."""
+    return sudo_for(path) or ("" if os.access(path.parent, os.W_OK) else "sudo ")
+
+
 def module_name(package: Path) -> str:
     """The npm name of a package dir under node_modules (`@scope/name` or `name`)."""
     scope = package.parent.name

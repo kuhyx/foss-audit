@@ -114,6 +114,7 @@ def test_a_failure_never_stops_the_rest_and_unrunnable_items_are_reported():
     commands: dict[str, str | None] = {
         "nuget-cache:x": "rm -rf ~/x",
         "maven-cache:k": None,
+        "npm-cache:blank": "",
         "maven-cache:e": "${EDITOR:-vi} +1 ~/src/a/pom.xml",
         "pipx:m": "pipx uninstall m",
     }
@@ -122,6 +123,7 @@ def test_a_failure_never_stops_the_rest_and_unrunnable_items_are_reported():
     assert got == {
         "nuget-cache:x": (False, "permission denied"),
         "maven-cache:k": (False, "no remove command"),
+        "npm-cache:blank": (False, "no remove command"),
         "maven-cache:e": (False, "needs a person: run it by hand"),
         "pipx:m": (True, "ok"),
     }

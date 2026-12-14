@@ -12,7 +12,7 @@ from foss_audit.cache_remove_pip import requirement_regex
 from foss_audit.model import Item
 from tests.pip_helpers import dist_info, meta, no_network, wheel  # noqa: F401
 
-UV_CLEAN = "uv cache clean --cache-dir ~/.cache/uv"
+UV_CLEAN = "uv cache clean --force --cache-dir ~/.cache/uv"
 
 SVC = """[project]
 name = "svc"
