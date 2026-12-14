@@ -139,6 +139,15 @@
         "homepage": "https://github.com/OpenKinect/libfreenect2",
         "version": "0.2.1"
       }
+    ],
+    "demoparser2": [
+      "foss",
+      "MIT: the wheel's metadata names no license, but it is built from github.com/LaihoE/demoparser, whose LICENSE at tag v0.42.2 (dd71c09) is 'MIT License' (GitHub reports MIT; checked 2026-12-14). Used by ~/cs2-coach to parse CS2 demos",
+      "MIT",
+      {
+        "homepage": "https://github.com/LaihoE/demoparser",
+        "version": "0.42.2"
+      }
     ]
   }
 }
