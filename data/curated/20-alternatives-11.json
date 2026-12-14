@@ -12,7 +12,7 @@
       ],
       "fit": "drop-in",
       "effort": "S",
-      "effortReason": "Only ReconstructMesh holds non-free code (IBFS, 'research purposes only'); DensifyPointCloud, TextureMesh and the Interface* tools are AGPL-3.0 + BSD/MPL parts. remont's scripts/reconstruct.sh already runs gpu-mvs for the dense cloud (OpenMVS DensifyPointCloud only as fallback) and OpenMVS for mesh and texture. A rebuild is one #define and ~10 min of make (checked 2026-12-14)",
+      "effortReason": "Only ReconstructMesh holds non-free code (IBFS, 'research purposes only'); DensifyPointCloud, TextureMesh and the Interface* tools are AGPL-3.0 + BSD/MPL parts. remont's scripts/reconstruct.sh already runs gpu-mvs for the dense cloud (OpenMVS DensifyPointCloud only as fallback) and OpenMVS for mesh and texture. A rebuild is one #define and ~10 min of make (checked 2026-12-14). 2026-12-14: done with the first option (kuhy's pick): built into ~/.local/opt/openmvs, reconstruct.sh uses it (remont 5205ace), kuhy removed the IBFS build. Measured: on gpu-mvs clouds (remont's default) it meshes 1.33M points in 1m22s (graph cut 57s) and 0.92M in 31s; the IBFS build cut 1.75M in 28s, so about 2-3x slower per cell. Limit: Boost's graph takes far more memory, so a 31M-point cloud from OpenMVS DensifyPointCloud (the DENSE=openmvs fallback) grew to 63 GB, 55 GB of it in swap, and was stopped after 52 min; the IBFS build meshed that cloud in 19 min. Thin such clouds first.",
       "lockIn": "None: AGPL source and the open .mvs format; reconstruct.sh finds the tools through $OPENMVS",
       "onlySource": "local-bin"
     },
@@ -46,6 +46,54 @@
       "effortReason": "Only remont pulls it (android/app/build.gradle.kts:139, 'optional' in the manifest). Five main files and their tests use com.google.ar.core; the photo pass beside them already works without it. No free library gives monocular depth-from-motion on a Pixel 6a (checked 2026-12-14). 2026-12-14: kuhy picked the second option (own tracking: Camera2 + IMU into OpenVINS, ROS-free ov_msckf build, through the NDK). Not built yet: ARCore stays in build.gradle.kts until the own tracker runs on the Pixel, then it is banned.",
       "lockIn": "Needs Google Play Services for AR (closed) on the phone; Session/Frame/depth/anchor APIs have no free stand-in, and Google may discontinue them at any time (Google APIs ToS 8a)",
       "onlySource": "maven-cache"
+    },
+    "vggt": {
+      "names": [
+        "remont's FOSS photo pipeline, already installed: COLMAP through pycolmap (new BSD) for the poses, gpu-mvs (MIT, Vulkan on NVK) for depth, OpenMVS built without IBFS (AGPL-3.0) for mesh and texture: scripts/reconstruct.sh. On the 2026-12-13 bathroom scan it measured as well as VGGT or better; you lose VGGT's 30-second feed-forward run (fit good, effort S)",
+        "MapAnything (facebookresearch/map-anything Apache-2.0, pushed 2026-12-12; checkout in ~/remont-work/map-anything) with the facebook/map-anything-apache weights: Meta's feed-forward successor to VGGT with the same kind of API, but it needs torch, which is banned here for Intel MKL, so it waits on a torch built against OpenBLAS (see torch) and runs on the CPU without CUDA (fit good, effort L)"
+      ],
+      "candidates": [
+        "pycolmap",
+        "gpu-mvs",
+        "openmvs"
+      ],
+      "fit": "good",
+      "effort": "S",
+      "effortReason": "Stale: only remont's 2026-12-13 trial installed it (an editable install of ~/remont-work/vggt into a CUDA venv, deleted the same day with the NVIDIA driver). The trial's verdict: VGGT placed only 68 of 149 frames, and every VGGT/MapAnything variant left the walls 10-20 cm thick, no better than COLMAP + OpenMVS. Nothing in ~/src imports it (checked 2026-12-14)",
+      "lockIn": "None: VGGT wrote only throwaway .npz/.ply trial files; the pipeline reads COLMAP and .mvs formats",
+      "onlySource": "pip-cache"
+    },
+    "facebook/VGGT-1B": {
+      "names": [
+        "No model: remont's COLMAP (pycolmap) + gpu-mvs + free OpenMVS pipeline does the job VGGT-1B was tried for and measured no worse (fit good, effort S)",
+        "facebook/map-anything-apache weights (Apache-2.0 on the Hugging Face card, already in ~/.cache/huggingface, 4.6 GB) with MapAnything (Apache-2.0): needs a torch built without MKL (fit good, effort L). Not facebook/VGGT-1B-Commercial: that card is 'other' = the VGGT License with its use bans, so not free either"
+      ],
+      "candidates": [
+        "pycolmap",
+        "gpu-mvs",
+        "openmvs"
+      ],
+      "fit": "good",
+      "effort": "S",
+      "effortReason": "Stale 5.0 GB download from remont's 2026-12-13 VGGT trial (VGGT.from_pretrained); no code left that loads it (vggt venv deleted). The trial found the weights no help on plain white tiles: walls 10-20 cm thick against COLMAP + OpenMVS (checked 2026-12-14)",
+      "lockIn": "None: nothing stored depends on these weights",
+      "onlySource": "hf-models"
+    },
+    "torchaudio": {
+      "names": [
+        "Nothing to replace: it came in only as a dependency of remont's 2026-12-13 MapAnything trial (uv cache 18:18) and no ~/src project imports it; remont's FOSS photo pipeline needs no torch at all (fit good, effort S)",
+        "If audio work ever needs it: soundfile (BSD-3-Clause, libsndfile LGPL-2.1) for reading and writing, scipy.signal / librosa (ISC) for resampling and spectrograms, all without torch (fit partial, effort S)",
+        "torchaudio itself on a torch built against OpenBLAS instead of MKL (see torch; fit drop-in, effort L)"
+      ],
+      "candidates": [
+        "pycolmap",
+        "gpu-mvs"
+      ],
+      "fit": "good",
+      "effort": "S",
+      "effortReason": "BSD-2-Clause itself (pytorch/audio, pushed 2026-12-14) but useless without torch, whose x86_64 wheels link Intel MKL; already banned. The uv archive is the only copy, a leftover of the deleted trial venv (checked 2026-12-14)",
+      "lockIn": "None: no code of kuhy's uses it",
+      "onlySource": "pip-cache"
     }
   }
 }
