@@ -21,6 +21,7 @@ export const GLYPH = {
   copy: "⧉",
   dangling: "💀",
   dependency: "⧉",
+  drop: "🧹",
   effort: "⚒",
   empty: "∅",
   explicit: "⚙",
@@ -93,6 +94,15 @@ export function effortMark(effort: Effort): HTMLElement {
 // The fit/effort rank as a number in the bars' colour. The reason rides along as aria-description only: never painted.
 export function rankMark(rank: number, spoken: string, reason: null | string): HTMLElement {
   return html("span", { "aria-description": reason, "aria-label": spoken, class: "rank", role: "img" }, String(rank));
+}
+
+// The drop-safety percentage; the evidence rides along as aria-description only.
+export function dropMark(safety: number, reason: string): HTMLElement {
+  return html(
+    "span",
+    { "aria-description": reason === "" ? null : reason, "aria-label": `${String(safety)}% safe to drop`, class: "rank", role: "img" },
+    `${String(safety)}%`,
+  );
 }
 
 // ✓ or ✕, spoken as the full statement.

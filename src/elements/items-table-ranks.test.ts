@@ -1,7 +1,7 @@
 import "./items-table.ts";
 import { resetStore } from "../client/store.ts";
 import { CHROME, DEAD_LAUNCHER, ITEMS, makeItem } from "../test/fixtures.ts";
-import { ALTERNATIVE, EFFORT, FIT, INSTALLED, ORPHAN, REQUIRED_BY, rows } from "../test/items-table-helpers.ts";
+import { ALTERNATIVE, DROP, EFFORT, FIT, INSTALLED, ORPHAN, REQUIRED_BY, rows } from "../test/items-table-helpers.ts";
 import { find, mount, showTable, spoken } from "../test/table-setup.ts";
 
 beforeEach(() => {
@@ -80,5 +80,14 @@ describe("items-table rank cells", () => {
     const row = rows(table)[0]!;
     const td = row.querySelectorAll<HTMLElement>(".td");
     expect([td[ALTERNATIVE]!.textContent, td[INSTALLED]!.textContent]).toEqual(["∅", "∅"]);
+  });
+
+  it("paints the drop-safety percentage, the evidence spoken only, and nothing without a score", () => {
+    showTable([makeItem({ dropReason: "last used 2026-03-02 (zsh history)", dropSafety: 72, name: "gimp" }), makeItem({ name: "zip" })]);
+    const [gimp, zip] = rows(table).map((row) => row.querySelectorAll<HTMLElement>(".td")[DROP]!);
+    expect(gimp!.textContent).toBe("72%");
+    expect(spoken(gimp!)).toBe("72% safe to drop");
+    expect(find(gimp!, ".rank").getAttribute("aria-description")).toBe("last used 2026-03-02 (zsh history)");
+    expect(zip!.textContent).toBe("");
   });
 });

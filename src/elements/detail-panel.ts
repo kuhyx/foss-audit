@@ -43,6 +43,13 @@ function section(id: string, ariaLabel: string, icon: Child, ...children: readon
   return html("section", { "aria-labelledby": id, class: "panel-section" }, html("h3", { "aria-label": ariaLabel, id }, icon), ...children);
 }
 
+// The percentage, then the evidence behind it as its own text node (evidence is scan content).
+function dropValue(item: Item): HTMLElement {
+  if (item.dropSafety === null) return html("span", {}, "—");
+  const percent = html("span", { "aria-label": `${String(item.dropSafety)}% safe to drop`, class: "rank", role: "img" }, `${String(item.dropSafety)}%`);
+  return item.dropReason === "" ? percent : html("span", {}, percent, " ", html("span", { class: "muted" }, item.dropReason));
+}
+
 function fields(item: Item): HTMLElement {
   const homepage = item.url === null ? "—" : html("a", { href: item.url, rel: "noreferrer noopener", target: "_blank" }, item.url);
   return html(
@@ -58,6 +65,7 @@ function fields(item: Item): HTMLElement {
     field("Source", icon(GLYPH.source), item.source),
     field("Installed as", icon(GLYPH.kind), named(item.explicit ? "explicit" : "dependency", item.explicit ? "explicit" : "dependency")),
     field("Orphan", icon(GLYPH.orphan), yesNo(item.orphan, "nothing requires it any more")),
+    field("Drop safety", icon(GLYPH.drop), dropValue(item)),
     field("Homepage", icon("🌐"), homepage),
     field("ID", icon("#"), html("code", {}, item.id)),
   );

@@ -36,10 +36,10 @@ describe("items-table", () => {
     expect(rows(table)).toHaveLength(ITEMS.length);
   });
 
-  it("renders every row with formatted cells and 13 column headers", () => {
+  it("renders every row with formatted cells and 14 column headers", () => {
     showTable([...ITEMS, DEAD_LAUNCHER]);
     const table = mount("items-table");
-    expect(table.querySelectorAll('[role="columnheader"]')).toHaveLength(13);
+    expect(table.querySelectorAll('[role="columnheader"]')).toHaveLength(14);
     const first = rows(table)[0]!;
     expect(first.getAttribute("aria-rowindex")).toBe("2");
     expect(first.dataset.id).toBe("pacman:bash");
