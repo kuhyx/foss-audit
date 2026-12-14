@@ -21,7 +21,7 @@ from foss_audit.local_bin_remove import bin_remove
 from foss_audit.model import NO_LICENSE, Item
 from foss_audit.own_license import license_for_path, origin_of, repo_root
 from foss_audit.pnpm_shim import pnpm_item
-from foss_audit.remove_cmd import module_name, removing, shell_path, sudo_for
+from foss_audit.remove_cmd import module_name, removing, shell_path, sudo_to_delete
 from foss_audit.scan_pacman import owned_by_pacman
 from foss_audit.scan_python import dist_license, script_owners
 
@@ -142,7 +142,7 @@ def scan_opt() -> list[Item]:
             Path(d).name,
             "opt",
             reason=d,
-            removeCommand=f"{sudo_for(Path(d))}rm -rf {shell_path(Path(d), HOME)}",
+            removeCommand=f"{sudo_to_delete(Path(d))}rm -rf {shell_path(Path(d), HOME)}",
         )
         for d in dirs
         if d not in owned

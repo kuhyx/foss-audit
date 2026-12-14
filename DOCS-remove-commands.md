@@ -67,18 +67,29 @@ note on anything else the cache step deletes.
   it through a real parent keep their steps. Re-lock `dart|flutter pub get`. Cache step `rm -rf`
   of `hosted/<server>/<name>-<ver>`, `hosted-hashes/<server>/<name>-<ver>.sha256` and whole
   `git/<repo>-<sha>` checkouts (the note names the other packages a checkout holds).
-- pip: projects are `pyproject.toml` and `requirements*.txt`. `poetry remove [--group g]` for poetry
-  projects, else `uv remove` with `--optional <extra>` / `--group <group>` (`--frozen` without a
-  uv.lock, so uv only edits pyproject.toml); requirements files and `[build-system] requires` have no
-  remove CLI, so an anchored, case- and separator-insensitive `sed -i -E` deletes the line or
-  string. Graph: uv.lock / poetry.lock, then the cached Requires-Dist; re-lock `uv lock` /
-  `poetry lock`. Cache step: `uv cache clean --cache-dir ~/.cache/uv <name>` for uv's cache, plus
-  `rm -rf` of the exact uv entries, since the clean only touches the bucket version of the uv first
-  on PATH (0.13.7 wheels-v7, 0.13.12 wheels-v8): the `archive-v0/<id>` dirs the scan read and the
-  existing `wheels-v*` / `sdists-v*` pointer dirs `pypi/<name>` and `index/<hash>/<name>` (uv's
-  normalised name, resolved at scan time); of the exact pip `http-v2` body and header files, legacy
-  `http` entries and built `wheels/` (`pip cache remove` only ever touches wheels/); and of a whole
-  cached uv environment (`archive-v0/<id>` holding a venv; uv rebuilds it on demand).
+- `pip` has two sides: the repo and the cache.
+  - A `pyproject.toml` or a `requirements*.txt` marks a repo.
+  - In a `poetry` repo, `poetry remove [--group g]` drops the name.
+  - Else `uv remove` drops it, with `--optional <extra>` or `--group <group>`.
+  - With no `uv.lock`, it adds `--frozen`, so `uv` only edits `pyproject.toml`.
+  - A list file and `[build-system] requires` have no such tool.
+  - There, a `sed -i -E` drops the line or the string.
+  - The match is exact, but it skips case and `-` / `_` / `.`.
+  - `uv.lock` or `poetry.lock` gives the graph, then each saved `Requires-Dist`.
+  - Then `uv lock` or `poetry lock` locks the repo again.
+  - The cache step first runs this: `uv cache clean --force --cache-dir ~/.cache/uv <name>`.
+  - A long `uv run` holds the cache lock.
+  - A plain clean then waits up to 5 min for it.
+  - So `--force` skips the lock.
+  - It only clears one `wheels-v*` set: the one of the first `uv` on `PATH`.
+  - So 0.13.7 clears `wheels-v7`, and 0.13.12 clears `wheels-v8`.
+  - So `rm -rf` also drops the exact `uv` files: each `archive-v0/<id>` the scan read.
+  - It drops each `wheels-v*` / `sdists-v*` link: `pypi/<name>` and `index/<hash>/<name>`.
+  - The scan finds the name form `uv` keeps for these.
+  - It drops the exact `pip` files too: each `http-v2` pair and old `http` files.
+  - It drops built `wheels/` as well; `pip cache remove` would only touch `wheels/`.
+  - It drops an `archive-v0/<id>` that holds a whole `venv` too.
+  - `uv` builds it again on its next run.
 - npm: a pnpm-lock.yaml's `importers` give each workspace project's declarations, removed with
   `pnpm remove` in that project's directory; `packageManagerDependencies` (pnpm fetching itself)
   with `npm pkg delete packageManager`. A package-lock.json's `packages[""]` and workspace entries

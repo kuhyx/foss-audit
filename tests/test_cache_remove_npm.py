@@ -53,6 +53,7 @@ def items(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, Item]:
     v11 = store / "v11"
     lodash = json_files(v11, {"package.json": pkg_json(name="lodash", version="4.17.21", license="MIT")})
     gitdep = json_files(v11, {"package.json": pkg_json(name="gitdep", version="0.1.0", license="MIT")})
+    subdir = json_files(v11, {"package.json": pkg_json(name="@k/sub", version="0.1.0", license="MIT")})
     exe = json_files(
         v11, {"package.json": pkg_json(name="@pnpm/exe.linux-x64", version="12.15.0", license="MIT")}
     )
@@ -69,6 +70,8 @@ def items(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> dict[str, Item]:
                 "https://codeload.github.com/k/gitdep/tar.gz/abc\tnot-built",
                 mp({"manifest": {"name": "gitdep"}, "files": gitdep}),
             ),
+            # A git subdir row: no name in the key, no manifest; only its package.json names it.
+            ("https://codeload.github.com/k/mono/tar.gz/abc#path:/sub\tbuilt", mp({"files": subdir})),
         ],
     )
     (v11 / "links/@pnpm/exe.linux-x64/12.15.0/hash").mkdir(parents=True)
@@ -163,5 +166,9 @@ def test_relock_and_stale(items: dict[str, Item]) -> None:
         "sqlite3 ~/.local/share/pnpm/store/v11/index.db 'DELETE FROM package_index WHERE key IN ("
         f"{Q}https://codeload.github.com/k/gitdep/tar.gz/abc{Q} || char(9) || {Q}built{Q}, "
         f"{Q}https://codeload.github.com/k/gitdep/tar.gz/abc{Q} || char(9) || {Q}not-built{Q})'"
+    )
+    assert items["@k/sub"].removeCommand == (
+        "sqlite3 ~/.local/share/pnpm/store/v11/index.db 'DELETE FROM package_index WHERE key IN ("
+        f"{Q}https://codeload.github.com/k/mono/tar.gz/abc#path:/sub{Q} || char(9) || {Q}built{Q})'"
     )
     assert all(i.removeCommand for i in items.values())

@@ -72,6 +72,12 @@ def test_appimage_opt_wine_waydroid(home: Path, monkeypatch: pytest.MonkeyPatch)
     monkeypatch.setattr(scan_misc, "OPT_ROOT", opt)
     monkeypatch.setattr(scan_misc, "owned_by_pacman", lambda _: set())
     assert commands(scan_misc.scan_opt()) == {"YouTube Music": ("rm -rf ~/'opt/YouTube Music'", "")}
+    # Ours, in a root-owned /opt: rm -rf empties it, then fails on the dir itself.
+    opt.chmod(0o555)
+    try:
+        assert scan_misc.scan_opt()[0].removeCommand == "sudo rm -rf ~/'opt/YouTube Music'"
+    finally:
+        opt.chmod(0o755)
     prefix = home / ".wine/drive_c"
     monkeypatch.setattr(scan_games, "WINE_PREFIX", prefix)
     (prefix / "Program Files/Vendor/Suite/Product").mkdir(parents=True)

@@ -29,6 +29,7 @@ from foss_audit.cache_remove import joined, rm, shell_path
 from foss_audit.scan_cache_npm_cacache import Tarball, read_tarball, tarballs
 from foss_audit.scan_cache_npm_memo import memoised
 from foss_audit.scan_cache_npm_msgpack import unpackb
+from foss_audit.scan_cache_npm_pnpm import content_path, entry_hex
 
 
 def bucket(cache: Path, key: str) -> Path:
@@ -60,8 +61,10 @@ def _remembered_name(readings: memo.Memo, path: Path) -> str:
     return name
 
 
-def _row_name(key: str, blob: bytes) -> str:
-    """Package name of a v11 index row: from "<integrity>\\t<name>@<ver>", else its manifest."""
+def _row_name(store: Path, key: str, blob: bytes) -> str:
+    """Package name of a v11 index row: from "<integrity>\\t<name>@<ver>", else its manifest,
+    else its stored package.json (a git subdir row, `<url>#path:/sub\\tbuilt`, has neither:
+    the scan names it from that file, so this must too)."""
     spec = key.partition("\t")[2]
     at = spec.rfind("@")
     if at > 0 and "://" not in spec:
@@ -70,8 +73,16 @@ def _row_name(key: str, blob: bytes) -> str:
         doc: Any = unpackb(blob)
     except ValueError:
         return ""
-    manifest = doc.get("manifest") if isinstance(doc, dict) else None
-    return str(manifest.get("name") or "") if isinstance(manifest, dict) else ""
+    if not isinstance(doc, dict):
+        return ""
+    manifest = doc.get("manifest")
+    if isinstance(manifest, dict) and manifest.get("name"):
+        return str(manifest["name"])
+    files = doc.get("files")
+    entry = files.get("package.json") if isinstance(files, dict) else None
+    if not isinstance(entry, dict):
+        return ""
+    return _json_name(content_path(store, entry_hex(entry), int(entry.get("mode", 0))))
 
 
 def _literal(key: str) -> str:
@@ -134,7 +145,7 @@ class NpmCache:
             finally:
                 conn.close()
             for key, blob in rows:
-                name = _row_name(str(key), bytes(blob))
+                name = _row_name(store, str(key), bytes(blob))
                 if name:
                     self.rows.setdefault(name, {}).setdefault(db, []).append(str(key))
 

@@ -179,7 +179,7 @@ class Removal:
                 self._on_done()
 
     def _one(self, job: Job, item_id: str, command: str | None) -> None:
-        if command is None:
+        if not command:  # None, or "" from a scanner that found nothing to delete
             self._record(job, Result(item_id, ok=False, command="", output="no remove command"))
             return
         ready = unattended(command)
