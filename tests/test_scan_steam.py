@@ -153,3 +153,19 @@ def test_bak_manifest_client_and_orphan_workshop(steam: Path, monkeypatch: pytes
 
 def test_no_client_tree(steam: Path) -> None:
     assert scan_steam.client_item() == []
+
+
+def test_placeholder_after_uninstall_is_not_an_item(steam: Path) -> None:
+    """Steam rewrites a 0-byte StateFlags-1026 manifest after uninstall; a running download still counts."""
+
+    def state(appid: str, name: str, flags: str, size: str, got: str = "0") -> str:
+        extra = f'\t"StateFlags"\t\t"{flags}"\n\t"SizeOnDisk"\t\t"{size}"\n\t"BytesDownloaded"\t\t"{got}"\n'
+        return acf(appid, name, name).replace("}\n", extra + "}\n")
+
+    (steam / "appmanifest_1.acf").write_text(state("1", "Uninstalled", "1026", "0"))
+    (steam / "appmanifest_2.acf").write_text(state("2", "Installed", "4", "5"))
+    (steam / "appmanifest_3.acf").write_text(state("3", "Downloading", "1026", "0", "99"))
+    (steam / "appmanifest_4.acf").write_text(state("4", "Queued", "1026", "0"))
+    (steam / "downloading" / "4").mkdir(parents=True)
+    names = {i.name for i in scan_steam.scan_steam()}
+    assert names == {"Installed", "Downloading", "Queued"}
