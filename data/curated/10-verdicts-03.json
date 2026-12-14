@@ -109,6 +109,13 @@
         "version": "2.4.0"
       }
     ],
+    "vggt": [
+      "nonfree",
+      "VGGT License v1 (2025-07-29, LICENSE.txt of facebookresearch/vggt a288dd0, last push 2026-05-19; GitHub reads it as NOASSERTION): its Acceptable Use Policy bans fields of use (military, warfare, nuclear, ITAR, ...), Meta may terminate it on breach, and derivatives must stay under it, so it fails the FSF's freedom 0 and OSD #6. Installed only by remont's 2026-12-13 trial as an editable install of ~/remont-work/vggt (checked 2026-12-14)",
+      {
+        "homepage": "https://github.com/facebookresearch/vggt"
+      }
+    ],
     "introlab3it/rtabmap": [
       "foss-partial",
       "RTAB-Map itself is BSD-3-Clause (introlab/rtabmap LICENSE, last push 2026-12-14) and the noble image is Ubuntu 24.04 + ROS jazzy, but both images build OpenCV 4.6 with -DOPENCV_ENABLE_NONFREE=ON (patented SURF), and android30 bundles TangoSDK_Ikariotikos_Java.jar + tango_client_api (no licence shipped, Google), ARCore 1.18 (core-1.18.0-api.jar, ARCore Additional Terms) and the Android SDK under android-sdk-license (docker history and image files, checked 2026-12-14). Pulled by remont to build RTAB-Map's Android APK",
