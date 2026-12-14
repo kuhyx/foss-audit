@@ -8,7 +8,7 @@ import { type RankKind, rankLabel, type RankTotals, unrankedLabel } from "../lib
 import { isToReplace } from "../lib/verdict.ts";
 import { ROW_HEIGHT } from "../lib/virtual.ts";
 import { html } from "./dom.ts";
-import { glyph, GLYPH, type GlyphName, named, rankMark } from "./glyph.ts";
+import { dropMark, glyph, GLYPH, type GlyphName, named, rankMark } from "./glyph.ts";
 import { verdictBadge } from "./verdict-badge.ts";
 
 const ARIA_SORT = { asc: "ascending", desc: "descending" } as const;
@@ -17,6 +17,7 @@ const SORT_MARK = { asc: "▲", desc: "▼" } as const;
 // Header glyph per column id (COLUMNS); the header word is the button's spoken name.
 const HEADER_GLYPHS: Readonly<Record<string, GlyphName>> = {
   alternative: "alternative",
+  drop: "drop",
   effort: "effort",
   fit: "fit",
   installed: "installed",
@@ -82,6 +83,9 @@ function noneCell(column: Column, item: Item): Node | null {
 // Enum cells are glyphs (spoken as the old word); names, versions, licences and alternatives are content.
 function glyphCell(column: Column, item: Item, totals: RankTotals): Node | null {
   switch (column.id) {
+    case "drop": {
+      return item.dropSafety === null ? null : dropMark(item.dropSafety, item.dropReason);
+    }
     case "effort": {
       return rankCell("effort", item, totals);
     }
@@ -102,6 +106,7 @@ function glyphCell(column: Column, item: Item, totals: RankTotals): Node | null 
 
 const GLYPH_COLUMNS: ReadonlySet<string> = new Set([
   "alternative",
+  "drop",
   "effort",
   "fit",
   "installed",

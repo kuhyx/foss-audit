@@ -22,6 +22,7 @@ from pathlib import Path
 from typing import Any, TextIO
 
 from foss_audit import (
+    drop_safety,
     scan_aur_build,
     scan_browser_cache,
     scan_cache_bun,
@@ -133,6 +134,10 @@ def run_scan(
     items = fold(items)
     apply(items, Curated.load())
     present = banned_present(items, errors)
+    try:
+        drop_safety.apply(items)
+    except OSError as err:
+        errors.append(ScanError("drop-safety", str(err)))
     return {
         "generatedAt": datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"),
         "durationMs": round((time.monotonic() - start) * 1000),

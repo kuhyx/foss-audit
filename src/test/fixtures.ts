@@ -22,6 +22,8 @@ export function makeItem(overrides: Partial<RemovableItem> = {}): RemovableItem 
   return {
     alternative: null,
     dangling: false,
+    dropReason: "",
+    dropSafety: null,
     effortRank: null,
     explicit: true,
     fitRank: null,

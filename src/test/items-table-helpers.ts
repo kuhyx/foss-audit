@@ -4,10 +4,11 @@ import { find, spoken } from "./table-setup.ts";
 export const NAME = 1;
 export const ORPHAN = 7;
 export const REQUIRED_BY = 8;
-export const ALTERNATIVE = 9;
-export const FIT = 10;
-export const EFFORT = 11;
-export const INSTALLED = 12;
+export const DROP = 9;
+export const ALTERNATIVE = 10;
+export const FIT = 11;
+export const EFFORT = 12;
+export const INSTALLED = 13;
 export const LETTERS = ["d", "a", "e", "c", "b"].map((name) => makeItem({ name }));
 
 export function rows(root: ParentNode): HTMLElement[] {

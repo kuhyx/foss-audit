@@ -73,6 +73,13 @@ export const COLUMNS: readonly Column[] = [
     tip: "Dependents",
   },
   {
+    header: "Drop safety",
+    id: "drop",
+    sortKey: (item) => item.dropSafety ?? undefined,
+    text: (item) => (item.dropSafety === null ? "" : `${String(item.dropSafety)}%`),
+    tip: "Drop-safety",
+  },
+  {
     header: "Alternative",
     id: "alternative",
     sortKey: (item) => item.alternative?.names[0],
@@ -115,6 +122,7 @@ export const COLUMN_TRACKS = [
   "7.5rem",
   "5.5rem",
   "6rem",
+  "5rem",
   "minmax(10rem, 1fr)",
   "5.5rem",
   "5.5rem",

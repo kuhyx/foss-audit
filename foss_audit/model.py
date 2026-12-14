@@ -99,6 +99,10 @@ class Item:
     # A to-replace item that lacks a rank or has a blank column (version,
     # licence, homepage, curated alternative): the next Claude session fills it.
     unranked: bool = False
+    # pacman/AUR only: 0-100 heuristic of how safe removal is (drop_safety), None elsewhere,
+    # and the evidence behind it ("last used 2026-03-02 (zsh history); named in ~/.config/i3/config").
+    dropSafety: int | None = None
+    dropReason: str = ""
 
     @property
     def id(self) -> str:

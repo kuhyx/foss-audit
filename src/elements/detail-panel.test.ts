@@ -211,6 +211,19 @@ describe("detail-panel", () => {
     expect(screen.getByRole("img", { name: /yes: the \.desktop file's Exec target no longer exists/u })).toBeInTheDocument();
   });
 
+  it("shows the drop-safety percentage with its evidence, or a dash without one", () => {
+    open({ ...UNRAR, dropReason: "named in ~/.zshrc", dropSafety: 30 }, [CHROME]);
+    expect(screen.getByRole("img", { name: "30% safe to drop" })).toHaveTextContent("30%");
+    expect(screen.getByText("named in ~/.zshrc")).toBeInTheDocument();
+    store.set({ url: { ...store.getState().url, selected: CHROME.id } });
+    expect(screen.queryByRole("img", { name: /safe to drop/u })).toBeNull();
+  });
+
+  it("shows the percentage alone when the evidence is empty", () => {
+    open({ ...UNRAR, dropSafety: 90 });
+    expect(screen.getByRole("img", { name: "90% safe to drop" }).parentElement?.tagName).toBe("DD");
+  });
+
   it("explains an alternative with no names and nothing installed", () => {
     open({ ...CHROME, alternative: makeAlternative({ names: [] }) });
     expect(screen.getByLabelText("No named alternative in the curated list.")).toBeInTheDocument();

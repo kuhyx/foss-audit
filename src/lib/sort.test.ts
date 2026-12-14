@@ -64,7 +64,7 @@ describe("COLUMNS", () => {
   it("renders the cell text of each column", () => {
     const row = (item: Parameters<(typeof COLUMNS)[number]["text"]>[0]): string[] => COLUMNS.map((column) => column.text(item));
     expect(row(CHROME)).toEqual([
-      "google-chrome", "5.2.0-1", "aur", "Non-free", "custom:chrome", "explicit", "", "", "Chromium", "2", "2", "ungoogled-chromium-bin",
+      "google-chrome", "5.2.0-1", "aur", "Non-free", "custom:chrome", "explicit", "", "", "", "Chromium", "2", "2", "ungoogled-chromium-bin",
     ]);
     expect(row(UNRAR).slice(5, 8)).toEqual(["dependency", "", "1"]);
     expect(byId("orphan").text(makeItem({ orphan: true }))).toBe("orphan");
@@ -74,13 +74,15 @@ describe("COLUMNS", () => {
 
   it("keys absent values as undefined", () => {
     const bare = makeItem({ license: "", version: null });
-    for (const id of ["alternative", "fit", "effort", "installed", "version", "license"]) {
+    for (const id of ["alternative", "drop", "fit", "effort", "installed", "version", "license"]) {
       expect(byId(id).sortKey(bare)).toBeUndefined();
     }
-    expect(COLUMNS.map((column) => column.text(bare)).filter((_, index) => index !== 3)).toEqual(["bash", "—", "pacman", "—", "explicit", "", "", "", "", "", ""]);
+    expect(COLUMNS.map((column) => column.text(bare)).filter((_, index) => index !== 3)).toEqual(["bash", "—", "pacman", "—", "explicit", "", "", "", "", "", "", ""]);
     expect(byId("alternative").text(makeItem({ alternative: { ...CHROME.alternative!, names: [] } }))).toBe("");
     expect(byId("effort").sortKey(makeItem({ effortRank: 3 }))).toBe(3);
     expect(byId("fit").sortKey(makeItem({ fitRank: 5 }))).toBe(5);
     expect(byId("fit").text(makeItem({ fitRank: 5 }))).toBe("5");
+    expect(byId("drop").sortKey(makeItem({ dropSafety: 0 }))).toBe(0);
+    expect(byId("drop").text(makeItem({ dropSafety: 85 }))).toBe("85%");
   });
 });

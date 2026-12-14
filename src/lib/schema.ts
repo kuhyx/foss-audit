@@ -79,6 +79,9 @@ export const alternativeSchema = z.object({
 export const itemSchema = z.object({
   alternative: alternativeSchema.nullable(),
   dangling: z.boolean().default(false),
+  // pacman/aur only (drop_safety.py); absent in saved scans that predate it.
+  dropReason: z.string().default(""),
+  dropSafety: z.number().int().min(0).max(100).nullable().default(null),
   // The four rank fields are absent in saved scans that predate them (null / false then).
   effortRank: z.number().int().nullable().default(null),
   explicit: z.boolean(),
