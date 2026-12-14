@@ -82,7 +82,7 @@ Response body:
 | `effortRank` | int \| null | same for `ranking.effort`; 1 = most effort, N = least |
 | `rankReason` | string \| null | `ranking.reasons[id]`; the UI never paints it (aria and Claude prompt only) |
 | `unranked` | boolean | to-replace item that lacks `fitRank` or `effortRank`, or has a blank column: `version` empty or `unknown`, `license` empty, `url` empty or `unknown`, or no curated alternative entry matched (an explicit curated `null` counts as filled: researched, none). `false` for every other item. The UI tolerates a scan file without these four fields (`null`/`false`) |
-| `dropSafety` | int \| null | `pacman`/`aur`: 0-100 guess of how safe a drop is (`drop_safety.py`). `null` for the rest |
+| `dropSafety` | int \| null | 0-100 guess of how safe a drop is (`drop_safety.py`). `null`: pacman lacks it |
 | `dropReason` | string | the evidence behind `dropSafety`, e.g. `last used 2026-03-02 (zsh history); named in ~/.config/i3/config`; `""` when none (UI tolerates its absence) |
 | `removeCommand` | string \| null | only in the saved scan and `POST /api/remove`, not in `GET /api/scan`; e.g. `sudo pacman -Rns google-chrome`; UI only copies it, never runs it. Every scanner sets it: `null` is a bug (a test enforces it) |
 | `removeVia` | string | same as `removeCommand`; why the command has its shape, e.g. `~/src/sufler via torch → nvidia-cudnn-cu13`; `""` when plain (UI schema tolerates its absence) |
