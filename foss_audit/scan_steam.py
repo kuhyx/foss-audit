@@ -29,7 +29,10 @@ COMPAT_TOOLS = STEAM_APPS.parent / "compatibilitytools.d"
 # The client's own trees: the library root and the ~/.steam symlink farm.
 CLIENT_DIRS = (STEAM_APPS.parent, Path.home() / ".steam")
 NO_TOOL_LICENSE = "no license file shipped (proprietary unless curated)"
-ACF_FIELD = re.compile(r'^\s*"(name|appid|buildid|installdir)"\s+"([^"]*)"', re.MULTILINE)
+ACF_FIELD = re.compile(
+    r'^\s*"(name|appid|buildid|installdir|StateFlags|SizeOnDisk|BytesDownloaded)"\s+"([^"]*)"', re.MULTILINE
+)
+FULLY_INSTALLED = 4  # AppState StateFlags bit
 SSA = "LicenseRef-Steam-Subscriber-Agreement"
 # Folders where games collect the licenses of the libraries and fonts they ship.
 BUNDLE_DIR = re.compile(r"(?i)^(licen[cs]es|third[-_ ]?party([-_ ]licen[cs]es)?)$")
@@ -126,6 +129,17 @@ def manifest_files() -> list[Path]:
     return acfs + baks
 
 
+def placeholder(fields: dict[str, str]) -> bool:
+    """A manifest with nothing behind it: not fully installed, 0 bytes on disk, nothing downloaded or
+    downloading. Steam writes one (StateFlags 1026, buildid 0) right after `steam://uninstall`
+    of an app it still lists in libraryfolders.vdf, so the game is gone even though the .acf is back."""
+    flags = fields.get("StateFlags", "")
+    if not flags.isdigit() or int(flags) & FULLY_INSTALLED:
+        return False
+    empty = fields.get("SizeOnDisk", "0") == "0" and fields.get("BytesDownloaded", "0") == "0"
+    return empty and not (STEAM_APPS / "downloading" / fields.get("appid", "-")).exists()
+
+
 def client_item() -> list[Item]:
     """The Steam client itself when its data tree is there (the curated `steam` verdict applies)."""
     found = [d for d in CLIENT_DIRS if d.exists() or d.is_symlink()]
@@ -173,6 +187,7 @@ def scan_steam() -> list[Item]:
         | {"_stem": acf.name.removesuffix(".bak").removesuffix(".acf"), "_bak": str(acf.suffix == ".bak")}
         for acf in manifest_files()
     ]
+    manifests = [m for m in manifests if not placeholder(m)]
     appids = {int(m["appid"]) for m in manifests if m.get("appid", "").isdigit()}
     eulas = eulas_for(appids) if appids else {}
     items = []
