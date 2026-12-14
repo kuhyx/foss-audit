@@ -62,6 +62,9 @@ def _project_score(item: Item, facts: Facts) -> tuple[int, str]:
 
 
 def _cache_score(item: Item, facts: Facts) -> tuple[int, str]:
+    if item.removeCommand is None and item.removeVia:
+        # maven artifacts the Android Gradle Plugin brings: the scan withholds the command.
+        return DEPENDENCY_LIMIT, f"no remove command: {item.removeVia.split(': ', 1)[0]}"
     if item.source in ("pre-commit-cache", "aur-build") or not _edits_project(item):
         projects = _projects(item)
         if not projects:

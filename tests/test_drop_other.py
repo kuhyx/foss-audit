@@ -135,6 +135,13 @@ def test_caches_are_safe_and_manifest_edits_follow_the_project():
     assert drop_other.score(other("project-deps"), facts())[0] == drop_other.CACHE_REFETCHED
 
 
+def test_a_cache_item_the_scan_keeps_has_no_command_and_is_not_safe():
+    why = "kept, comes with the Android Gradle Plugin (drops 2 ~/src projects)"
+    kept = other("maven-cache", removeCommand=None, removeVia=f"{why}: ~/src/a via x")
+    got = drop_other.score(kept, facts())
+    assert got == (drop_other.DEPENDENCY_LIMIT, f"no remove command: {why}")
+
+
 def test_conda_core_and_dependents_are_pinned():
     assert drop_other.score(other("conda", "python [base]"), facts())[0] == 3
     needed = drop_other.score(
