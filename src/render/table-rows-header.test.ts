@@ -17,4 +17,13 @@ describe("buildHeader", () => {
     expect(extra?.getAttribute("aria-label")).toBe("Extra");
     expect(extra?.querySelector(".icon")?.textContent).toBe(GLYPH.name);
   });
+
+  it("names every real column's glyph on hover in one word (textgate allows only that), none for a tipless one", () => {
+    const header = buildHeader(buildHeaderCheckbox());
+    const buttons = [...header.querySelectorAll<HTMLElement>(".th-button")];
+    const real = buttons.filter((button) => button.dataset.column !== "extra");
+    expect(real.length).toBeGreaterThan(0);
+    for (const button of real) expect(button.title).toMatch(/^[A-Za-z-]{1,20}$/u);
+    expect(header.querySelector('[data-column="extra"]')?.hasAttribute("title")).toBe(false);
+  });
 });
