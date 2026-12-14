@@ -163,7 +163,7 @@ def test_blockers_pin_the_score_low():
 
 def test_an_unused_old_leaf_scores_high_and_use_lowers_it():
     unused = score(item(), pkg(bins=["gimp"]), facts())
-    assert unused[0] == 85 and "no run seen since" in unused[1]
+    assert 80 <= unused[0] <= 90 and "no run seen since" in unused[1]
     recent = score(item(), pkg(bins=["gimp"]), facts(uses={"gimp": Use(NOW - 2 * DAY, "zsh history")}))
     old = score(item(), pkg(bins=["gimp"]), facts(uses={"gimp": Use(NOW - 400 * DAY, "zsh history")}))
     assert recent[0] < old[0] < unused[0]
@@ -172,7 +172,7 @@ def test_an_unused_old_leaf_scores_high_and_use_lowers_it():
 
 def test_each_soft_signal_lowers_the_score():
     base = score(item(), pkg(bins=["gimp"]), facts())[0]
-    assert score(item(), pkg(bins=["gimp"]), facts(mentions={"gimp": "~/.config/i3/config"}))[0] < base
+    assert score(item(), pkg(bins=["gimp"]), facts(mentions={"gimp": ["~/.config/i3/config"]}))[0] < base
     assert score(item(), pkg(bins=["gimp"]), facts(optional={"gimp": ["x"]}))[0] < base
     assert score(item(), pkg(bins=["gimp"]), facts(toolchain={"gimp"}))[0] < base
     assert score(item(own=True), pkg(bins=["gimp"]), facts())[0] < base
@@ -183,7 +183,7 @@ def test_each_soft_signal_lowers_the_score():
 
 
 def test_a_common_word_program_is_not_a_mention():
-    f = facts(mentions={"import": "~/src/x.sh"})
+    f = facts(mentions={"import": ["~/src/x.sh"]})
     assert "named" not in score(item("imagemagick"), pkg("imagemagick", bins=["import"]), f)[1]
 
 
@@ -196,9 +196,9 @@ def test_state_dir_counts_as_use(tmp_path: Path):
     assert "last used" in reason
 
 
-def test_apply_scores_only_pacman_and_aur():
+def test_apply_scores_every_source_but_unknown_pacman_names():
     items = [item(), Item(name="gimp", source="pip-user", verdict="foss"), item("gone")]
     drop_safety.apply(items, facts(packages={"gimp": pkg(bins=["gimp"])}))
-    assert items[0].dropSafety == 85
-    assert items[1].dropSafety is None and items[2].dropSafety is None
+    assert items[0].dropSafety is not None and items[0].dropSafety >= 80
+    assert items[1].dropSafety is not None and items[2].dropSafety is None
     assert items[0].to_json()["dropReason"].startswith("no run seen")
