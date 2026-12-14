@@ -16,7 +16,7 @@
       ],
       "fit": "partial",
       "effort": "M",
-      "effortReason": "python-pytorch rejected 2026-11-20: pulls Intel MKL (non-free), removed. Installed CUDA wheels: only testsAndMisc/.venv (py3.13 torch 2.9.1, py3.14 torch 2.10.0, 15 nvidia-*-cu12 each); sufler/tts/.venv already runs torch 2.15.0+cpu, artgate-gen/.venv has no torch or nvidia-*. PyPI: 0.7.1 NVIDIA Proprietary Software; newest 0.8.1 (2025-09-05) same. Pulled in by CUDA torch (artgate-gen, mangatl, sufler/tts); dropping it means a torch without CUDA (see cuda-bindings)",
+      "effortReason": "python-pytorch rejected 2026-11-20: pulls Intel MKL (non-free), removed. No venv holds CUDA wheels (checked 2026-12-14: testsAndMisc/.venv has none now); sufler/tts/.venv already runs torch 2.15.0+cpu, artgate-gen/.venv has no torch or nvidia-*. PyPI: 0.7.1 NVIDIA Proprietary Software; newest 0.8.1 (2025-09-05) same. Pulled in by CUDA torch (artgate-gen, mangatl, sufler/tts); dropping it means a torch without CUDA (see cuda-bindings)",
       "lockIn": "Proprietary NVIDIA runtime library; CPU torch loses the RTX 3090, Vulkan runtimes need a model port, tinygrad needs a rewrite",
       "onlySource": "pip-cache"
     },
@@ -36,7 +36,7 @@
       ],
       "fit": "partial",
       "effort": "M",
-      "effortReason": "python-pytorch rejected 2026-11-20: pulls Intel MKL (non-free), removed. Installed CUDA wheels: only testsAndMisc/.venv (py3.13 torch 2.9.1, py3.14 torch 2.10.0, 15 nvidia-*-cu12 each); sufler/tts/.venv already runs torch 2.15.0+cpu, artgate-gen/.venv has no torch or nvidia-*. PyPI: 0.8.1 NVIDIA Proprietary Software; newest 0.10.0 (2026-09-30) same. Pulled in by CUDA torch (artgate-gen, mangatl, sufler/tts); dropping it means a torch without CUDA (see cuda-bindings)",
+      "effortReason": "python-pytorch rejected 2026-11-20: pulls Intel MKL (non-free), removed. No venv holds CUDA wheels (checked 2026-12-14: testsAndMisc/.venv has none now); sufler/tts/.venv already runs torch 2.15.0+cpu, artgate-gen/.venv has no torch or nvidia-*. PyPI: 0.8.1 NVIDIA Proprietary Software; newest 0.10.0 (2026-09-30) same. Pulled in by CUDA torch (artgate-gen, mangatl, sufler/tts); dropping it means a torch without CUDA (see cuda-bindings)",
       "lockIn": "Proprietary NVIDIA runtime library; CPU torch loses the RTX 3090, Vulkan runtimes need a model port, tinygrad needs a rewrite",
       "picked": "Drop the CUDA wheels and run CPU torch from the venv",
       "onlySource": "pip-cache"
@@ -57,7 +57,7 @@
       ],
       "fit": "partial",
       "effort": "M",
-      "effortReason": "python-pytorch rejected 2026-11-20: pulls Intel MKL (non-free), removed. Installed CUDA wheels: only testsAndMisc/.venv (py3.13 torch 2.9.1, py3.14 torch 2.10.0, 15 nvidia-*-cu12 each); sufler/tts/.venv already runs torch 2.15.0+cpu, artgate-gen/.venv has no torch or nvidia-*. PyPI: 2.28.9 no licence metadata; 2.27.5, 2.27.3 BSD-3-Clause; newest 2.32.6 (2026-11-11) no licence metadata. FOSS: BSD-3-Clause in 2.27.5, 2.27.3. Pulled in by CUDA torch (artgate-gen, mangatl, sufler/tts); dropping it means a torch without CUDA (see cuda-bindings)",
+      "effortReason": "python-pytorch rejected 2026-11-20: pulls Intel MKL (non-free), removed. No venv holds CUDA wheels (checked 2026-12-14: testsAndMisc/.venv has none now); sufler/tts/.venv already runs torch 2.15.0+cpu, artgate-gen/.venv has no torch or nvidia-*. PyPI: 2.28.9 no licence metadata; 2.27.5, 2.27.3 BSD-3-Clause; newest 2.32.6 (2026-11-11) no licence metadata. FOSS: BSD-3-Clause in 2.27.5, 2.27.3. Pulled in by CUDA torch (artgate-gen, mangatl, sufler/tts); dropping it means a torch without CUDA (see cuda-bindings)",
       "lockIn": "Proprietary NVIDIA runtime library; CPU torch loses the RTX 3090, Vulkan runtimes need a model port, tinygrad needs a rewrite",
       "onlySource": "pip-cache"
     },
@@ -77,7 +77,7 @@
       ],
       "fit": "partial",
       "effort": "M",
-      "effortReason": "python-pytorch rejected 2026-11-20: pulls Intel MKL (non-free), removed. Installed CUDA wheels: only testsAndMisc/.venv (py3.13 torch 2.9.1, py3.14 torch 2.10.0, 15 nvidia-*-cu12 each); sufler/tts/.venv already runs torch 2.15.0+cpu, artgate-gen/.venv has no torch or nvidia-*. PyPI: 2.30.7, 2.29.7 no licence metadata; newest 2.32.6 (2026-11-11) same. Pulled in by CUDA torch (artgate-gen, mangatl, sufler/tts); dropping it means a torch without CUDA (see cuda-bindings)",
+      "effortReason": "python-pytorch rejected 2026-11-20: pulls Intel MKL (non-free), removed. No venv holds CUDA wheels (checked 2026-12-14: testsAndMisc/.venv has none now); sufler/tts/.venv already runs torch 2.15.0+cpu, artgate-gen/.venv has no torch or nvidia-*. PyPI: 2.30.7, 2.29.7 no licence metadata; newest 2.32.6 (2026-11-11) same. Pulled in by CUDA torch (artgate-gen, mangatl, sufler/tts); dropping it means a torch without CUDA (see cuda-bindings)",
       "lockIn": "Proprietary NVIDIA runtime library; CPU torch loses the RTX 3090, Vulkan runtimes need a model port, tinygrad needs a rewrite",
       "picked": "Drop the CUDA wheels and run CPU torch from the venv",
       "onlySource": "pip-cache"
@@ -98,7 +98,7 @@
       ],
       "fit": "partial",
       "effort": "M",
-      "effortReason": "python-pytorch rejected 2026-11-20: pulls Intel MKL (non-free), removed. Installed CUDA wheels: only testsAndMisc/.venv (py3.13 torch 2.9.1, py3.14 torch 2.10.0, 15 nvidia-*-cu12 each); sufler/tts/.venv already runs torch 2.15.0+cpu, artgate-gen/.venv has no torch or nvidia-*. PyPI: 13.4.92, 13.0.88 LicenseRef-NVIDIA-Proprietary; 13.3.33 no licence metadata; newest 13.5.37 (2026-11-04) LicenseRef-NVIDIA-Proprietary. Pulled in by CUDA torch (artgate-gen, mangatl, sufler/tts); dropping it means a torch without CUDA (see cuda-bindings)",
+      "effortReason": "python-pytorch rejected 2026-11-20: pulls Intel MKL (non-free), removed. No venv holds CUDA wheels (checked 2026-12-14: testsAndMisc/.venv has none now); sufler/tts/.venv already runs torch 2.15.0+cpu, artgate-gen/.venv has no torch or nvidia-*. PyPI: 13.4.92, 13.0.88 LicenseRef-NVIDIA-Proprietary; 13.3.33 no licence metadata; newest 13.5.37 (2026-11-04) LicenseRef-NVIDIA-Proprietary. Pulled in by CUDA torch (artgate-gen, mangatl, sufler/tts); dropping it means a torch without CUDA (see cuda-bindings)",
       "lockIn": "Proprietary NVIDIA runtime library; CPU torch loses the RTX 3090, Vulkan runtimes need a model port, tinygrad needs a rewrite",
       "picked": "Drop the CUDA wheels and run CPU torch from the venv",
       "onlySource": "pip-cache"
@@ -119,7 +119,7 @@
       ],
       "fit": "partial",
       "effort": "M",
-      "effortReason": "python-pytorch rejected 2026-11-20: pulls Intel MKL (non-free), removed. Installed CUDA wheels: only testsAndMisc/.venv (py3.13 torch 2.9.1, py3.14 torch 2.10.0, 15 nvidia-*-cu12 each); sufler/tts/.venv already runs torch 2.15.0+cpu, artgate-gen/.venv has no torch or nvidia-*. PyPI: 12.8.93 NVIDIA Proprietary Software; newest 12.9.86 (2025-06-05) LicenseRef-NVIDIA-Proprietary. Pulled in by CUDA torch (artgate-gen, mangatl, sufler/tts); dropping it means a torch without CUDA (see cuda-bindings)",
+      "effortReason": "python-pytorch rejected 2026-11-20: pulls Intel MKL (non-free), removed. No venv holds CUDA wheels (checked 2026-12-14: testsAndMisc/.venv has none now); sufler/tts/.venv already runs torch 2.15.0+cpu, artgate-gen/.venv has no torch or nvidia-*. PyPI: 12.8.93 NVIDIA Proprietary Software; newest 12.9.86 (2025-06-05) LicenseRef-NVIDIA-Proprietary. Pulled in by CUDA torch (artgate-gen, mangatl, sufler/tts); dropping it means a torch without CUDA (see cuda-bindings)",
       "lockIn": "Proprietary NVIDIA runtime library; CPU torch loses the RTX 3090, Vulkan runtimes need a model port, tinygrad needs a rewrite",
       "onlySource": "pip-cache"
     },
@@ -139,7 +139,7 @@
       ],
       "fit": "partial",
       "effort": "M",
-      "effortReason": "python-pytorch rejected 2026-11-20: pulls Intel MKL (non-free), removed. Installed CUDA wheels: only testsAndMisc/.venv (py3.13 torch 2.9.1, py3.14 torch 2.10.0, 15 nvidia-*-cu12 each); sufler/tts/.venv already runs torch 2.15.0+cpu, artgate-gen/.venv has no torch or nvidia-*. PyPI: 3.4.5 no licence metadata; newest 3.8.0 (2026-09-22) same. Pulled in by CUDA torch (artgate-gen, mangatl, sufler/tts); dropping it means a torch without CUDA (see cuda-bindings)",
+      "effortReason": "python-pytorch rejected 2026-11-20: pulls Intel MKL (non-free), removed. No venv holds CUDA wheels (checked 2026-12-14: testsAndMisc/.venv has none now); sufler/tts/.venv already runs torch 2.15.0+cpu, artgate-gen/.venv has no torch or nvidia-*. PyPI: 3.4.5 no licence metadata; newest 3.8.0 (2026-09-22) same. Pulled in by CUDA torch (artgate-gen, mangatl, sufler/tts); dropping it means a torch without CUDA (see cuda-bindings)",
       "lockIn": "Proprietary NVIDIA runtime library; CPU torch loses the RTX 3090, Vulkan runtimes need a model port, tinygrad needs a rewrite",
       "onlySource": "pip-cache"
     }

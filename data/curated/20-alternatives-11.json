@@ -1,0 +1,50 @@
+{
+  "alternatives": {
+    "OpenMVS": {
+      "names": [
+        "Rebuild OpenMVS 2.4.0 from ~/.cache/remont-build/openMVS with DELAUNAY_MAXFLOW_IBFS commented out in libs/MVS/SceneReconstruct.cpp and IBFS dropped from libs/Math/CMakeLists.txt: ReconstructMesh then uses the Boost Graph boykov_kolmogorov max-flow already in the same file (BSL-1.0); same tools and formats, meshing a little slower (fit drop-in, effort S)",
+        "gpu-mvs (kuhyx/gpu-mvs, MIT, Vulkan PatchMatch on NVK, already remont's dense step) grows meshing and texturing so remont needs no OpenMVS at all: the repo's stated purpose (fit good, effort L)",
+        "Open3D (isl-org/Open3D MIT, pushed 2026-12-13) Poisson meshing of gpu-mvs' fused.ply plus mvs-texturing (nmoehrle/mvs-texturing BSD-3-Clause, pushed 2026-03-11) for the textures (fit partial, effort M)"
+      ],
+      "candidates": [
+        "gpu-mvs"
+      ],
+      "fit": "drop-in",
+      "effort": "S",
+      "effortReason": "Only ReconstructMesh holds non-free code (IBFS, 'research purposes only'); DensifyPointCloud, TextureMesh and the Interface* tools are AGPL-3.0 + BSD/MPL parts. remont's scripts/reconstruct.sh already runs gpu-mvs for the dense cloud (OpenMVS DensifyPointCloud only as fallback) and OpenMVS for mesh and texture. A rebuild is one #define and ~10 min of make (checked 2026-12-14)",
+      "lockIn": "None: AGPL source and the open .mvs format; reconstruct.sh finds the tools through $OPENMVS",
+      "onlySource": "local-bin"
+    },
+    "introlab3it/rtabmap": {
+      "names": [
+        "remont's own photo pass (PhotoPassActivity + StillCamera on Camera2, no ARCore) -> COLMAP through pycolmap 4.2.1 (colmap/colmap new BSD, pushed 2026-12-14) -> gpu-mvs (MIT) -> mesh: already scripts/reconstruct.sh; you lose RTAB-Map's live map and loop closure on the phone (fit good, effort S)",
+        "RTAB-Map desktop built from source (BSD-3-Clause) without OPENCV_ENABLE_NONFREE, fed by a Kinect v2 through libfreenect2 (Apache-2.0, already in ~/.local/opt/freenect2): live RGB-D mapping with no ARCore or Tango; no AUR package, so a local PKGBUILD (fit good, effort M)",
+        "OpenVINS (rpng/open_vins GPL-3.0, pushed 2025-11-30) for visual-inertial poses from the phone's Camera2 + IMU, depth from gpu-mvs afterwards: no upstream Android port (fit partial, effort XL)"
+      ],
+      "candidates": [
+        "gpu-mvs",
+        "pycolmap"
+      ],
+      "fit": "good",
+      "effort": "S",
+      "effortReason": "remont used the android30 image only to build RTAB-Map's Android APK (README '3D scan with RTAB-Map'); that APK needs ARCore or Tango, both closed, so no free build of it exists. noble (4.6 GB) is a desktop RTAB-Map with OpenCV nonfree. The free photo pipeline is already in remont and running (checked 2026-12-14)",
+      "lockIn": "Scans already saved as RTAB-Map .db stay readable by a free desktop rtabmap build; nothing else depends on the images",
+      "onlySource": "docker"
+    },
+    "com.google.ar:core": {
+      "names": [
+        "Drop ScanActivity/ArPlanActivity (ArCore.kt, DepthIntegrator.kt, ScanGl.kt) and use remont's PhotoPassActivity (Camera2, no GMS) + COLMAP (pycolmap, new BSD) + gpu-mvs (MIT) for the room model, and take the floor plan from that mesh on the desktop: you lose the live depth preview and on-phone corner taps (fit partial, effort M)",
+        "Own visual-inertial tracking on the phone: Camera2 + SensorManager IMU into OpenVINS (GPL-3.0, pushed 2025-11-30) through the NDK for live poses, depth from gpu-mvs afterwards (fit good, effort XL)"
+      ],
+      "candidates": [
+        "gpu-mvs",
+        "pycolmap"
+      ],
+      "fit": "partial",
+      "effort": "M",
+      "effortReason": "Only remont pulls it (android/app/build.gradle.kts:139, 'optional' in the manifest). Five main files and their tests use com.google.ar.core; the photo pass beside them already works without it. No free library gives monocular depth-from-motion on a Pixel 6a (checked 2026-12-14)",
+      "lockIn": "Needs Google Play Services for AR (closed) on the phone; Session/Frame/depth/anchor APIs have no free stand-in, and Google may discontinue them at any time (Google APIs ToS 8a)",
+      "onlySource": "maven-cache"
+    }
+  }
+}
