@@ -11,6 +11,7 @@ import { encodeState } from "../lib/url-state.ts";
 import { refresh } from "./scan.ts";
 import { bannerKey } from "./selectors.ts";
 import { store } from "./store.ts";
+import { dismissRemoval as dismissRun, startRemoval } from "./uninstall.ts";
 
 export interface NavigateOptions {
   readonly push?: boolean;
@@ -86,4 +87,15 @@ export function dismissBanner(): void {
 
 export function rescan(): void {
   refresh();
+}
+
+/**
+Runs the remove commands of `ids` on this machine now (kuhy's confirmed click).
+*/
+export function removeNow(ids: readonly string[]): void {
+  void startRemoval(ids);
+}
+
+export function dismissRemoval(): void {
+  dismissRun();
 }

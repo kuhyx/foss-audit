@@ -1,12 +1,14 @@
-import "./selection-bar.ts";
 import { clearSelection, setFilter, setRowsChecked } from "../client/actions.ts";
-import { resetStore } from "../client/store.ts";
+import { resetStore, store } from "../client/store.ts";
+import { resetRemoval } from "../client/uninstall.ts";
 import { DEFAULT_FILTER } from "../lib/filter.ts";
 import { buildRemoveScript } from "../lib/remove-script.ts";
 import { buildSelectionPrompt } from "../lib/selection-prompt.ts";
 import { CHROME, makeItem } from "../test/fixtures.ts";
 import { postedIds, stubRemove } from "../test/remove-stub.ts";
+import { respond } from "../test/route.ts";
 import { click, find, mount, paintedWords, showTable } from "../test/table-setup.ts";
+import { ARM_MS } from "./selection-bar.ts";
 
 const BASH = makeItem();
 
@@ -102,5 +104,73 @@ describe("selection-bar", () => {
       expect(copy(bar, "Copy remove commands").nextElementSibling?.getAttribute('aria-label')).toBe('Could not load the remove commands');
     });
     expect(writeText).not.toHaveBeenCalled();
+  });
+});
+
+describe("selection-bar run button", () => {
+  function run(bar: ParentNode): HTMLButtonElement {
+    return find<HTMLButtonElement>(bar, ".run-remove");
+  }
+
+  function stubUninstall(): ReturnType<typeof vi.fn<typeof fetch>> {
+    const mock = vi.fn<typeof fetch>(async () =>
+      respond({ job: { current: null, done: 0, finishedAt: null, results: [], running: true, startedAt: "s", total: 2 } }, 202),
+    );
+    vi.stubGlobal("fetch", mock);
+    return mock;
+  }
+
+  afterEach(() => {
+    resetRemoval();
+    vi.useRealTimers();
+  });
+
+  it("needs a second click to run, then posts exactly the checked ids", async () => {
+    const mock = stubUninstall();
+    const bar = mount("selection-bar");
+    setRowsChecked([CHROME.id, BASH.id], true);
+    expect(run(bar).textContent).toBe("🗑 ▶");
+    expect(run(bar).title).toBe("Remove");
+    expect(run(bar).getAttribute("aria-label")).toBe("Remove 2 selected items now: runs their remove commands on this machine");
+    click(run(bar));
+    expect(mock).not.toHaveBeenCalled();
+    expect(run(bar).textContent).toBe("✓ 🗑");
+    expect(run(bar).title).toBe("Confirm");
+    expect(run(bar).classList.contains("armed")).toBe(true);
+    expect(paintedWords(bar)).toEqual([]);
+    click(run(bar));
+    await vi.waitFor(() => {
+      expect(mock).toHaveBeenCalledOnce();
+    });
+    const [url, init] = mock.mock.calls[0] ?? [];
+    expect(url).toBe("/api/uninstall");
+    expect(JSON.parse(init?.body as string)).toEqual({ ids: [CHROME.id, BASH.id] });
+    await vi.waitFor(() => {
+      expect(run(bar).disabled).toBe(true);
+    });
+    expect(run(bar).classList.contains("armed")).toBe(false);
+  });
+
+  it("disarms after ARM_MS and when the selection changes", () => {
+    vi.useFakeTimers();
+    const mock = stubUninstall();
+    const bar = mount("selection-bar");
+    setRowsChecked([CHROME.id], true);
+    click(run(bar));
+    vi.advanceTimersByTime(ARM_MS);
+    expect(run(bar).textContent).toBe("🗑 ▶");
+    click(run(bar));
+    setRowsChecked([BASH.id], true);
+    expect(run(bar).textContent).toBe("🗑 ▶");
+    expect(mock).not.toHaveBeenCalled();
+  });
+
+  it("is off while a run goes", () => {
+    const bar = mount("selection-bar");
+    setRowsChecked([CHROME.id], true);
+    store.set({ removal: { job: { current: null, done: 0, finishedAt: null, results: [], running: true, startedAt: "s", total: 1 }, kind: "job" } });
+    expect(run(bar).disabled).toBe(true);
+    store.set({ removal: null });
+    expect(run(bar).disabled).toBe(false);
   });
 });

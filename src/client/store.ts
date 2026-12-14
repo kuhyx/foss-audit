@@ -7,7 +7,7 @@
  * take derived data from selectors.ts. An element renders only while its
  * view is active and owns exactly the DOM listed in the contract.
  */
-import type { Scan, ScanProgress } from "../lib/schema.ts";
+import type { RemovalJob, Scan, ScanProgress } from "../lib/schema.ts";
 import type { SelectionState } from "../lib/selection.ts";
 import type { UrlState } from "../lib/url-state.ts";
 
@@ -24,10 +24,14 @@ export type ScanState =
       readonly scan: Scan;
     };
 
+// The removal run shown under the selection bar: its job, or why it could not start.
+export type RemovalState = { readonly job: RemovalJob; readonly kind: "job" } | { readonly kind: "error"; readonly message: string };
+
 export interface AppState {
   readonly dismissedErrorKey: null | string;
   readonly helpOpen: boolean;
   readonly progress: null | ScanProgress;
+  readonly removal: null | RemovalState;
   readonly scan: ScanState;
   readonly selection: SelectionState;
   readonly url: UrlState;
@@ -46,6 +50,7 @@ export function initialState(): AppState {
     dismissedErrorKey: null,
     helpOpen: false,
     progress: null,
+    removal: null,
     scan: { kind: "loading" },
     selection: EMPTY_SELECTION,
     url: DEFAULT_STATE,

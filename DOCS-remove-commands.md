@@ -1,7 +1,7 @@
 # Remove commands for cached packages
 
-How `Item.removeCommand` and `removeVia` are built for the `*-cache` sources
-(see `DOCS-api-contract.md`). The UI only copies them, never runs them.
+This doc shows how the scan builds `Item.removeCommand` and `removeVia` for each `*-cache` source.
+The UI shows them, and `POST /api/uninstall` can run them.
 
 `maven-cache` `removeCommand` removes the artifact for good, because deleting only the cache lets
 the next build download it again (`scan_cache_maven_decl/_catalog/_graph/_remove.py`). Declarations

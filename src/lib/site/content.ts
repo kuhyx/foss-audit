@@ -95,7 +95,7 @@ const home: Page = {
     },
     {
       kind: "paragraph",
-      text: "The explorer is a local app: a stdlib-only Python scanner API plus a static Astro site built from custom elements, both bound to localhost. The live scan takes about 1.5 seconds and the UI never runs commands itself; removal commands are copied to the clipboard.",
+      text: "The explorer is a local app: a stdlib-only Python scanner API plus a static Astro site built from custom elements, both bound to localhost. The live scan takes about 1.5 seconds and removal commands are copied to the clipboard, or run by the backend after a confirmed click on the checked rows.",
     },
     { kind: "heading", text: "Run it" },
     { code: "./run.sh                      # API on 127.0.0.1:5191, UI on 127.0.0.1:5190\n./run.sh --install-launcher   # adds \"FOSS audit\" to dmenu/rofi", kind: "code", lang: "bash" },

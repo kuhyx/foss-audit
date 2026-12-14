@@ -2,7 +2,7 @@ import type { AppState } from "../client/store.ts";
 import type { RemovableItem } from "../lib/schema.ts";
 import type { CopyButton } from "./copy-button.ts";
 
-import { clearSelection } from "../client/actions.ts";
+import { clearSelection, removeNow } from "../client/actions.ts";
 import { withRemoves } from "../client/remove-api.ts";
 import { selectCheckedItems } from "../client/selectors.ts";
 import { define, hasChanged, StoreElement } from "../client/store-element.ts";
@@ -16,11 +16,18 @@ import "./copy-button.ts";
 
 const PROMPT_LABEL = "Copy Claude prompt: one per selected item";
 const SCRIPT_LABEL = "Copy remove commands: a shell script for every selected item (not run)";
+// The first click only arms the run button; a second click within ARM_MS runs it.
+export const ARM_MS = 5000;
 
 interface Bar {
   readonly count: Text;
   readonly prompt: CopyButton;
+  readonly run: HTMLButtonElement;
   readonly script: CopyButton;
+}
+
+function isRunning(state: AppState): boolean {
+  return state.removal?.kind === "job" && state.removal.job.running;
 }
 
 function checkedWithRemoves(): Promise<RemovableItem[]> {
@@ -36,7 +43,41 @@ function copyButton(label: string, build: () => Promise<string>): CopyButton {
 }
 
 export class SelectionBar extends StoreElement {
+  #armed: ReturnType<typeof setTimeout> | undefined;
   #bar: Bar | null = null;
+
+  #disarm(): void {
+    clearTimeout(this.#armed);
+    this.#armed = undefined;
+    if (this.#bar !== null) this.#paintRun(this.#bar, store.getState());
+  }
+
+  // Idle: "🗑 ▶" (Remove); armed: "✓ 🗑" (Confirm), warning-coloured; off while a run goes.
+  #paintRun(bar: Bar, state: AppState): void {
+    const count = numberFormat.format(selectCheckedItems(state).length);
+    const isArmed = this.#armed !== undefined;
+    bar.run.textContent = isArmed ? `${GLYPH.yes} ${GLYPH.remove}` : `${GLYPH.remove} ${GLYPH.run}`;
+    bar.run.title = isArmed ? "Confirm" : "Remove";
+    bar.run.setAttribute(
+      "aria-label",
+      isArmed ? `Confirm: remove ${count} selected items now` : `Remove ${count} selected items now: runs their remove commands on this machine`,
+    );
+    bar.run.classList.toggle("armed", isArmed);
+    bar.run.disabled = isRunning(state);
+  }
+
+  #runClicked(): void {
+    if (this.#armed === undefined) {
+      this.#armed = setTimeout(() => {
+        this.#disarm();
+      }, ARM_MS);
+      if (this.#bar !== null) this.#paintRun(this.#bar, store.getState());
+      return;
+    }
+    const ids = selectCheckedItems(store.getState()).map((item) => item.id);
+    this.#disarm();
+    removeNow(ids);
+  }
 
   #build(): Bar {
     const count = document.createTextNode("");
@@ -46,13 +87,27 @@ export class SelectionBar extends StoreElement {
     });
     const prompt = copyButton(PROMPT_LABEL, async () => buildSelectionPrompt(await checkedWithRemoves()));
     const script = copyButton(SCRIPT_LABEL, async () => buildRemoveScript(await checkedWithRemoves()));
+    const run = html("button", { class: "btn run-remove", type: "button" });
+    run.addEventListener("click", () => {
+      this.#runClicked();
+    });
     this.replaceChildren(
-      html("section", { "aria-label": "Selection", class: "selection-bar" }, html("span", { class: "selection-count" }, count), clear, prompt, script),
+      html(
+        "section",
+        { "aria-label": "Selection", class: "selection-bar" },
+        html("span", { class: "selection-count" }, count),
+        clear,
+        prompt,
+        script,
+        run,
+      ),
     );
-    return { count, prompt, script };
+    return { count, prompt, run, script };
   }
 
   protected override teardown(): void {
+    clearTimeout(this.#armed);
+    this.#armed = undefined;
     this.#bar = null;
     super.teardown();
   }
@@ -63,9 +118,16 @@ export class SelectionBar extends StoreElement {
       if (this.#bar !== null) this.teardown();
       return;
     }
-    if (this.#bar !== null && !hasChanged(state, previous, selectCheckedItems)) return;
+    const isSelectionSame = this.#bar !== null && !hasChanged(state, previous, selectCheckedItems);
+    if (isSelectionSame && !hasChanged(state, previous, isRunning)) return;
+    // A changed selection disarms: the confirm click must be for what was armed.
+    if (!isSelectionSame) {
+      clearTimeout(this.#armed);
+      this.#armed = undefined;
+    }
     const bar = this.#bar ?? this.#build();
     this.#bar = bar;
+    this.#paintRun(bar, state);
     const count = numberFormat.format(checked.length);
     bar.count.data = count;
     // The count is painted once, in .selection-count; the buttons are glyphs.

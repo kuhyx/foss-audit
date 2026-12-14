@@ -59,7 +59,8 @@ The `Rescan` button runs the scan once more.
 - It shows such an item when you have its FOSS twin installed.
 - Each row holds a command that drops that item.
 - You can copy that command with one click.
-- The UI never runs a command by its own hand.
+- The UI runs no command from this view.
+- In the table, you can tick rows and run their commands with 🗑 ▶ ✓.
 
 ## Three more docs hold the rest
 

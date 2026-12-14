@@ -10,6 +10,7 @@ Read side: `src/client/store.ts` (`AppState`), `src/client/selectors.ts`
 | --- | --- |
 | `scan` | `loading`, `error`, or `ready` (`scan`, `refreshing`, `refreshError`) |
 | `progress` | latest `/api/scan/progress` reply or null |
+| `removal` | the run of `POST /api/uninstall`, or why it could not start |
 | `url` | `view`, `filter`, `sort`, `selected` (mirrors the query string) |
 | `selection` | checked ids and the shift-click anchor (memory only) |
 | `helpOpen` | the `?` sheet |
@@ -63,7 +64,8 @@ Remove commands: `src/client/remove-api.ts` (`withRemove(s)`,
 | shell (`src/client/shell.ts`, markup in `pages/index.astro`) | `#home`, `#app-msg`, `header.topbar` (`.scan-meta`, `input.search`, Rescan), `nav.tabs > button.tab > .tab-count`, `.view[data-view]` |
 | `<summary-view>` | `.summary`, `.tiles .tile .tile-value`, `.chart svg` (via `src/render/source-chart.ts`) |
 | `<filter-bar>` | `.filters`, `.chips[aria-label="Verdict"] .chip`, `.result-count strong`, a "Reset" button |
-| `<selection-bar>` | `.selection-bar` with `.selection-count` and buttons starting "Copy"; only while ids are checked |
+| `<selection-bar>` | `.selection-bar` with `.selection-count`, the copy buttons and `.run-remove`; only while ids are checked |
+| `<removal-status>` | `.removal-status` while `removal` is set: the bar, the counts, each failed step |
 | `<items-table>` | `.table-scroll`, `.th-button`, `.tr.row[data-id]` (`aria-rowindex` = index + 2), `input.check`, `input[aria-label="Select all shown"]`, `.table-empty` |
 | `<easy-wins>` | `.wins .win`, `.table-empty` |
 | `<detail-panel>` | `.panel`, inside `.body` beside `main.content` |
@@ -71,3 +73,12 @@ Remove commands: `src/client/remove-api.ts` (`withRemove(s)`,
 | `<error-banner>` | `.banner[role=alert]` |
 | `<scan-progress variant="header\|loading">` | `p.scan-live` or `.scan-live-loading` |
 | `<copy-button>` (done) | `span.copy > [code.command] + button.btn + span.copy-status`. Attributes `command`, `button-text`, `label`, `show-text="false"`; or set the async `build` property (text made on click). Neither: "No remove command". |
+
+## The run button needs two clicks
+
+- `.run-remove` shows 🗑 ▶, and one click arms it as ✓ 🗑 for a short while.
+- The second click calls `removeNow(ids)`.
+- `dismissRemoval` hides the end state.
+- `src/client/uninstall.ts` asks `GET /api/uninstall` for news while a run goes.
+- When the run ends, it clears the check from each gone row.
+- Then it loads the scan once more.

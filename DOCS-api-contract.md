@@ -37,6 +37,25 @@ result the reply is `{}`. A body that is not JSON of that shape, or is over 16 M
 The UI asks only for the item it shows or the items a copy button acts on, and drops its cache when
 `generatedAt` changes.
 
+## `POST /api/uninstall`, `GET /api/uninstall`
+
+- `POST` with `{"ids": [...]}` runs the `removeCommand` of each `id`.
+- The server reads each command from its own scan, not from the page.
+- It sends back `202 {"job": Job}` at once, and the job runs on its own.
+- The page must send `Content-Type: application/json` from a `localhost` `Origin`.
+- Else the server sends `403`, so no web site can start a run.
+- A run in flight, or the `--scan-file` mode, gets `409`.
+- `bash -c` runs each step in `$HOME`, with no `stdin`.
+- Tools that ask first get their yes flag, like `--noconfirm` or `-y`.
+- The server skips a step that needs a hand, like `${EDITOR}` or `steam://`.
+- All `pacman -Rns` names share one `pacman` call.
+- If that call fails, each name gets its own call, in rounds.
+- One failed step does not stop the rest.
+- When the run ends, the server starts a fresh scan.
+- `GET` sends back `{"job": Job | null}` for the last run.
+- `Job` holds `running`, `total`, `done`, `current`, `startedAt`, `finishedAt` and `results`.
+- Each of the `results` holds `id`, `ok`, `command` and `output`.
+
 Started with `--scan-file PATH` (`python3 -m foss_audit.server --scan-file
 /tmp/fa_scan.json`, or `./run.sh --scan-file PATH`), the backend never scans:
 it serves that saved `python -m foss_audit.scan` output, loaded once at startup
@@ -84,7 +103,7 @@ Response body:
 | `unranked` | boolean | to-replace item that lacks `fitRank` or `effortRank`, or has a blank column: `version` empty or `unknown`, `license` empty, `url` empty or `unknown`, or no curated alternative entry matched (an explicit curated `null` counts as filled: researched, none). `false` for every other item. The UI tolerates a scan file without these four fields (`null`/`false`) |
 | `dropSafety` | int \| null | 0-100 guess of how safe a drop is (`drop_safety.py`). `null`: pacman lacks it |
 | `dropReason` | string | the evidence behind `dropSafety`, e.g. `last used 2026-03-02 (zsh history); named in ~/.config/i3/config`; `""` when none (UI tolerates its absence) |
-| `removeCommand` | string \| null | only in the saved scan and `POST /api/remove`, not in `GET /api/scan`; e.g. `sudo pacman -Rns google-chrome`; UI only copies it, never runs it. Every scanner sets it: `null` is a bug (a test enforces it) |
+| `removeCommand` | string \| null | in the saved scan and `POST /api/remove`, not in `GET /api/scan`; a `null` is a bug |
 | `removeVia` | string | same as `removeCommand`; why the command has its shape, e.g. `~/src/sufler via torch → nvidia-cudnn-cu13`; `""` when plain (UI schema tolerates its absence) |
 
 `Source` = `"pacman" | "aur" | "pip-user" | "pipx" | "uv-tool" | "npm-global" | "cargo" | "flatpak" | "appimage" | "opt" | "local-bin" | "conda" | "steam" | "wine" | "waydroid" | "unowned" | "app-home" | "toolchain" | "desktop" | "docker" | "user-app" | "maven-cache" | "pub-cache" | "npm-cache" | "cargo-cache" | "pip-cache" | "nuget-cache" | "hf-models" | "browser-cache"`
