@@ -1,5 +1,5 @@
 import { CHROME, makeItem, OWN_SCRIPT, STEAM_GAME, UNRAR } from "../test/fixtures.ts";
-import { buildRemoveScript } from "./remove-script.ts";
+import { buildRemoveScript, VIA_LIMIT } from "./remove-script.ts";
 
 function body(script: string): string[] {
   return script.split("\n").filter((line) => line !== "" && !line.startsWith("#!") && !line.startsWith("# foss-audit") && !line.startsWith("# Review"));
@@ -73,6 +73,12 @@ describe("buildRemoveScript", () => {
       "# steam:Some Game: Steam client",
       "steam steam://uninstall/1",
     ]);
+  });
+
+  it("cuts a long removeVia comment to VIA_LIMIT characters", () => {
+    const long = { ...UNRAR, removeVia: "x".repeat(5000) };
+    const [comment] = body(buildRemoveScript([long]));
+    expect(comment).toBe(`# pacman:unrar: ${"x".repeat(VIA_LIMIT - 1)}…`);
   });
 
   it("pluralises the header", () => {

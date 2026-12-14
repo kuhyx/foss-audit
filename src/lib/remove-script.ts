@@ -47,8 +47,17 @@ function splitMergeable(command: string): null | { arg: string; prefix: string }
   return null;
 }
 
+/**
+A comment's length cap. Some removeVia list every chain through 29 projects (over 18,000
+characters); 642 of them made a 1.7 MB script that froze the terminal it was pasted into.
+The detail panel still shows the whole chain.
+*/
+export const VIA_LIMIT = 200;
+
 function viaComment(item: RemovableItem): string[] {
-  return item.removeVia === "" ? [] : [`# ${item.id}: ${item.removeVia}`];
+  if (item.removeVia === "") return [];
+  const via = item.removeVia.length > VIA_LIMIT ? `${item.removeVia.slice(0, VIA_LIMIT - 1)}…` : item.removeVia;
+  return [`# ${item.id}: ${via}`];
 }
 
 /**
