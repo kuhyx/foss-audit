@@ -7,6 +7,7 @@
         "Open3D (isl-org/Open3D MIT, pushed 2026-12-13) Poisson meshing of gpu-mvs' fused.ply plus mvs-texturing (nmoehrle/mvs-texturing BSD-3-Clause, pushed 2026-03-11) for the textures (fit partial, effort M)"
       ],
       "candidates": [
+        "openmvs",
         "gpu-mvs"
       ],
       "fit": "drop-in",
@@ -27,7 +28,7 @@
       ],
       "fit": "good",
       "effort": "S",
-      "effortReason": "remont used the android30 image only to build RTAB-Map's Android APK (README '3D scan with RTAB-Map'); that APK needs ARCore or Tango, both closed, so no free build of it exists. noble (4.6 GB) is a desktop RTAB-Map with OpenCV nonfree. The free photo pipeline is already in remont and running (checked 2026-12-14)",
+      "effortReason": "remont used the android30 image only to build RTAB-Map's Android APK (README '3D scan with RTAB-Map'); that APK needs ARCore or Tango, both closed, so no free build of it exists. noble (4.6 GB) is a desktop RTAB-Map with OpenCV nonfree. The free photo pipeline is already in remont and running (checked 2026-12-14). 2026-12-14: done with the first option (kuhy's pick): both images removed (docker rmi), the photo pass + pycolmap + gpu-mvs path is what remont's reconstruct.sh runs; ban rule added (record only).",
       "lockIn": "Scans already saved as RTAB-Map .db stay readable by a free desktop rtabmap build; nothing else depends on the images",
       "onlySource": "docker"
     },
@@ -42,7 +43,7 @@
       ],
       "fit": "partial",
       "effort": "M",
-      "effortReason": "Only remont pulls it (android/app/build.gradle.kts:139, 'optional' in the manifest). Five main files and their tests use com.google.ar.core; the photo pass beside them already works without it. No free library gives monocular depth-from-motion on a Pixel 6a (checked 2026-12-14)",
+      "effortReason": "Only remont pulls it (android/app/build.gradle.kts:139, 'optional' in the manifest). Five main files and their tests use com.google.ar.core; the photo pass beside them already works without it. No free library gives monocular depth-from-motion on a Pixel 6a (checked 2026-12-14). 2026-12-14: kuhy picked the second option (own tracking: Camera2 + IMU into OpenVINS, ROS-free ov_msckf build, through the NDK). Not built yet: ARCore stays in build.gradle.kts until the own tracker runs on the Pixel, then it is banned.",
       "lockIn": "Needs Google Play Services for AR (closed) on the phone; Session/Frame/depth/anchor APIs have no free stand-in, and Google may discontinue them at any time (Google APIs ToS 8a)",
       "onlySource": "maven-cache"
     }

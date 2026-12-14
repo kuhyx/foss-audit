@@ -101,6 +101,14 @@
         "version": "2.4.0"
       }
     ],
+    "openmvs": [
+      "foss",
+      "~/.local/opt/openmvs: the same OpenMVS 2.4.0 (5811720) rebuilt on 2026-12-14 with DELAUNAY_MAXFLOW_IBFS commented out in libs/MVS/SceneReconstruct.cpp and libs/Math/IBFS left out of libs/Math/CMakeLists.txt; nm finds 0 IBFS symbols in ReconstructMesh and lib/OpenMVS/*.a (the old ~/.local/bin/OpenMVS build: 19) and Boost's boykov_kolmogorov max-flow (BSL-1.0) in its place. Ships the upstream LICENSE (AGPL-3.0) and COPYRIGHT.md; of the third parties COPYRIGHT.md lists only IBFS ('research purposes only') is not free and it is not built in; the rest are BSL-1.0, MPL-2.0, BSD, GPL/LGPL (CGAL) and public domain. No CUDA (ldd)",
+      {
+        "homepage": "https://github.com/cdcseacave/openMVS",
+        "version": "2.4.0"
+      }
+    ],
     "introlab3it/rtabmap": [
       "foss-partial",
       "RTAB-Map itself is BSD-3-Clause (introlab/rtabmap LICENSE, last push 2026-12-14) and the noble image is Ubuntu 24.04 + ROS jazzy, but both images build OpenCV 4.6 with -DOPENCV_ENABLE_NONFREE=ON (patented SURF), and android30 bundles TangoSDK_Ikariotikos_Java.jar + tango_client_api (no licence shipped, Google), ARCore 1.18 (core-1.18.0-api.jar, ARCore Additional Terms) and the Android SDK under android-sdk-license (docker history and image files, checked 2026-12-14). Pulled by remont to build RTAB-Map's Android APK",
