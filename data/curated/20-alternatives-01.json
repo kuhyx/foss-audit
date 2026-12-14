@@ -166,12 +166,14 @@
     },
     "cuda-bindings": {
       "names": [
+        "gpu-mvs (kuhyx/gpu-mvs, MIT, Vulkan on Mesa NVK, no CUDA): the dense 3D step these cu128 wheels were fetched for (remont's VGGT trial, 2026-12-13) already runs there with COLMAP poses; VGGT itself is non-free anyway (VGGT License, weights cc-by-nc-4.0) (fit partial, effort M)",
         "Drop the CUDA wheels and run CPU torch from the venv (BSD-3-Clause; fit partial, effort S): the PyPI CPU wheel still statically links Intel MKL, so the code is still non-free; nothing is installed system-wide",
         "PyTorch built with BLAS=OpenBLAS (OpenBLAS BSD-3-Clause) via a custom build (fit good, effort L): the only fully free torch",
         "Vulkan runtimes: stable-diffusion.cpp (MIT), ncnn (BSD-3-Clause), chatterbox ONNX/ggml (MIT)",
         "tinygrad NV backend with Mesa NAK compiler (MIT)"
       ],
       "candidates": [
+        "gpu-mvs",
         "python-pytorch",
         "stable-diffusion.cpp-vulkan-bin",
         "stable-diffusion.cpp-vulkan-git",
@@ -180,18 +182,20 @@
       ],
       "fit": "partial",
       "effort": "M",
-      "effortReason": "python-pytorch rejected 2026-11-20: pulls Intel MKL (non-free), removed. Installed CUDA wheels: only testsAndMisc/.venv (py3.13 torch 2.9.1, py3.14 torch 2.10.0, 15 nvidia-*-cu12 each); sufler/tts/.venv already runs torch 2.15.0+cpu, artgate-gen/.venv has no torch or nvidia-*. Pulled in by CUDA torch. cuda-bindings is Apache-2.0 from 13.4.1 / 12.9.8 (NVIDIA/cuda-python PR #2293); sufler/tts locks 13.4.4. Only stale cached 13.3.1, 13.2.0, 12.9.7, 12.9.4 are non-free. Dropping it means a torch without CUDA: CPU torch is an index/venv switch per repo; Vulkan runtimes need a model port",
+      "effortReason": "python-pytorch rejected 2026-11-20: pulls Intel MKL (non-free), removed. No venv holds CUDA wheels (checked 2026-12-14: testsAndMisc/.venv has none now); sufler/tts/.venv already runs torch 2.15.0+cpu, artgate-gen/.venv has no torch or nvidia-*. Pulled in by CUDA torch. cuda-bindings is Apache-2.0 from 13.4.1 / 12.9.8 (NVIDIA/cuda-python PR #2293); sufler/tts locks 13.4.4. Only stale cached 13.3.1, 13.2.0, 12.9.7, 12.9.4 are non-free. Dropping it means a torch without CUDA: CPU torch is an index/venv switch per repo; Vulkan runtimes need a model port This cu128 set came from remont's VGGT trial: uv pip install torch torchvision --index-url download.pytorch.org/whl/cu128 into ~/remont-work/vggt/.venv on 2026-12-13 ~18:01, after kuhy typed the shim approval; that venv is deleted, only the uv cache keeps them.",
       "lockIn": "Binds proprietary libcuda; the real lock-in is the nvidia-* wheels. CPU torch loses the 3090 (diffusion/TTS much slower) and still shows as 'torch' in the scan; Vulkan runtimes drop diffusers/peft and chatterbox-tts 0.1.7; tinygrad needs every model rewritten",
       "onlySource": "pip-cache"
     },
     "cuda-toolkit": {
       "names": [
+        "gpu-mvs (kuhyx/gpu-mvs, MIT, Vulkan on Mesa NVK, no CUDA): the dense 3D step these cu128 wheels were fetched for (remont's VGGT trial, 2026-12-13) already runs there with COLMAP poses; VGGT itself is non-free anyway (VGGT License, weights cc-by-nc-4.0) (fit partial, effort M)",
         "Drop the CUDA wheels and run CPU torch from the venv (BSD-3-Clause; fit partial, effort S): the PyPI CPU wheel still statically links Intel MKL, so the code is still non-free; nothing is installed system-wide",
         "PyTorch built with BLAS=OpenBLAS (OpenBLAS BSD-3-Clause) via a custom build (fit good, effort L): the only fully free torch",
         "Vulkan runtimes: stable-diffusion.cpp (MIT), ncnn (BSD-3-Clause), chatterbox ONNX/ggml (MIT)",
         "tinygrad NV backend with Mesa NAK compiler (MIT)"
       ],
       "candidates": [
+        "gpu-mvs",
         "python-pytorch",
         "stable-diffusion.cpp-vulkan-bin",
         "stable-diffusion.cpp-vulkan-git",
@@ -200,7 +204,7 @@
       ],
       "fit": "partial",
       "effort": "M",
-      "effortReason": "python-pytorch rejected 2026-11-20: pulls Intel MKL (non-free), removed. Installed CUDA wheels: only testsAndMisc/.venv (py3.13 torch 2.9.1, py3.14 torch 2.10.0, 15 nvidia-*-cu12 each); sufler/tts/.venv already runs torch 2.15.0+cpu, artgate-gen/.venv has no torch or nvidia-*. PyPI: 13.2.2, 13.0.3.0, 13.0.2, 12.8.1 no licence metadata; newest 13.5.0 (2026-11-04) same. Pulled in by CUDA torch (artgate-gen, mangatl, sufler/tts); dropping it means a torch without CUDA (see cuda-bindings)",
+      "effortReason": "python-pytorch rejected 2026-11-20: pulls Intel MKL (non-free), removed. No venv holds CUDA wheels (checked 2026-12-14: testsAndMisc/.venv has none now); sufler/tts/.venv already runs torch 2.15.0+cpu, artgate-gen/.venv has no torch or nvidia-*. PyPI: 13.2.2, 13.0.3.0, 13.0.2, 12.8.1 no licence metadata; newest 13.5.0 (2026-11-04) same. Pulled in by CUDA torch (artgate-gen, mangatl, sufler/tts); dropping it means a torch without CUDA (see cuda-bindings) This cu128 set came from remont's VGGT trial: uv pip install torch torchvision --index-url download.pytorch.org/whl/cu128 into ~/remont-work/vggt/.venv on 2026-12-13 ~18:01, after kuhy typed the shim approval; that venv is deleted, only the uv cache keeps them.",
       "lockIn": "Proprietary NVIDIA runtime library; CPU torch loses the RTX 3090, Vulkan runtimes need a model port, tinygrad needs a rewrite",
       "picked": "Drop the CUDA wheels and run CPU torch from the venv",
       "onlySource": "pip-cache"

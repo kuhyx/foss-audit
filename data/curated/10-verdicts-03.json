@@ -88,7 +88,42 @@
     "ms-playwright/chromium-[0-9]*": [
       "nonfree",
       "bundles Widevine (WidevineCdm/_platform_specific/linux_x64/libwidevinecdm.so): Google's closed DRM module. Playwright's browsers.json titles this build 'Chrome for Testing' (1248 = 156.0.8078.4) and its ABOUT reads 'Google Chrome ... All rights reserved ... Terms of Service'; only herosi's Python playwright 1.64 uses it (checked 2026-12-10)",
-      {"homepage": "https://github.com/GoogleChromeLabs/chrome-for-testing"}
+      {
+        "homepage": "https://github.com/GoogleChromeLabs/chrome-for-testing"
+      }
+    ],
+    "OpenMVS": [
+      "foss-partial",
+      "AGPL-3.0 (cdcseacave/openMVS LICENSE and COPYRIGHT.md, v2.4.0 58117204, last push 2026-12-12), built from ~/.cache/remont-build/openMVS for remont's reconstruct.sh, no CUDA (ldd). But libs/Math/IBFS ships under 'This software can be used for research purposes only' and libs/MVS/SceneReconstruct.cpp turns DELAUNAY_MAXFLOW_IBFS on, so ReconstructMesh links IBFS::IBFSGraph (checked 2026-12-14); the Boost boykov_kolmogorov fallback in the same file is free",
+      "AGPL-3.0-only LicenseRef-IBFS-research-only",
+      {
+        "homepage": "https://github.com/cdcseacave/openMVS",
+        "version": "2.4.0"
+      }
+    ],
+    "introlab3it/rtabmap": [
+      "foss-partial",
+      "RTAB-Map itself is BSD-3-Clause (introlab/rtabmap LICENSE, last push 2026-12-14) and the noble image is Ubuntu 24.04 + ROS jazzy, but both images build OpenCV 4.6 with -DOPENCV_ENABLE_NONFREE=ON (patented SURF), and android30 bundles TangoSDK_Ikariotikos_Java.jar + tango_client_api (no licence shipped, Google), ARCore 1.18 (core-1.18.0-api.jar, ARCore Additional Terms) and the Android SDK under android-sdk-license (docker history and image files, checked 2026-12-14). Pulled by remont to build RTAB-Map's Android APK",
+      "BSD-3-Clause LicenseRef-Google-Tango-SDK LicenseRef-ARCore-Terms LicenseRef-Android-SDK",
+      {
+        "homepage": "https://github.com/introlab/rtabmap"
+      }
+    ],
+    "com.google.ar:core": [
+      "nonfree",
+      "Closed: the pom licence is 'ARCore Additional Terms of Service' (developers.google.com/ar/develop/terms), which sit on the Google APIs Terms of Service: no reverse engineering (4a.6), no sublicensing (4a.1), Google may 'discontinue the APIs ... for any reason and at any time' (8a). The AAR ships prebuilt libarcore_sdk_c.so/libarcore_sdk_jni.so and only talks to the closed Google Play Services for AR app (checked 1.58.0, 2026-12-14). remont's android/app/build.gradle.kts:139 declares it",
+      {
+        "homepage": "https://developers.google.com/ar"
+      }
+    ],
+    "freenect2/*": [
+      "foss",
+      "libfreenect2 (OpenKinect/libfreenect2, fd64c5d) built from ~/src/ext/libfreenect2 into ~/.local/opt/freenect2: each source file is 'licensed ... under the terms of the Apache License, version 2.0, or, at your option, the terms of the GNU General Public License, version 2.0' (APACHE20 and GPL2 in the checkout); built with ENABLE_CUDA=OFF, links only libusb, turbojpeg and the OpenCL ICD loader (checked 2026-12-14). The install just has no copy of the licence files",
+      "Apache-2.0 OR GPL-2.0-only",
+      {
+        "homepage": "https://github.com/OpenKinect/libfreenect2",
+        "version": "0.2.1"
+      }
     ]
   }
 }
