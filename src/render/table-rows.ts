@@ -126,7 +126,12 @@ export function buildHeader(headerCheckbox: HTMLInputElement): HTMLElement {
   const columns = COLUMNS.map((column) => {
     const mark = html("span", { "aria-hidden": "true", class: "sort-mark" });
     const symbol = html("span", { "aria-hidden": "true", class: "icon" }, GLYPH[HEADER_GLYPHS[column.id] ?? "name"]);
-    const button = html("button", { "aria-label": column.header, class: "th-button", "data-column": column.id, type: "button" }, symbol, mark);
+    const button = html(
+      "button",
+      { "aria-label": column.header, class: "th-button", "data-column": column.id, title: column.tip, type: "button" },
+      symbol,
+      mark,
+    );
     return html("div", { "aria-sort": "none", class: "th", role: "columnheader" }, button);
   });
   const check = html("div", { class: "th th-check", role: "columnheader" }, headerCheckbox);
