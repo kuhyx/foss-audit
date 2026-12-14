@@ -40,6 +40,7 @@ export const GLYPH = {
   requiredBy: "🔗",
   rescan: "⟳",
   reset: "↺",
+  run: "▶",
   source: "🗃",
   total: "Σ",
   verdict: "⚖",

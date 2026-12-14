@@ -154,3 +154,55 @@
 .selection-count {
   font-weight: 600;
 }
+
+/* Armed for its confirm click: the next click runs the removal. */
+.run-remove.armed {
+  border-color: var(--warning);
+  background: var(--warning);
+  color: var(--on-fill);
+  font-weight: 600;
+}
+
+.removal-status {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  align-items: center;
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--border);
+  background: var(--surface-2);
+}
+
+.removal-status > .scan-bar {
+  flex: 0 0 8rem;
+  height: var(--space-2);
+}
+
+.removal-count,
+.removal-ok,
+.removal-failed {
+  font-weight: 600;
+}
+
+.removal-failures {
+  display: grid;
+  flex: 1 0 100%;
+  gap: var(--space-2);
+  max-height: 40vh;
+  margin: 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+
+.removal-failures li {
+  display: grid;
+  gap: var(--space-1);
+}
+
+.removal-output {
+  max-height: 8rem;
+  overflow: auto;
+  white-space: pre-wrap;
+  color: var(--text-muted);
+}

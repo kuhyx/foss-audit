@@ -147,6 +147,26 @@ export const progressSchema = z.object({
   sourcesTotal: z.number(),
 });
 
+// GET/POST /api/uninstall: the background removal run (DOCS-api-contract.md).
+export const removalResultSchema = z.object({
+  command: z.string(),
+  id: z.string(),
+  ok: z.boolean(),
+  output: z.string(),
+});
+
+export const removalJobSchema = z.object({
+  current: z.string().nullable(),
+  done: z.number(),
+  finishedAt: z.string().nullable(),
+  results: z.array(removalResultSchema),
+  running: z.boolean(),
+  startedAt: z.string(),
+  total: z.number(),
+});
+
+export const removalReplySchema = z.object({ job: removalJobSchema.nullable() });
+
 export type Alternative = z.infer<typeof alternativeSchema>;
 export type Effort = (typeof EFFORTS)[number];
 export type Fit = (typeof FITS)[number];
@@ -158,6 +178,8 @@ A scan item joined with its remove fields, fetched on demand.
 */
 export type RemovableItem = Item & RemoveInfo;
 export type RunningSource = z.infer<typeof runningSourceSchema>;
+export type RemovalJob = z.infer<typeof removalJobSchema>;
+export type RemovalResult = z.infer<typeof removalResultSchema>;
 export type ScanProgress = z.infer<typeof progressSchema>;
 export type ScanError = z.infer<typeof scanErrorSchema>;
 export type Source = z.infer<typeof sourceSchema>;
@@ -190,4 +212,8 @@ export function parseProgress(body: unknown): ScanProgress {
 
 export function parseRemove(body: unknown): Record<string, RemoveInfo> {
   return parseWith(itemRemoveReplySchema, body, "/api/remove");
+}
+
+export function parseRemoval(body: unknown): null | RemovalJob {
+  return parseWith(removalReplySchema, body, "/api/uninstall").job;
 }

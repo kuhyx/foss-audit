@@ -12,7 +12,7 @@ from pathlib import Path
 import pytest
 from server_helpers import FakeScan, Serve
 
-from foss_audit import memo, own_license, progress, server, upstream_git, upstream_license
+from foss_audit import memo, own_license, progress, remove_run, server, upstream_git, upstream_license
 
 MIT = "MIT License\n\nPermission is hereby granted, free of charge, to any person...\n"
 
@@ -147,6 +147,21 @@ def serve(monkeypatch: pytest.MonkeyPatch) -> Iterator[Serve]:
     yield start
     for httpd in servers:
         httpd.shutdown()
+
+
+@pytest.fixture(autouse=True)
+def no_real_removal(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """No test ever runs a remove command: run_shell records it and fails, and the
+    server's removal is a fresh one per test."""
+    ran: list[str] = []
+
+    def refuse(command: str) -> tuple[int, str]:
+        ran.append(command)
+        return 1, "not run in tests"
+
+    monkeypatch.setattr(remove_run, "run_shell", refuse)
+    monkeypatch.setattr(server, "REMOVAL", remove_run.Removal(on_done=server.rescan_after_removal))
+    return ran
 
 
 @pytest.fixture

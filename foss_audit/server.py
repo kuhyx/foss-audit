@@ -1,4 +1,4 @@
-"""Local HTTP API for the UI: /api/scan, /api/scan/progress, /api/health, POST /api/remove.
+"""Local HTTP API for the UI: /api/scan, /api/scan/progress, /api/health, POST /api/remove, /api/uninstall.
 
 Binds 127.0.0.1 only. /api/scan never waits for a scan: it serves the last
 result (memory, saved in ~/.cache/foss-audit/scan.json) with `scanning` set
@@ -11,6 +11,12 @@ POST /api/remove {"ids": [...]} returns them per id for the served result.
 --scan-file PATH serves a saved `python -m foss_audit.scan` result instead:
 loaded at startup (a bad file is a usage error), re-read on ?refresh=1, never
 scanned live, never written to ~/.cache. The E2E flow relies on it.
+
+POST /api/uninstall {"ids": [...]} runs those items' remove commands (the
+served scan's, by id; foss_audit.remove_run) in the background; GET
+/api/uninstall shows the run. It needs a JSON body from a localhost page (a
+foreign site can not send one without a CORS preflight, which is refused),
+is off with --scan-file, and rescans when the run ends.
 """
 
 from __future__ import annotations
@@ -26,6 +32,7 @@ from typing import Any
 from urllib.parse import parse_qs, urlparse
 
 from foss_audit.progress import ScanProgress
+from foss_audit.remove_run import Removal
 from foss_audit.scan import run_scan
 from foss_audit.scan_store import load_saved, load_scan_file, save_atomic
 from foss_audit.server_body import EncodedScan, accepts_gzip
@@ -33,6 +40,7 @@ from foss_audit.server_body import EncodedScan, accepts_gzip
 DEFAULT_PORT = 5191
 DEFAULT_STORE = Path.home() / ".cache/foss-audit/scan.json"
 REFRESH_MODES = frozenset({"1", "full"})
+LOCAL_HOSTS = frozenset({"127.0.0.1", "localhost", "[::1]"})
 MAX_BODY = 16 * 1024 * 1024  # 12k ids are ~0.6 MB; this only stops a runaway client
 
 
@@ -71,6 +79,16 @@ class ScanCache:
     def get(self, *, refresh: bool, full: bool = False) -> dict[str, Any] | None:
         current = self.encoded(refresh=refresh, full=full)
         return None if current is None else {**current[0].result, "scanning": current[1]}
+
+    @property
+    def live(self) -> bool:
+        """Scanning this machine, not serving a saved file: only then may removals run."""
+        return self._scan_file is None
+
+    def rescan(self) -> None:
+        with self._lock:
+            if self._scan_file is None:
+                self._start_rescan()
 
     def removes(self, ids: list[str]) -> dict[str, dict[str, Any]]:
         """The remove fields of `ids` in the served result (nothing before the first one)."""
@@ -128,6 +146,22 @@ class ScanCache:
 CACHE = ScanCache()
 
 
+def rescan_after_removal() -> None:
+    """Looks CACHE up per call: main() (and each test) binds a new one."""
+    CACHE.rescan()
+
+
+REMOVAL = Removal(on_done=rescan_after_removal)
+
+
+def is_local(url: str | None) -> bool:
+    """True for an http://127.0.0.1|localhost|[::1][:port] origin or a bare such host."""
+    if not url:
+        return False
+    host = urlparse(url if "//" in url else f"//{url}").hostname or ""
+    return (f"[{host}]" if ":" in host else host) in LOCAL_HOSTS
+
+
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         url = urlparse(self.path)
@@ -145,12 +179,14 @@ class Handler(BaseHTTPRequestHandler):
                 )
         elif url.path == "/api/scan/progress":
             self._send(HTTPStatus.OK, CACHE.snapshot())
+        elif url.path == "/api/uninstall":
+            self._send(HTTPStatus.OK, {"job": REMOVAL.snapshot()})
         else:
             self._send(HTTPStatus.NOT_FOUND, {"error": f"no route {url.path}"})
 
     def do_POST(self) -> None:
         path = urlparse(self.path).path
-        if path != "/api/remove":
+        if path not in ("/api/remove", "/api/uninstall"):
             self._send(HTTPStatus.NOT_FOUND, {"error": f"no route {path}"})
             return
         try:
@@ -158,7 +194,36 @@ class Handler(BaseHTTPRequestHandler):
         except ValueError as err:
             self._send(HTTPStatus.BAD_REQUEST, {"error": str(err)})
             return
-        self._send(HTTPStatus.OK, CACHE.removes(ids))
+        if path == "/api/remove":
+            self._send(HTTPStatus.OK, CACHE.removes(ids))
+        else:
+            self._uninstall(ids)
+
+    def _uninstall(self, ids: list[str]) -> None:
+        refused = self._refusal()
+        if refused is not None:
+            self._send(HTTPStatus.FORBIDDEN, {"error": refused})
+            return
+        if not CACHE.live:
+            self._send(HTTPStatus.CONFLICT, {"error": "serving a saved scan file: nothing is removed"})
+            return
+        found = CACHE.removes(ids)
+        commands = {item_id: found[item_id]["removeCommand"] for item_id in ids if item_id in found}
+        job = REMOVAL.start([item_id for item_id in ids if item_id in found], commands)
+        if job is None:
+            self._send(HTTPStatus.CONFLICT, {"error": "a removal is still running"})
+            return
+        self._send(HTTPStatus.ACCEPTED, {"job": job})
+
+    def _refusal(self) -> str | None:
+        """Why this request may not run commands, or None: JSON from a localhost page only."""
+        if self.headers.get("Content-Type", "").split(";")[0].strip() != "application/json":
+            return "Content-Type must be application/json"
+        if not is_local(self.headers.get("Host")):
+            return "Host must be localhost"
+        if not is_local(self.headers.get("Origin")):
+            return "Origin must be a localhost page"
+        return None
 
     def _read_ids(self) -> list[str]:
         """The `ids` of a JSON body `{"ids": [str, ...]}`; ValueError says what is wrong."""
