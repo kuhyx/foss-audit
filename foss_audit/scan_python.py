@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import shlex
 from email.parser import HeaderParser
 from pathlib import Path
@@ -28,6 +29,9 @@ UV_TOOLS = HOME / ".local/share/uv/tools"
 CONDA_ROOTS = (Path("/opt/miniconda3"), HOME / "miniconda3", HOME / "micromamba")
 # Shared with the ~/.local/bin entry points a pip --user dist installs.
 PIP_USER_REMOVE = "pip uninstall --break-system-packages {name}"
+# The system python's own packages: one of them may need a --user dist too.
+SYSTEM_LIB = Path("/usr/lib")
+REQ_NAME = re.compile(r"\s*([A-Za-z0-9][A-Za-z0-9._-]*)")
 
 
 def _norm(name: str) -> str:
@@ -152,13 +156,47 @@ def script_owners() -> dict[str, Path]:
     return owners
 
 
+def _key(name: str) -> str:
+    """PEP 503: `Foo_Bar.baz` and `foo-bar-baz` are one dist."""
+    return re.sub(r"[-_.]+", "-", name).lower()
+
+
+def _requires(meta: Path) -> tuple[str, list[str]]:
+    """(name, keys of the dists it needs). A requirement behind an `extra` marker is
+    optional, so it does not count; any other marker counts (keeping is the safe side)."""
+    msg = HeaderParser().parsestr(meta.read_text(errors="replace"))
+    needs = []
+    for req in msg.get_all("Requires-Dist") or []:
+        spec, _, marker = req.partition(";")
+        if "extra" not in marker and (m := REQ_NAME.match(spec)):
+            needs.append(_key(m.group(1)))
+    return msg.get("Name") or "", needs
+
+
+def needed_by(sites: list[Path]) -> dict[str, list[str]]:
+    """dist key -> names of the installed dists (in `sites`) that need it. The 2026-12-14
+    removal run took chevron (genanki needs it) and mobi (book-guard): nothing named them."""
+    out: dict[str, set[str]] = {}
+    for site in sites:
+        for meta in site.glob("*.dist-info/METADATA"):
+            name, needs = _requires(meta)
+            for key in needs:
+                if key != _key(name):
+                    out.setdefault(key, set()).add(name)
+    return {k: sorted(v) for k, v in out.items()}
+
+
 def scan_pip_user() -> list[Item]:
-    """Distributions in ~/.local/lib/python3*/site-packages."""
+    """Distributions in ~/.local/lib/python3*/site-packages. `requiredBy`: the installed
+    dists (--user or the system python's) that need it, so it is never offered alone."""
     items: list[Item] = []
     for site in user_sites():
         items += [
             _dist_item(m, "pip-user", PIP_USER_REMOVE) for m in sorted(site.glob("*.dist-info/METADATA"))
         ]
+    needs = needed_by([*user_sites(), *sorted(SYSTEM_LIB.glob("python3*/site-packages"))])
+    for item in items:
+        item.requiredBy = sorted({*item.requiredBy, *needs.get(_key(item.name), [])})
     return items
 
 

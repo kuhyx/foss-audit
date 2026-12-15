@@ -25,6 +25,7 @@ def home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setattr(scan_python, "PIPX_VENVS", tmp_path / "pipx")
     monkeypatch.setattr(scan_python, "UV_TOOLS", tmp_path / "uv")
     monkeypatch.setattr(scan_python, "CONDA_ROOTS", (tmp_path / "conda", tmp_path / "missing"))
+    monkeypatch.setattr(scan_python, "SYSTEM_LIB", tmp_path / "usr-lib")
     return tmp_path
 
 
@@ -55,6 +56,24 @@ def test_pip_user_license_sources_and_own(home: Path) -> None:
     assert not by["vendored"].own
     assert by["remote"].verdict == "foss"
     assert by["expr"].removeCommand == "pip uninstall --break-system-packages expr"
+
+
+def test_pip_user_items_name_the_installed_dists_that_need_them(home: Path) -> None:
+    """chevron (genanki needs it) and mobi (book-guard, a system-python dist here) were
+    removed as unneeded on 2026-12-14: an installed dist's Requires-Dist keeps them now."""
+    site = home / ".local/lib/python3.14/site-packages"
+    dist(site, "genanki", "Requires-Dist: chevron\nRequires-Dist: pytest; extra == 'test'")
+    dist(site, "chevron", "")
+    dist(site, "mobi", "")
+    dist(site, "Zope.Interface", "Requires-Dist: zope-interface")  # itself: not a need
+    dist(site, "pytest", "Requires-Dist: (bad")  # no name: skipped
+    system = home / "usr-lib/python3.14/site-packages"
+    dist(system, "book-guard", "Requires-Dist: Mobi>=0.4; python_version >= '3.12'")
+    by = {i.name: i for i in scan_python.scan_pip_user()}
+    assert by["chevron"].requiredBy == ["genanki"]
+    assert by["mobi"].requiredBy == ["book-guard"]
+    assert by["pytest"].requiredBy == []  # only an extra wants it
+    assert by["Zope.Interface"].requiredBy == []
 
 
 def test_pip_user_reads_license_files_the_dist_info_ships(home: Path) -> None:

@@ -95,7 +95,7 @@ Response body:
 | `verdict` | `Verdict` | |
 | `reason` | string | one-line evidence, may be `""` |
 | `url` | string \| null | upstream homepage |
-| `requiredBy` | string[] | pacman reverse deps; `*-cache` sources: the `~/src/<repo>` projects whose lockfile or build file names it; else `[]` |
+| `requiredBy` | string[] | what needs it: a package, a pip dist or a `~/src` repo |
 | `alternative` | `Alternative` \| null | only set for non-FOSS items with a curated entry |
 | `fitRank` | int \| null | 1-based place in `ranking.fit` of `data/curated/` among the to-replace items (below) this scan contains; 1 = worst fit, N = best. Ids the scan lacks are skipped, so the numbers run 1..N without gaps. `null` for FOSS and own items and for an item missing from the list |
 | `effortRank` | int \| null | same for `ranking.effort`; 1 = most effort, N = least |
