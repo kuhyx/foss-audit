@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from foss_audit import scan, scan_cache_pip_net, scan_cache_pip_used
+from foss_audit import scan, scan_cache_pip_net, scan_cache_pip_used, scan_project_deps_registry
 from foss_audit import scan_project_deps as pd
 from foss_audit.banned import walk
 from foss_audit.scan_cache_pip_meta import Record
@@ -186,3 +186,47 @@ def test_many_install_paths_are_summarised(src: Path) -> None:
 
 def test_is_local_unreadable(tmp_path: Path) -> None:
     assert not pd.is_local(tmp_path / "missing.dist-info")
+
+
+def test_pinned_only_npm_and_cargo_versions_take_their_registrys_licence(
+    src: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The 2026-12-16 archive clone: 1172 pins installed nowhere read as 'no license', MIT ones
+    included (@babel/compat-data 7.23.5); the npm registry and crates.io state each version's."""
+    answers = {
+        "https://registry.npmjs.org/@babel/compat-data/7.23.5": {"license": "MIT"},
+        "https://registry.npmjs.org/old/1.0.0": {"licenses": [{"type": "MIT"}, {"type": "Apache-2.0"}]},
+        "https://registry.npmjs.org/bare/2.0.0": {"name": "bare"},
+        "https://crates.io/api/v1/crates/bevy/0.12.0": {"version": {"license": "MIT OR Apache-2.0"}},
+    }
+    asked: list[str] = []
+
+    def fetch(url: str) -> bytes:
+        asked.append(url)
+        if url not in answers:
+            raise OSError("HTTP Error 404: Not Found")
+        return json.dumps(answers[url]).encode()
+
+    monkeypatch.setattr(scan_project_deps_registry, "fetch", fetch)
+    (src / "web").mkdir()
+    packages = {
+        f"node_modules/{n}": {"version": v}
+        for n, v in (("@babel/compat-data", "7.23.5"), ("old", "1.0.0"), ("bare", "2.0.0"), ("gone", "3.0.0"))
+    }
+    packages["node_modules/licensed"] = {"version": "1.0.0", "license": "ISC"}
+    (src / "web/package-lock.json").write_text(json.dumps({"packages": packages}))
+    (src / "game").mkdir()
+    (src / "game/Cargo.lock").write_text(
+        '[[package]]\nname = "bevy"\nversion = "0.12.0"\nsource = "registry+https://github.com/rust-lang/crates.io-index"\n'
+    )
+    items = {i.name: i for i in pd.scan_project_deps()}
+    assert sorted(asked) == sorted(
+        [*answers, "https://registry.npmjs.org/gone/3.0.0"]
+    )  # not the licensed pin
+    assert (items["@babel/compat-data"].verdict, items["@babel/compat-data"].license) == ("foss", "MIT")
+    assert items["old"].verdict == "foss" and items["old"].license == "(MIT OR Apache-2.0)"
+    assert items["bevy"].verdict == "foss" and items["bevy"].license == "MIT OR Apache-2.0"
+    assert "registry.npmjs.org/@babel/compat-data/7.23.5" in items["@babel/compat-data"].note
+    assert items["bare"].verdict == "nonfree" and "bare/2.0.0 (no license)" in items["bare"].reason
+    assert items["gone"].verdict == "nonfree" and "lookup failed: HTTP Error 404" in items["gone"].reason
+    assert items["licensed"].verdict == "foss"

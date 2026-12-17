@@ -97,6 +97,15 @@ def pub_dev_offline(monkeypatch: pytest.MonkeyPatch) -> None:
 
 
 @pytest.fixture(autouse=True)
+def registries_offline(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Pinned-only npm/cargo versions never reach the npm registry or crates.io; a test that
+    wants an answer patches scan_project_deps_registry.fetch itself."""
+    from foss_audit import scan_project_deps_registry
+
+    monkeypatch.setattr(scan_project_deps_registry, "fetch", _no_pub_dev)
+
+
+@pytest.fixture(autouse=True)
 def memo_off_the_machine(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """No test reads or writes the real ~/.cache/foss-audit/memo (workers inherit the env)."""
     monkeypatch.setenv(memo.ENV_DIR, str(tmp_path / "memo-dir"))
