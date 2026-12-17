@@ -11,9 +11,10 @@ read from `.pnpm/<key>/node_modules/<name>` alone, so its symlinks never count
 twice). Editable/local-dir installs (the repo's own code) are skipped.
 A package pinned (scan_project_deps_locks) by a project with no env beside its
 lockfile, and installed nowhere in its repo, gets the lockfile's license
-(package-lock.json carries one), else for PyPI the one PyPI states for that version
-(scan_cache_pip_net, as for a blank cached wheel), else none: `fold` in scan.py
-drops every version a package cache already judges.
+(package-lock.json carries one), else the one its registry states for that version: PyPI
+(scan_cache_pip_net, as for a blank cached wheel), the npm registry, crates.io
+(scan_project_deps_registry); a failed lookup stays blank with the failure in its reason. `fold`
+in scan.py drops every version a package cache already judges.
 
 One Item per name, plain (curated verdicts match it), npm/cargo names that clash
 with a PyPI one get an ` [npm]`/` [cargo]` suffix; the note starts with the
@@ -28,7 +29,7 @@ from dataclasses import dataclass, field, replace
 from functools import partial
 from pathlib import Path
 
-from foss_audit import cache_common, memo, scan_cache_pip_net, scan_cache_pip_used
+from foss_audit import cache_common, memo, scan_cache_pip_net, scan_cache_pip_used, scan_project_deps_registry
 from foss_audit.cache_common import CachedArtifact, CachedVersion, project_of, to_items
 from foss_audit.model import Item, Source
 from foss_audit.remove_cmd import removing, shell_path
@@ -228,12 +229,7 @@ def fill_pins(eco: Eco, local: dict[str, list[Path]]) -> None:
     Without this a pin nothing on the machine holds read as "no license" (ty 1.1.0, an MIT
     package, came out non-free); names a ~/src checkout builds stay local, never PyPI.
     """
-    blank = [
-        (art, i)
-        for art in eco.arts.values()
-        for i, v in enumerate(art.versions)
-        if not v.license and v.license_from.endswith(NOT_INSTALLED)
-    ]
+    blank = blank_pins(eco)
     pins = [art.versions[i] for art, i in blank]
     records = [
         Record(art.name, art.versions[i].version, "", art.versions[i].license_from, (), None)
@@ -244,6 +240,16 @@ def fill_pins(eco: Eco, local: dict[str, list[Path]]) -> None:
         art.versions[i] = replace(
             pin, license=found.license, license_from=where if found.license else found.license_from
         )
+
+
+def blank_pins(eco: Eco) -> list[tuple[CachedArtifact, int]]:
+    """(artifact, index) of each pinned-only version no lockfile gave a license."""
+    return [
+        (art, i)
+        for art in eco.arts.values()
+        for i, v in enumerate(art.versions)
+        if not v.license and v.license_from.endswith(NOT_INSTALLED)
+    ]
 
 
 def label(eco: str, name: str, taken: set[str]) -> str:
@@ -306,4 +312,6 @@ def scan_project_deps() -> list[Item]:
     }
     add_pins(ecos, tree)
     fill_pins(ecos[PYPI], local)
+    for kind in (NPM, CARGO):
+        scan_project_deps_registry.fill(blank_pins(ecos[kind]), kind, NOT_INSTALLED)
     return items_of(ecos)
