@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 from banned_helpers import make_banned, write_curated
 
-from foss_audit import cap, cap_resolve, fold, scan_runner
+from foss_audit import cap, cap_fingerprint, cap_resolve, fold, scan_runner
 from foss_audit.banned import approvals, check, cli
 from foss_audit.cap import scan_snapshot as real_scan_snapshot
 from foss_audit.cap_request import Want
@@ -42,7 +42,7 @@ CAP = 5500  # data/cap.json
 
 
 def seed(count: int, known: dict[str, set[str]]) -> None:
-    cap.save(cap.Snapshot(count, 1e12, known))
+    cap.save(cap.Snapshot(count, 1e12, known, "fp"))
 
 
 def test_limit_reads_data_cap_json(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
@@ -74,7 +74,31 @@ def test_current_scans_once_then_trusts_the_snapshot_while_fresh(cap_count: list
     cap_count[0] = 99
     assert cap.current(now=1000.0 + cap.MAX_AGE_S - 1).count == 42
     assert cap.current(now=1000.0 + cap.MAX_AGE_S).count == 99
-    assert json.loads(cap.COUNT_FILE.read_text()) == {"count": 99, "at": 1000.0 + cap.MAX_AGE_S, "known": {}}
+    saved = {"count": 99, "at": 1000.0 + cap.MAX_AGE_S, "known": {}, "fp": "fp"}
+    assert json.loads(cap.COUNT_FILE.read_text()) == saved
+
+
+def test_current_rescans_once_what_it_counted_changes(
+    cap_count: list[int], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """The 2026-12-17 stale gate: an archive clone was trimmed, yet shims kept refusing with the
+    count taken before it until the two hours ran out."""
+    cap_count[0] = 6312
+    assert cap.current(now=1000.0).count == 6312
+    cap_count[0] = 5058
+    assert cap.current(now=1001.0).count == 6312  # nothing changed: the saved count holds
+    monkeypatch.setattr(cap_fingerprint, "fingerprint", lambda: "trimmed")
+    assert cap.current(now=1002.0).count == 5058  # young, but its fingerprint no longer matches
+    assert cap.current(now=1003.0, max_age=float("inf")).count == 5058  # the pacman hook's call too
+    cap_count[0] = 1
+    assert cap.current(now=1004.0, max_age=float("inf")).count == 5058
+
+
+def test_a_snapshot_without_a_fingerprint_is_rescanned(cap_count: list[int]) -> None:
+    cap.COUNT_FILE.parent.mkdir(parents=True)
+    cap.COUNT_FILE.write_text('{"count": 6312, "at": 1e12, "known": {}}')  # written before fingerprints
+    cap_count[0] = 5058
+    assert cap.current(now=1e12).count == 5058
 
 
 @pytest.mark.parametrize(
@@ -190,7 +214,7 @@ def test_gate_resolves_only_new_names_and_counts_their_deps(monkeypatch: pytest.
 def test_hook_gates_the_transaction_on_the_saved_count_however_old(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    cap.save(cap.Snapshot(CAP, 1.0, {"pacman": {"zsh"}}))  # decades old: still used, no rescan
+    cap.save(cap.Snapshot(CAP, 1.0, {"pacman": {"zsh"}}, "fp"))  # decades old but unchanged: no rescan
     monkeypatch.setattr(cap, "scan_snapshot", lambda at: pytest.fail("rescan inside pacman"))
     monkeypatch.setattr(
         cap, "ancestors", lambda pid: [["python3"], ["runuser"], ["/usr/bin/pacman", "-S", "x"]]
@@ -237,7 +261,7 @@ def test_ancestors_walks_proc(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -
 def test_hook_lets_a_system_upgrade_through_and_counts_it(
     monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    cap.save(cap.Snapshot(CAP - 1, 1.0, {"pacman": {"zsh"}}))
+    cap.save(cap.Snapshot(CAP - 1, 1.0, {"pacman": {"zsh"}}, "fp"))
     upgrade = [["python3"], ["/usr/bin/pacman", "-Syu", "fish"]]
     assert cap.hook(["zsh\n", "newdep\n"], upgrade) == 0  # one new dep fits
     assert cap.load().count == CAP

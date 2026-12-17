@@ -122,8 +122,11 @@ If the tool fails on the net, the shim asks its cache.
 If that fails too, the shim stops the call and says why.
 Such a call could not get the package from the net at all.
 The shim lets a call run while its new names fit in the cap.
-The shims keep the last count for two hours, then scan again.
+The shims keep the last count while the things in it stay the same.
+A new or gone package, cache entry or lock file makes them scan again.
+A count that is two hours old makes them scan again too.
 Each call that gets through adds its new names to that count.
+Each full scan, from the UI too, saves its count for the shims.
 If the count fails, the shim runs nothing.
 
 The `python -m foss_audit.cap` command prints the count and the cap.

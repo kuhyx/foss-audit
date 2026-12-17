@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 
-from foss_audit import scan, server
+from foss_audit import cap, scan, server
 from foss_audit.model import Item
 
 
@@ -27,6 +27,17 @@ def test_run_scan_isolates_failures() -> None:
     assert result["errors"] == [{"source": "pacman", "message": "RuntimeError: expac missing"}]
     assert "1 items" in scan.summary(result)
     assert "error pacman" in scan.summary(result)
+
+
+def test_a_full_scan_saves_the_cap_gates_count(monkeypatch: pytest.MonkeyPatch) -> None:
+    """The UI's scan and the gate's count never disagree: a scan of every source saves it."""
+    monkeypatch.setattr(scan, "SCANNERS", {"aur": ok, "pacman": boom})
+    scan.run_scan(scan.SCANNERS)
+    saved = cap.load()
+    assert (saved.count, saved.fp) == (1, "fp")
+    cap.COUNT_FILE.unlink()
+    scan.run_scan({"aur": ok})  # a subset is no count of everything
+    assert not cap.COUNT_FILE.exists()
 
 
 def test_cli(monkeypatch: pytest.MonkeyPatch, capsys: pytest.CaptureFixture[str]) -> None:

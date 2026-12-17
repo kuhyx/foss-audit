@@ -10,8 +10,9 @@ runuser): it gates every package a transaction installs, `sudo pacman` and AUR h
 a system upgrade is counted but never blocked.
 
 `~/.cache/foss-audit/item-count.json` keeps the last count with the names it saw, per ecosystem
-(cap_known), for two hours, so a shim rescans only when the timer has not run; each allowed install
-adds its new names to it."""
+(cap_known), and the fingerprint (cap_fingerprint) of what it counted. A shim trusts it while that
+fingerprint still matches and it is under two hours old, else rescans; each allowed install adds its
+new names to it, and every full scan (UI, CLI) saves its own count there."""
 
 from __future__ import annotations
 
@@ -22,10 +23,11 @@ import time
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from foss_audit import cap_resolve
+from foss_audit import cap_fingerprint, cap_resolve
 from foss_audit.banned.parse import parse_pacman
 from foss_audit.cap_known import PACMAN, key
 from foss_audit.cap_request import Want
+from foss_audit.model import Item
 
 CAP_FILE = Path(__file__).resolve().parent.parent / "data" / "cap.json"
 COUNT_FILE = Path.home() / ".cache" / "foss-audit" / "item-count.json"
@@ -39,6 +41,8 @@ class Snapshot:
     count: int
     at: float
     known: dict[str, set[str]] = field(default_factory=dict)
+    # cap_fingerprint.fingerprint() when the count was taken; "" never matches.
+    fp: str = ""
 
 
 def limit() -> int:
@@ -51,39 +55,51 @@ def scan_snapshot(at: float) -> Snapshot:
 
     No curated verdicts and no banned-package walk: neither changes the count, and this way
     the hourly run stays near 200 MB where the 12-worker UI scan takes ~600 MB."""
-    from foss_audit.cap_known import known  # noqa: PLC0415 - every shim call imports cap; only a rescan needs these
     from foss_audit.fold import fold  # noqa: PLC0415
     from foss_audit.progress import ScanProgress  # noqa: PLC0415
     from foss_audit.scan import SCANNERS  # noqa: PLC0415
     from foss_audit.scan_runner import run_sources  # noqa: PLC0415
 
     found, _ = run_sources(SCANNERS, ScanProgress(), workers=CAP_WORKERS)
-    items = fold(found)
-    return Snapshot(len(items), at, {eco: set(names) for eco, names in known(items).items()})
+    return snapshot_of(fold(found), at)
+
+
+def snapshot_of(items: list[Item], at: float, fp: str = "") -> Snapshot:
+    """The count and per-ecosystem names of a folded scan."""
+    from foss_audit.cap_known import known  # noqa: PLC0415 - every shim call imports cap; only a scan needs this
+
+    return Snapshot(len(items), at, {eco: set(names) for eco, names in known(items).items()}, fp)
 
 
 def save(snap: Snapshot) -> None:
     COUNT_FILE.parent.mkdir(parents=True, exist_ok=True)
     known = {eco: sorted(names) for eco, names in snap.known.items()}
-    COUNT_FILE.write_text(json.dumps({"count": snap.count, "at": snap.at, "known": known}))
+    body = {"count": snap.count, "at": snap.at, "known": known, "fp": snap.fp}
+    tmp = COUNT_FILE.with_suffix(".tmp")
+    tmp.write_text(json.dumps(body))
+    tmp.replace(COUNT_FILE)
 
 
 def load() -> Snapshot:
     raw = json.loads(COUNT_FILE.read_text())
     known = {str(eco): {str(n) for n in names} for eco, names in raw["known"].items()}
-    return Snapshot(int(raw["count"]), float(raw["at"]), known)
+    return Snapshot(int(raw["count"]), float(raw["at"]), known, str(raw.get("fp", "")))
 
 
 def current(max_age: float = MAX_AGE_S, now: float | None = None) -> Snapshot:
-    """The saved snapshot while fresh, else a new scan (saved)."""
+    """The saved snapshot while what it counted is unchanged and it is younger than `max_age`,
+    else a new scan (saved). The fingerprint is taken before the scan, so a change during it
+    shows on the next call."""
     at = time.time() if now is None else now
+    fp = cap_fingerprint.fingerprint()
     try:
         snap = load()
-        if at - snap.at < max_age:
+        if at - snap.at < max_age and snap.fp == fp:
             return snap
     except OSError, ValueError, KeyError, TypeError, AttributeError:
         pass
     snap = scan_snapshot(at)
+    snap.fp = fp
     save(snap)
     return snap
 
@@ -179,7 +195,8 @@ def is_pacman_like(token: str) -> bool:
 def hook(lines: list[str], chain: list[list[str]]) -> int:
     """pacman hook: the packages a transaction installs (one per line, deps included) must fit.
 
-    The saved count is used however old (the timer keeps it fresh): no 25 s rescan inside pacman.
+    No age limit inside pacman (the timer keeps the count fresh), but a changed fingerprint still
+    rescans (~25 s): a stale count refused installs for hours once, a true one is worth the wait.
     A system upgrade is never blocked (held-back updates cost more than a few items): what it pulls
     in is counted, and only the names typed with it face the cap; a broken check lets it through.
     A plain install fails closed. No desktop notices: the refusal goes to pacman's output."""

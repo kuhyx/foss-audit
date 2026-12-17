@@ -22,6 +22,8 @@ from pathlib import Path
 from typing import Any, TextIO
 
 from foss_audit import (
+    cap,
+    cap_fingerprint,
     drop_safety,
     scan_aur_build,
     scan_browser_cache,
@@ -128,10 +130,19 @@ def run_scan(
     `full` re-reads every artifact instead of trusting the license memo; `workers` below
     MAX_WORKERS trades speed for memory (scan_runner.run_sources)."""
     start = time.monotonic()
+    # A scan of every source is the true item count: the cap gate's snapshot gets it too,
+    # fingerprinted before any source is read (cap_fingerprint).
+    whole = scanners is SCANNERS
+    begun, fp = time.time(), cap_fingerprint.fingerprint() if whole else ""
     state = progress or ScanProgress()
     state.begin(len(scanners))
     items, errors = run_sources(scanners, state, full, workers)
     items = fold(items)
+    if whole:
+        try:
+            cap.save(cap.snapshot_of(items, begun, fp))
+        except OSError as err:
+            errors.append(ScanError("cap", f"could not save the item count: {err}"))
     apply(items, Curated.load())
     present = banned_present(items, errors)
     try:
