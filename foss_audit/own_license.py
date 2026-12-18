@@ -182,6 +182,8 @@ def tracked_by_name() -> dict[str, tuple[Path, ...]]:
 
     A file's own name wins; its directory's name is the fallback, because a C
     program is often built from `<name>/main.c` (imageviewer <- C/imageViewer/main.c).
+    Only a directory holding source code counts: an Unreal asset in `.../UV/`
+    once claimed Astral's ~/.local/bin/uv as kuhy's own unlicensed code.
     """
     index: dict[str, list[Path]] = {}
     by_dir: dict[str, list[Path]] = {}
@@ -189,8 +191,10 @@ def tracked_by_name() -> dict[str, tuple[Path, ...]]:
         for rel in _ls_files(repo):
             path = Path(rel)
             index.setdefault(script_key(path.name), []).append(repo / rel)
-            if path.parent.name:
-                by_dir.setdefault(script_key(path.parent.name), []).append(repo / rel)
+            if SOURCE_EXT.search(path.name):
+                # A top-level file's directory is the checkout: diskmap <- ~/src/diskmap/main.go.
+                folder = path.parent.name or repo.name
+                by_dir.setdefault(script_key(folder), []).append(repo / rel)
     # Within a directory, name the entry point first: main.c over .clang-format.
     for paths in by_dir.values():
         paths.sort(key=lambda p: (p.stem.lower() != "main", not SOURCE_EXT.search(p.name)))
@@ -246,7 +250,12 @@ def origin_of(script: Path) -> Path | None:
     deployed as /usr/local/bin/nmap), else the first same-named tracked file.
     Only a file that some tracked file matches in size gets hashed at all.
     """
-    candidates = tracked_by_name().get(script_key(script.name), ())
+    # A copy in the work tree first: ~/src/archive is a sparse checkout whose
+    # tracked diskmap/main.go is not on disk, so its LICENSE cannot be read either,
+    # while the live ~/src/diskmap/main.go sits next to its LICENSE.
+    candidates = tuple(
+        sorted(tracked_by_name().get(script_key(script.name), ()), key=lambda c: not c.exists())
+    )
     size = _size(script)
     sized = [c for c in candidates if _size(c) == size]
     if size < 0 or not (sized or tracked_by_size().get(size)):

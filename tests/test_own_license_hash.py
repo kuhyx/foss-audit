@@ -107,3 +107,16 @@ def test_only_a_same_sized_file_is_hashed(
 def test_digest_and_size_of_what_is_not_a_file(tmp_path: Path) -> None:
     assert own_license._digest(tmp_path / "gone") == ""
     assert own_license._size(tmp_path) == -1
+
+
+def test_a_copy_on_disk_beats_a_sparse_checkout(tmp_path: Path, repo: Path) -> None:
+    # ~/src/archive tracks scripts/guard.sh but its sparse checkout leaves it off disk.
+    archive = make_repo(tmp_path / "src/archive", license_text=None)
+    subprocess.run(["git", "init", "-q", str(archive)], check=True)
+    gone = track(archive, "scripts/guard.sh", "#!/bin/sh\nold\n")
+    gone.unlink()
+    live = track(repo, "guard.sh", "#!/bin/sh\nnew\n")
+    copy = tmp_path / "bin/guard.sh"
+    copy.parent.mkdir()
+    copy.write_text("#!/bin/sh\nedited after install\n")
+    assert own_license.origin_of(copy) == live
