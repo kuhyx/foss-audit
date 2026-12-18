@@ -1,0 +1,10 @@
+{
+  "ranking": {
+    "reasons": {
+      "steam:steam": "Proprietary client that holds the store, DRM, VAC and every Steam game; no FOSS client speaks to Valve's service, XL with no fit",
+      "steam:Steam Linux Runtime 3.0 (sniper)": "Free Debian-based container under Steam's licence; CS2 is pinned to it by Valve, so only a self-built runtime replaces it, L effort",
+      "steam:Steam Linux Runtime 2.0 (soldier)": "Free Debian-based container under Steam's licence; only scout needs it here, so uninstalling it is S with nothing lost",
+      "steam:Steam Linux Runtime 1.0 (scout)": "Free Debian-based container under Steam's licence; no installed game uses it, the lightest to drop"
+    }
+  }
+}

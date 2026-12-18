@@ -1,0 +1,62 @@
+{
+  "alternatives": {
+    "Steam Linux Runtime 1.0 (scout)": {
+      "names": [
+        "Nothing: neither installed game uses it (compat_log 2026-12-18: CS2 730 runs in SteamLinuxRuntime_sniper, Control 870780 in Proton Experimental on Steam Linux Runtime 4.0); it serves only native Linux games built for the 2012 scout runtime",
+        "Host Arch libraries for native Linux games, with no runtime container",
+        "Custom runtime from the ValveSoftware/steam-runtime scripts (MIT per COPYING, rechecked 2026-12-18, last push 2026-09-28, no releases) and docs/building-custom-runtime.md: assembled from Debian source packages"
+      ],
+      "candidates": [],
+      "fit": "good",
+      "effort": "S",
+      "effortReason": "Uninstalling it loses nothing today: no installed game maps to it, and Steam reinstalls it on its own if a scout-era native game is installed later (checked on this machine 2026-12-18)",
+      "lockIn": "Steam reinstalls it, with soldier, for any native Linux game whose appinfo maps to the scout runtime",
+      "onlySource": "steam"
+    },
+    "Steam Linux Runtime 2.0 (soldier)": {
+      "names": [
+        "Nothing: neither installed game uses it (compat_log 2026-12-18: CS2 730 runs in SteamLinuxRuntime_sniper, Control 870780 in Proton Experimental on Steam Linux Runtime 4.0); only scout requires it (toolmanifest.vdf require_tool_appid 1391110), and Proton 5.13 to 8.0 ran in it",
+        "Host Arch libraries for native Linux games, with no runtime container",
+        "Custom runtime from the ValveSoftware/steam-runtime scripts (MIT per COPYING, rechecked 2026-12-18, last push 2026-09-28, no releases) and docs/building-custom-runtime.md: assembled from Debian source packages"
+      ],
+      "candidates": [],
+      "fit": "good",
+      "effort": "S",
+      "effortReason": "Uninstalling it together with scout loses nothing today: Proton Experimental requires 4183110 (Steam Linux Runtime 4.0), not soldier, and CS2 uses sniper (toolmanifest.vdf files and compat_log, 2026-12-18)",
+      "lockIn": "Steam reinstalls it as scout's container and for games pinned to Proton 5.13 to 8.0",
+      "onlySource": "steam"
+    },
+    "Steam Linux Runtime 3.0 (sniper)": {
+      "names": [
+        "Custom runtime from the ValveSoftware/steam-runtime scripts (MIT per COPYING, rechecked 2026-12-18, last push 2026-09-28, no releases) and docs/building-custom-runtime.md: assembled from Debian source packages",
+        "Host Arch libraries for native Linux games, with no runtime container",
+        "Wine 11.22 (LGPL-2.1-or-later, release 2026-11-13) with DXVK 3.1.1 (Zlib): runs Windows games on host libraries with no container"
+      ],
+      "candidates": [
+        "wine",
+        "dxvk-bin"
+      ],
+      "fit": "partial",
+      "effort": "L",
+      "effortReason": "Counter-Strike 2 (730), a native Linux build with VAC, is mapped to it by Valve at priority 100, so Steam starts it in this container and reinstalls the runtime if it is gone; running CS2 on host libraries means a self-built, untested runtime (compat_log, 2026-12-18)",
+      "lockIn": "Valve's appinfo pins CS2 and other current native Linux games to it, and VAC games only launch through the Steam client",
+      "onlySource": "steam"
+    },
+    "Steam Linux Runtime*": {
+      "names": [
+        "Custom runtime from the ValveSoftware/steam-runtime scripts (MIT per COPYING, last push 2026-09-28, no releases) and docs/building-custom-runtime.md: assembled from Debian source packages",
+        "Wine 11.22 (LGPL-2.1-or-later, release 2026-11-13) with DXVK 3.1.1 (Zlib): runs Windows games on host libraries with no container",
+        "Host Arch libraries for native Linux games, with no runtime container"
+      ],
+      "candidates": [
+        "wine",
+        "dxvk-bin"
+      ],
+      "fit": "partial",
+      "effort": "L",
+      "effortReason": "No ready free build of the container: you build and test a runtime yourself, and games compiled against Valve's runtime break on host libraries (checked 2026-11-22)",
+      "lockIn": "Steam installs it as the base of Proton Experimental and of native Linux games, and Valve's pressure-vessel containers expect it",
+      "onlySource": "steam"
+    }
+  }
+}

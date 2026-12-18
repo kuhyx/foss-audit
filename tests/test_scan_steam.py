@@ -151,6 +151,22 @@ def test_bak_manifest_client_and_orphan_workshop(steam: Path, monkeypatch: pytes
     assert len(items) == 5
 
 
+def test_client_version_is_the_newest_package_manifest(steam: Path) -> None:
+    package = steam / "client-root/package"
+    package.mkdir(parents=True)
+    (package / "steam_client_ubuntu12.manifest").write_text('"ubuntu12"\n{\n\t"version"\t\t"1792618285"\n}\n')
+    (package / "steam_client_steamrt64.manifest").write_text(
+        '"steamrt64"\n{\n\t"version"\t\t"1797451042"\n}\n'
+    )
+    (package / "steam_client_broken.manifest").write_text("garbage")
+    assert scan_steam.client_item()[0].version == "1797451042"
+
+
+def test_client_without_package_manifests_has_no_version(steam: Path) -> None:
+    (steam / "client-root").mkdir()
+    assert scan_steam.client_item()[0].version is None
+
+
 def test_no_client_tree(steam: Path) -> None:
     assert scan_steam.client_item() == []
 
