@@ -192,6 +192,18 @@
       "foss-partial",
       "Debian-based container runtime: Valve's scripts are MIT, each package keeps its own licence (ValveSoftware/steam-runtime COPYING), its apt repo also has a non-free component; distributed under the Steam Subscriber Agreement, checked 2026-11-22; not needed for Windows games on proton-cachyos-native: with 4183110 (Steam Linux Runtime 4.0) moved away, Steam launched game 1201270 and did not reinstall it (this machine, 2026-11-22)"
     ],
+    "Steam Linux Runtime 1.0 (scout)": [
+      "foss-partial",
+      "Debian-based container runtime: Valve's scripts are MIT, each package keeps its own licence (ValveSoftware/steam-runtime COPYING, rechecked 2026-12-18, last push 2026-09-28), its apt repo also has a non-free component; distributed under the Steam Subscriber Agreement; nothing on this machine runs in it: it serves only native Linux games built for the 2012 scout runtime, and its toolmanifest.vdf requires 1391110 (soldier) as its container (2026-12-18)"
+    ],
+    "Steam Linux Runtime 2.0 (soldier)": [
+      "foss-partial",
+      "Debian-based container runtime: Valve's scripts are MIT, each package keeps its own licence (ValveSoftware/steam-runtime COPYING, rechecked 2026-12-18, last push 2026-09-28), its apt repo also has a non-free component; distributed under the Steam Subscriber Agreement; on this machine only scout requires it (scout's toolmanifest.vdf require_tool_appid 1391110); neither installed game uses it: CS2 runs in sniper, Control in Proton Experimental on Steam Linux Runtime 4.0 (compat_log, 2026-12-18)"
+    ],
+    "Steam Linux Runtime 3.0 (sniper)": [
+      "foss-partial",
+      "Debian-based container runtime: Valve's scripts are MIT, each package keeps its own licence (ValveSoftware/steam-runtime COPYING, rechecked 2026-12-18, last push 2026-09-28), its apt repo also has a non-free component; distributed under the Steam Subscriber Agreement; Counter-Strike 2 (730) runs in it: Valve's appinfo maps 730 to SteamLinuxRuntime_sniper at priority 100 (compat_log, 2026-12-18)"
+    ],
     "Steam Linux Runtime*": [
       "foss-partial",
       "Debian-based container runtime: Valve's scripts are MIT, each package keeps its own licence (ValveSoftware/steam-runtime COPYING), its apt repo also has a non-free component; distributed under the Steam Subscriber Agreement, checked 2026-11-22"

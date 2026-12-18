@@ -170,22 +170,6 @@
       "effortReason": "For Windows games, proven on this machine with game 1201270 (2026-11-22): mapped to proton-cachyos-native, the game shared the host mount namespace and, with 4183110 moved away, Steam started, launched it and did not reinstall the runtime; a native Linux game built for this runtime still needs it, and a self-built runtime is L work",
       "lockIn": "Steam installs it as the base of Proton Experimental and the -slr proton-cachyos, and its own client helper still runs in the separate steamrt64/pv-runtime",
       "onlySource": "steam"
-    },
-    "Steam Linux Runtime*": {
-      "names": [
-        "Custom runtime from the ValveSoftware/steam-runtime scripts (MIT per COPYING, last push 2026-09-28, no releases) and docs/building-custom-runtime.md: assembled from Debian source packages",
-        "Wine 11.22 (LGPL-2.1-or-later, release 2026-11-13) with DXVK 3.1.1 (Zlib): runs Windows games on host libraries with no container",
-        "Host Arch libraries for native Linux games, with no runtime container"
-      ],
-      "candidates": [
-        "wine",
-        "dxvk-bin"
-      ],
-      "fit": "partial",
-      "effort": "L",
-      "effortReason": "No ready free build of the container: you build and test a runtime yourself, and games compiled against Valve's runtime break on host libraries (checked 2026-11-22)",
-      "lockIn": "Steam installs it as the base of Proton Experimental and of native Linux games, and Valve's pressure-vessel containers expect it",
-      "onlySource": "steam"
     }
   }
 }

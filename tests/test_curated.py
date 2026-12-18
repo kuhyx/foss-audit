@@ -148,12 +148,19 @@ def test_real_file_steam_tools_carry_the_native_proton_proofs() -> None:
     for name in ("Proton Experimental", "Steam Linux Runtime 4.0", "Steamworks Common Redistributables"):
         alt = real.alternative_for(Item(name=name, source="steam", verdict="nonfree"))
         assert alt is not None and "proton-cachyos-native" in alt["candidates"], name
-    # The proof covers Steam Linux Runtime 4.0 only; scout and soldier serve native Linux games.
-    scout = real.alternative_for(
-        Item(name="Steam Linux Runtime 1.0 (scout)", source="steam", verdict="nonfree")
+    # The proof covers Steam Linux Runtime 4.0 only; scout and soldier serve native Linux games, and
+    # dropping them is cheap only because no installed game maps to them (compat_log, 2026-12-18).
+    for name in ("Steam Linux Runtime 1.0 (scout)", "Steam Linux Runtime 2.0 (soldier)"):
+        unused = real.alternative_for(Item(name=name, source="steam", verdict="nonfree"))
+        assert unused is not None and "proton-cachyos-native" not in unused["candidates"], name
+        assert unused["effort"] == "S" and unused["names"][0].startswith("Nothing: neither installed game"), (
+            name
+        )
+    # CS2 is pinned to sniper, so the exact entry must win over the Steam Linux Runtime* glob.
+    sniper = real.alternative_for(
+        Item(name="Steam Linux Runtime 3.0 (sniper)", source="steam", verdict="nonfree")
     )
-    assert scout is not None and "proton-cachyos-native" not in scout["candidates"]
-    assert scout["effort"] == "L"
+    assert sniper is not None and sniper["effort"] == "L" and "Counter-Strike 2" in sniper["effortReason"]
     scout_verdict = real.verdict_for("Steam Linux Runtime 1.0 (scout)")
     assert scout_verdict is not None and "4183110" not in scout_verdict[1]
     steamcmd = real.alternative_for(Item(name="steamcmd", source="aur", verdict="nonfree"))

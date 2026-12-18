@@ -33,6 +33,8 @@ ACF_FIELD = re.compile(
     r'^\s*"(name|appid|buildid|installdir|StateFlags|SizeOnDisk|BytesDownloaded)"\s+"([^"]*)"', re.MULTILINE
 )
 FULLY_INSTALLED = 4  # AppState StateFlags bit
+# The client's package manifests (package/steam_client_<platform>.manifest) carry its build as "version".
+CLIENT_VERSION = re.compile(r'^\s*"version"\s+"(\d+)"', re.MULTILINE)
 SSA = "LicenseRef-Steam-Subscriber-Agreement"
 # Folders where games collect the licenses of the libraries and fonts they ship.
 BUNDLE_DIR = re.compile(r"(?i)^(licen[cs]es|third[-_ ]?party([-_ ]licen[cs]es)?)$")
@@ -140,6 +142,14 @@ def placeholder(fields: dict[str, str]) -> bool:
     return empty and not (STEAM_APPS / "downloading" / fields.get("appid", "-")).exists()
 
 
+def client_version(root: Path) -> str | None:
+    """The newest build among the client's package manifests (steamrt64 and the legacy ubuntu12), else None."""
+    found = (
+        CLIENT_VERSION.search(_read(f)) for f in sorted((root / "package").glob("steam_client_*.manifest"))
+    )
+    return max((m.group(1) for m in found if m), key=int, default=None)
+
+
 def client_item() -> list[Item]:
     """The Steam client itself when its data tree is there (the curated `steam` verdict applies)."""
     found = [d for d in CLIENT_DIRS if d.exists() or d.is_symlink()]
@@ -149,6 +159,7 @@ def client_item() -> list[Item]:
         Item(
             name="steam",
             source="steam",
+            version=client_version(CLIENT_DIRS[0]),
             verdict="nonfree",
             license=SSA,
             reason="Steam client data tree (bootstrap, runtime, library)",
