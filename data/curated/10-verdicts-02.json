@@ -211,6 +211,12 @@
       "Image recipe is MIT (abarichello/godot-ci LICENSE); bundles Godot (MIT) and its export templates; no license label",
       "MIT"
     ],
+    "texlive/texlive": [
+      "foss",
+      "Image recipe is MIT (gitlab.com/islandoftex/images/texlive LICENSE, last commit 2026-06-26) on debian:testing-slim; TeX Live itself is free software by policy, every package meets the FSF and DFSG definitions (tug.org/texlive/copying.html); the Dockerfile only adds tlcontrib as a repository and installs nothing from it (its own comment); no license label (checked 2026-12-18). Base of cvtex:local, which builds personal-website's cv.tex",
+      "MIT",
+      {"homepage": "https://gitlab.com/islandoftex/images/texlive"}
+    ],
     "valkey/valkey": [
       "foss",
       "BSD-3-Clause per the repository license; no license label",
