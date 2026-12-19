@@ -17,6 +17,8 @@ def roots(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     cache = tmp_path / "cache"
     (cache / "pkg-a/1.0").mkdir(parents=True)
     monkeypatch.setattr(cap_fingerprint, "ROOTS", ((cache, 1), (tmp_path / "missing", 0)))
+    (tmp_path / "steamapps").mkdir()
+    monkeypatch.setattr(cap_fingerprint, "NAME_ROOTS", ((tmp_path / "steamapps", "appmanifest_*.acf"),))
     assert tmp_path / "src" == scan_project_deps.SRC
     (tmp_path / "src/app").mkdir(parents=True)
     return tmp_path
@@ -72,4 +74,18 @@ def test_installs_into_envs_change_it_but_source_edits_do_not(roots: Path) -> No
     assert real_fingerprint() != before
     before = real_fingerprint()
     (app / "node_modules/.pnpm/left-pad@1.3.0").mkdir()
+    assert real_fingerprint() != before
+
+
+def test_a_game_installed_changes_it_but_steam_rewriting_a_manifest_does_not(roots: Path) -> None:
+    """2026-12-19: CS2 rewrote appmanifest_730.acf by a rename at every start, steamapps' mtime moved
+    and every uv call rescanned for 35-60 s."""
+    apps = roots / "steamapps"
+    (apps / "appmanifest_730.acf").write_text("a")
+    before = real_fingerprint()
+    (apps / "appmanifest_730.acf.tmp").write_text("b")
+    (apps / "appmanifest_730.acf.tmp").replace(apps / "appmanifest_730.acf")
+    bump(apps)
+    assert real_fingerprint() == before
+    (apps / "appmanifest_570.acf").write_text("c")  # a game installed
     assert real_fingerprint() != before
