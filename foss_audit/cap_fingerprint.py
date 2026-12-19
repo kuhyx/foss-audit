@@ -36,7 +36,6 @@ ROOTS: tuple[tuple[Path, int], ...] = (
     (HOME / ".local/share/applications", 0),
     (HOME / ".local/share/pipx/venvs", 0),
     (HOME / ".local/share/uv/tools", 0),
-    (HOME / ".local/share/Steam/steamapps", 0),
     (HOME / ".cargo/bin", 0),
     (HOME / ".cargo/registry/cache", 1),
     (HOME / ".cargo/registry/src", 1),
@@ -55,6 +54,11 @@ ROOTS: tuple[tuple[Path, int], ...] = (
     (HOME / ".pub-cache/hosted", 1),
     (HOME / ".nuget/packages", 0),
 )
+
+# (directory, glob): only the names matching it. Steam rewrites appmanifest_730.acf by a rename every
+# time CS2 starts or updates, which moved steamapps' mtime and made every uv call rescan for 35-60 s
+# (2026-12-19); scan_steam counts the manifests, so their names are what an install or uninstall changes.
+NAME_ROOTS: tuple[tuple[Path, str], ...] = ((HOME / ".local/share/Steam/steamapps", "appmanifest_*.acf"),)
 
 
 def _stamp(path: Path) -> str:
@@ -87,6 +91,11 @@ def root_stamps(roots: Iterable[tuple[Path, int]]) -> list[str]:
     return stamps
 
 
+def name_stamps(roots: Iterable[tuple[Path, str]]) -> list[str]:
+    """A stamp per root: the sorted names in it that match its glob (none: an empty list)."""
+    return [f"{root}\t" + ",".join(sorted(p.name for p in root.glob(pattern))) for root, pattern in roots]
+
+
 def src_stamps() -> list[str]:
     """Stamps of the lockfiles, node_modules dirs and venvs project-deps reads under ~/src."""
     from foss_audit import scan_project_deps  # noqa: PLC0415 - every shim call imports cap; only a check needs this
@@ -102,5 +111,5 @@ def src_stamps() -> list[str]:
 
 def fingerprint() -> str:
     """A hash of every stamp: equal while nothing the count is made of has changed."""
-    stamps = sorted({*root_stamps(ROOTS), *src_stamps()})
+    stamps = sorted({*root_stamps(ROOTS), *name_stamps(NAME_ROOTS), *src_stamps()})
     return hashlib.sha256("\n".join(stamps).encode()).hexdigest()
