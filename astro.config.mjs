@@ -10,6 +10,10 @@ import process from "node:process";
 import { URL } from "node:url";
 
 const apiPort = process.env.FOSS_AUDIT_API_PORT ?? "5191";
+// The browser version: same app, served under a path, with no backend.
+const isSiteApp = process.env.SITE_APP === "1";
+const site = isSiteApp ? { base: process.env.SITE_BASE ?? "/apps/foss-audit/", outDir: "build/site" } : {};
+
 const proxy = { "/api": { target: `http://127.0.0.1:${apiPort}` } };
 
 // Stamps dist/version.txt with the short commit hash, so scripts/deploy.sh can
@@ -30,11 +34,16 @@ const buildId = {
 };
 
 export default defineConfig({
+  ...site,
   // The dev toolbar injects its own scripts into every page; the e2e flows
   // assert a clean console and exact DOM.
   devToolbar: { enabled: false },
   integrations: [buildId],
   output: "static",
   server: { host: "127.0.0.1", port: 5190 },
-  vite: { preview: { proxy }, server: { proxy } },
+  vite: {
+    define: { "import.meta.env.SITE_APP": JSON.stringify(isSiteApp) },
+    preview: { proxy },
+    server: { proxy },
+  },
 });

@@ -10,6 +10,7 @@ import { z } from "zod";
 
 export const SOURCES = [
   "pacman",
+  "rpm",
   "aur",
   "pip-user",
   "pipx",

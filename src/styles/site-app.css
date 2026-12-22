@@ -1,0 +1,72 @@
+/* Browser version only (components/site-app). */
+#rescan,
+.run-remove,
+.scan-meta [data-meta="took"],
+.scan-meta span:has(> [data-meta="took"]) {
+  display: none !important;
+}
+
+#paste {
+  box-sizing: border-box;
+  width: min(44rem, 100vw - 1rem);
+  max-height: calc(100dvh - 1rem);
+  overflow: auto;
+  padding: 0.75rem;
+  color: inherit;
+  background: Canvas;
+}
+
+#paste ul {
+  padding: 0;
+  list-style: none;
+}
+
+#paste li {
+  margin-bottom: 0.5rem;
+}
+
+#paste .copy {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+#paste .command {
+  flex: 1;
+  min-width: 0;
+  max-height: 3.5rem;
+  overflow: auto;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+#paste textarea {
+  box-sizing: border-box;
+  width: 100%;
+  font: 16px monospace;
+}
+
+#paste-status code {
+  overflow-wrap: anywhere;
+}
+
+#paste .paste-head,
+#paste .paste-actions {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  justify-content: space-between;
+}
+
+#paste .btn,
+#paste-open {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+#paste input[type="file"] {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}

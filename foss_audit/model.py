@@ -7,6 +7,7 @@ from typing import Any, Literal
 
 Source = Literal[
     "pacman",
+    "rpm",
     "aur",
     "pip-user",
     "pipx",

@@ -1,0 +1,577 @@
+{
+ "_comment": "What the browser version ships: only these data/curated verdict keys (never the rest), reasons rewritten without machine-specific notes, and general alternatives.",
+ "verdicts": [
+  "jdk*-openjdk",
+  "jdk-openjdk",
+  "openjdk-*",
+  "mingw-w64-crt",
+  "mingw-w64-headers",
+  "mingw-w64-winpthreads",
+  "kernel-modules-hook",
+  "gamescope",
+  "lib32-gamescope*",
+  "7zip",
+  "endless-sky",
+  "osu-lazer*",
+  "libfdk-aac",
+  "intel-oneapi-umf",
+  "xone-dongle-firmware",
+  "amd-ucode",
+  "linux-firmware-amd",
+  "linux-firmware-amdgpu",
+  "linux-firmware-nvidia",
+  "linux-firmware-realtek",
+  "linux-firmware-whence",
+  "nvidia-utils",
+  "lib32-nvidia-utils",
+  "steam",
+  "steamcmd",
+  "aic94xx-firmware",
+  "ast-firmware",
+  "wd719x-firmware",
+  "discord",
+  "pacman-static",
+  "flashplayer-standalone-debug",
+  "nvidia-cg-toolkit",
+  "ceserver",
+  "crafty",
+  "musictube",
+  "0ad-data*",
+  "sl",
+  "unity",
+  "claude",
+  "CPLEX*",
+  "marker-pdf",
+  "py-rust-stemmers",
+  "py_rust_stemmers",
+  "Joplin*",
+  "micromamba",
+  "uv",
+  "ruff",
+  "containerd",
+  "miniconda3",
+  "node",
+  "net.blockbench.Blockbench",
+  "blas",
+  "cblas",
+  "lapack",
+  "lapacke",
+  "dnssec-anchors",
+  "iana-etc",
+  "licenses",
+  "enet",
+  "flite1*",
+  "gd",
+  "gsm",
+  "krb5",
+  "lib32-krb5",
+  "l-smash",
+  "leptonica",
+  "lib32-bzip2",
+  "lib32-lib*",
+  "lib32-xcb-util-keysyms",
+  "libbsd",
+  "libldap",
+  "libyuv",
+  "lsof",
+  "netcdf",
+  "ocaml-integers",
+  "perl-xml-writer",
+  "pigz",
+  "pngcrush",
+  "popt",
+  "python-hidapi",
+  "python-numpy",
+  "sudo",
+  "ttf-dejavu",
+  "unzip",
+  "xorg-xinput",
+  "xsel",
+  "zsh",
+  "libklvanc-git*",
+  "udiskie-systemd-git",
+  "vscodium-insiders-marketplace",
+  "depotdownloader",
+  "rpcs3",
+  "mesa-git",
+  "lib32-mesa-git",
+  "zsh-git",
+  "torch",
+  "torchvision",
+  "torchaudio",
+  "triton",
+  "onnxruntime-gpu",
+  "glmark2",
+  "Firefox"
+ ],
+ "reasons": {
+  "kernel-modules-hook": "The Unlicense (upstream LICENSE); Arch spells it UNLICENSE",
+  "linux-firmware-nvidia": "firmware blob: NVIDIA software licence: redistribution only unmodified, no reverse engineering",
+  "linux-firmware-whence": "Licence text, not software: the upstream list of each firmware blob's origin and licence",
+  "steam": "Steam Subscriber Agreement: proprietary client, personal non-commercial use",
+  "claude": "Claude Code: Anthropic, all rights reserved, Commercial Terms of Service",
+  "mesa-git": "Mesa: MIT for most of the code, the other licence texts in the tree are free too; the AUR PKGBUILD only says 'custom'",
+  "lib32-mesa-git": "Mesa: MIT for most of the code, the other licence texts in the tree are free too; the AUR PKGBUILD only says 'custom'",
+  "zsh-git": "MIT-like (zsh license)",
+  "torch": "BSD-3-Clause source, but the x86_64 Linux wheels statically link Intel MKL (Intel Simplified Software License, binary-only)",
+  "triton": "MIT source, but the wheel ships NVIDIA's proprietary ptxas and nvdisasm; only CUDA torch needs it"
+ },
+ "alternatives": {
+  "google-chrome*": {
+   "names": [
+    "Chromium",
+    "Firefox"
+   ],
+   "candidates": [
+    "chromium",
+    "firefox"
+   ],
+   "fit": "drop-in",
+   "effort": "S",
+   "effortReason": "Import bookmarks and passwords",
+   "lockIn": "Widevine DRM for some streaming"
+  },
+  "microsoft-edge*": {
+   "names": [
+    "Firefox",
+    "Chromium"
+   ],
+   "candidates": [
+    "firefox",
+    "chromium"
+   ],
+   "fit": "drop-in",
+   "effort": "S",
+   "effortReason": "Import bookmarks and passwords",
+   "lockIn": ""
+  },
+  "discord": {
+   "names": [
+    "Vesktop (free client, same network)",
+    "Element (Matrix)"
+   ],
+   "candidates": [
+    "vesktop",
+    "vesktop-bin",
+    "element-desktop"
+   ],
+   "fit": "good",
+   "effort": "S",
+   "effortReason": "Sign in with the same account",
+   "lockIn": "Discord's servers stay proprietary"
+  },
+  "slack*": {
+   "names": [
+    "Element (Matrix)",
+    "Signal"
+   ],
+   "candidates": [
+    "element-desktop",
+    "signal-desktop"
+   ],
+   "fit": "partial",
+   "effort": "L",
+   "effortReason": "Your friends and servers have to move too",
+   "lockIn": "The network itself"
+  },
+  "zoom": {
+   "names": [
+    "Jitsi Meet"
+   ],
+   "candidates": [
+    "jitsi-meet-desktop"
+   ],
+   "fit": "partial",
+   "effort": "M",
+   "effortReason": "Meetings others host still need Zoom",
+   "lockIn": ""
+  },
+  "teams*": {
+   "names": [
+    "Element (Matrix)",
+    "Signal"
+   ],
+   "candidates": [
+    "element-desktop",
+    "signal-desktop"
+   ],
+   "fit": "partial",
+   "effort": "L",
+   "effortReason": "Your friends and servers have to move too",
+   "lockIn": "The network itself"
+  },
+  "skype*": {
+   "names": [
+    "Element (Matrix)",
+    "Signal"
+   ],
+   "candidates": [
+    "element-desktop",
+    "signal-desktop"
+   ],
+   "fit": "partial",
+   "effort": "L",
+   "effortReason": "Your friends and servers have to move too",
+   "lockIn": "The network itself"
+  },
+  "visual-studio-code-bin": {
+   "names": [
+    "VSCodium",
+    "Code - OSS"
+   ],
+   "candidates": [
+    "vscodium",
+    "vscodium-bin",
+    "code"
+   ],
+   "fit": "drop-in",
+   "effort": "S",
+   "effortReason": "Same editor; settings copy over",
+   "lockIn": "A few Microsoft-only extensions"
+  },
+  "spotify": {
+   "names": [
+    "your own files with Strawberry",
+    "Navidrome"
+   ],
+   "candidates": [
+    "strawberry",
+    "navidrome"
+   ],
+   "fit": "partial",
+   "effort": "L",
+   "effortReason": "You need the music itself",
+   "lockIn": "Catalogue and playlists"
+  },
+  "obsidian": {
+   "names": [
+    "Logseq",
+    "Joplin"
+   ],
+   "candidates": [
+    "logseq-desktop-bin",
+    "joplin-desktop",
+    "joplin-appimage"
+   ],
+   "fit": "good",
+   "effort": "M",
+   "effortReason": "Notes are Markdown; plugins differ",
+   "lockIn": ""
+  },
+  "sublime-text*": {
+   "names": [
+    "Kate",
+    "Lite XL"
+   ],
+   "candidates": [
+    "kate",
+    "lite-xl"
+   ],
+   "fit": "good",
+   "effort": "S",
+   "effortReason": "Re-do your shortcuts",
+   "lockIn": ""
+  },
+  "dropbox": {
+   "names": [
+    "Syncthing",
+    "Nextcloud"
+   ],
+   "candidates": [
+    "syncthing",
+    "nextcloud-client"
+   ],
+   "fit": "good",
+   "effort": "M",
+   "effortReason": "Set up the other devices",
+   "lockIn": "Shared links"
+  },
+  "1password*": {
+   "names": [
+    "KeePassXC",
+    "Bitwarden"
+   ],
+   "candidates": [
+    "keepassxc",
+    "bitwarden"
+   ],
+   "fit": "good",
+   "effort": "M",
+   "effortReason": "Export and import the vault",
+   "lockIn": ""
+  },
+  "vmware*": {
+   "names": [
+    "virt-manager (QEMU/KVM)"
+   ],
+   "candidates": [
+    "virt-manager"
+   ],
+   "fit": "good",
+   "effort": "M",
+   "effortReason": "Convert the disk images",
+   "lockIn": ""
+  },
+  "steam": {
+   "names": [
+    "Lutris",
+    "Heroic Games Launcher"
+   ],
+   "candidates": [
+    "lutris",
+    "heroic-games-launcher-bin"
+   ],
+   "fit": "none",
+   "effort": "XL",
+   "effortReason": "No free client runs a Steam library",
+   "lockIn": "Bought games and DRM"
+  },
+  "steamcmd": {
+   "names": [
+    "DepotDownloader"
+   ],
+   "candidates": [
+    "depotdownloader"
+   ],
+   "fit": "drop-in",
+   "effort": "S",
+   "effortReason": "Same account, same downloads",
+   "lockIn": ""
+  },
+  "nvidia-utils": {
+   "names": [
+    "Mesa NVK; or an AMD / Intel GPU"
+   ],
+   "candidates": [
+    "vulkan-nouveau"
+   ],
+   "fit": "partial",
+   "effort": "XL",
+   "effortReason": "NVK trails the vendor driver; CUDA stops working",
+   "lockIn": "CUDA"
+  },
+  "lib32-nvidia-utils": {
+   "names": [
+    "lib32-mesa + lib32-vulkan-nouveau"
+   ],
+   "candidates": [
+    "lib32-vulkan-nouveau"
+   ],
+   "fit": "partial",
+   "effort": "M",
+   "effortReason": "Follows the 64-bit driver",
+   "lockIn": ""
+  },
+  "cuda": {
+   "names": [
+    "Vulkan compute",
+    "ROCm on AMD"
+   ],
+   "candidates": [
+    "vulkan-headers",
+    "rocm-core"
+   ],
+   "fit": "partial",
+   "effort": "L",
+   "effortReason": "Programs need a non-CUDA backend",
+   "lockIn": "CUDA-only code"
+  },
+  "cudnn": {
+   "names": [
+    "Builds without CUDA"
+   ],
+   "candidates": [],
+   "fit": "partial",
+   "effort": "L",
+   "effortReason": "Rebuild or swap the packages that use it",
+   "lockIn": ""
+  },
+  "nvidia-cg-toolkit": {
+   "names": [
+    "Slang"
+   ],
+   "candidates": [
+    "shader-slang"
+   ],
+   "fit": "good",
+   "effort": "M",
+   "effortReason": "Port the shaders",
+   "lockIn": ""
+  },
+  "nsight-*": {
+   "names": [
+    "RenderDoc"
+   ],
+   "candidates": [
+    "renderdoc"
+   ],
+   "fit": "partial",
+   "effort": "M",
+   "effortReason": "Different profiling views",
+   "lockIn": ""
+  },
+  "ttf-ms-*": {
+   "names": [
+    "Liberation fonts"
+   ],
+   "candidates": [
+    "ttf-liberation"
+   ],
+   "fit": "good",
+   "effort": "S",
+   "effortReason": "Metric-compatible replacements",
+   "lockIn": ""
+  },
+  "*unrar*": {
+   "names": [
+    "libarchive",
+    "7-Zip"
+   ],
+   "candidates": [
+    "libarchive",
+    "7zip"
+   ],
+   "fit": "partial",
+   "effort": "S",
+   "effortReason": "Some newer RAR archives fail",
+   "lockIn": ""
+  },
+  "nmap": {
+   "names": [
+    "RustScan"
+   ],
+   "candidates": [
+    "rustscan"
+   ],
+   "fit": "partial",
+   "effort": "M",
+   "effortReason": "Ports only; no NSE scripts",
+   "lockIn": ""
+  },
+  "aseprite*": {
+   "names": [
+    "Pixelorama",
+    "LibreSprite"
+   ],
+   "candidates": [
+    "pixelorama",
+    "libresprite"
+   ],
+   "fit": "good",
+   "effort": "M",
+   "effortReason": "Opens common formats; workflow differs",
+   "lockIn": ""
+  },
+  "reaper*": {
+   "names": [
+    "Ardour"
+   ],
+   "candidates": [
+    "ardour"
+   ],
+   "fit": "partial",
+   "effort": "L",
+   "effortReason": "Projects do not carry over",
+   "lockIn": "Project files"
+  },
+  "geoip-database": {
+   "names": [
+    "DB-IP Lite"
+   ],
+   "candidates": [],
+   "fit": "good",
+   "effort": "S",
+   "effortReason": "Point the program at the new file",
+   "lockIn": ""
+  },
+  "flashplayer-standalone*": {
+   "names": [
+    "Ruffle"
+   ],
+   "candidates": [
+    "ruffle",
+    "ruffle-nightly-bin"
+   ],
+   "fit": "good",
+   "effort": "S",
+   "effortReason": "Opens most old SWF files",
+   "lockIn": ""
+  },
+  "musictube": {
+   "names": [
+    "Pear Desktop"
+   ],
+   "candidates": [
+    "pear-desktop-bin"
+   ],
+   "fit": "good",
+   "effort": "S",
+   "effortReason": "Sign in again",
+   "lockIn": ""
+  },
+  "ceserver": {
+   "names": [
+    "PINCE"
+   ],
+   "candidates": [
+    "pince-git"
+   ],
+   "fit": "good",
+   "effort": "M",
+   "effortReason": "Linux-native memory editor",
+   "lockIn": "Cheat tables"
+  },
+  "crafty": {
+   "names": [
+    "Stockfish"
+   ],
+   "candidates": [
+    "stockfish"
+   ],
+   "fit": "drop-in",
+   "effort": "S",
+   "effortReason": "Any UCI chess interface takes it",
+   "lockIn": ""
+  },
+  "CPLEX*": {
+   "names": [
+    "HiGHS",
+    "SCIP"
+   ],
+   "candidates": [
+    "highs",
+    "scip"
+   ],
+   "fit": "good",
+   "effort": "M",
+   "effortReason": "Change the solver calls",
+   "lockIn": ""
+  },
+  "unity*": {
+   "names": [
+    "Godot"
+   ],
+   "candidates": [
+    "godot"
+   ],
+   "fit": "partial",
+   "effort": "XL",
+   "effortReason": "Projects have to be rebuilt",
+   "lockIn": "Project files and assets"
+  },
+  "claude*": {
+   "names": [
+    "opencode",
+    "aider"
+   ],
+   "candidates": [
+    "opencode",
+    "aider"
+   ],
+   "fit": "good",
+   "effort": "M",
+   "effortReason": "Set up your own model and configuration",
+   "lockIn": "The model itself"
+  }
+ }
+}

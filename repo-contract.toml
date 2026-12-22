@@ -6,3 +6,14 @@
 dist = "dist"
 build = "pnpm run build"
 install = "pnpm install --frozen-lockfile"
+
+# [site_app]: the browser version served at kuhy.duckdns.org/apps
+# (rules: ~/src/utils/site_app/CLAUDE.md).
+[site_app]
+name = "foss-audit"
+title = "FOSS audit"
+summary = "Paste your package list and see what is free software, part free or not, and what could replace it."
+kind = "tool"
+build = "scripts/build_site_app.sh"
+dist = "build/site"
+limits = "Cannot scan or uninstall: you paste pacman, rpm, pip or npm output and copy the commands. No Debian (dpkg has no licence field)."

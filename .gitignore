@@ -16,3 +16,4 @@ fixtures/scan.sample.json
 
 # Stray server/debug logs.
 *.log
+build/
