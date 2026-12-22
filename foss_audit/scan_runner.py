@@ -60,7 +60,15 @@ def submit_order(scanners: dict[str, Scanner]) -> list[str]:
 def run_sources(
     scanners: dict[str, Scanner], state: progress.ScanProgress, full: bool = False, workers: int = MAX_WORKERS
 ) -> tuple[list[Item], list[ScanError]]:
-    """Every scanner's items (in `scanners` order) and one error per failed scanner.
+    """Every scanner's items (in `scanners` order) and one error per failed scanner (see run_each)."""
+    results, errors = run_each(scanners, state, full, workers)
+    return [item for source in scanners for item in results.get(source, [])], errors
+
+
+def run_each(
+    scanners: dict[str, Scanner], state: progress.ScanProgress, full: bool = False, workers: int = MAX_WORKERS
+) -> tuple[dict[str, list[Item]], list[ScanError]]:
+    """Each scanner's items by source (a failed one is left out) and one error per failed scanner.
 
     `full` makes the workers ignore the license memo (see memo.py). Fewer `workers` than
     MAX_WORKERS is the low-memory mode (the cap timer): each worker also exits after one
@@ -92,5 +100,4 @@ def run_sources(
     finally:
         queue.put(None)
         drain.join()
-    items = [item for source in scanners for item in results.get(source, [])]
-    return items, [failures[source] for source in scanners if source in failures]
+    return results, [failures[source] for source in scanners if source in failures]

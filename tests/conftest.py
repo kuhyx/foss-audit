@@ -194,7 +194,7 @@ def cap_count(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> list[int]:
     counts = [0]
     monkeypatch.setattr(cap_fingerprint, "fingerprint", lambda: "fp")
     monkeypatch.setattr(cap, "COUNT_FILE", tmp_path / "cap-cache/item-count.json")
-    monkeypatch.setattr(cap, "scan_snapshot", lambda at: cap.Snapshot(counts[0], at, {}))
+    monkeypatch.setattr(cap, "scan_snapshot", lambda at, fresh=False: cap.Snapshot(counts[0], at, {}))
     monkeypatch.setattr(cap_request, "pacman_closure", lambda names: names)
     monkeypatch.setattr(cap_resolve, "RESOLVERS", {})
     return counts

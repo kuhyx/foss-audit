@@ -11,8 +11,8 @@ a system upgrade is counted but never blocked.
 
 `~/.cache/foss-audit/item-count.json` keeps the last count with the names it saw, per ecosystem
 (cap_known), and the fingerprint (cap_fingerprint) of what it counted. A shim trusts it while that
-fingerprint still matches and it is under two hours old, else rescans; each allowed install adds its
-new names to it, and every full scan (UI, CLI) saves its own count there."""
+fingerprint still matches and it is under two hours old, else rescans what changed (cap_parts); each
+allowed install adds its new names to it, and every full scan (UI, CLI) saves its own count there."""
 
 from __future__ import annotations
 
@@ -21,6 +21,8 @@ import json
 import os
 import sys
 import time
+from collections.abc import Iterator
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from pathlib import Path
 
@@ -33,7 +35,9 @@ from foss_audit.model import Item
 CAP_FILE = Path(__file__).resolve().parent.parent / "data" / "cap.json"
 COUNT_FILE = Path.home() / ".cache" / "foss-audit" / "item-count.json"
 MAX_AGE_S = 2 * 3600
-CAP_WORKERS = 1
+CAP_WORKERS = 4
+FRESH_WORKERS = 1  # the hourly timer's: its unit has MemoryHigh=240M
+PARTS = "parts"  # cap_parts' folder, next to COUNT_FILE
 SHOWN = 6
 
 
@@ -44,6 +48,8 @@ class Snapshot:
     known: dict[str, set[str]] = field(default_factory=dict)
     # cap_fingerprint.fingerprint() when the count was taken; "" never matches.
     fp: str = ""
+    # When its oldest part was read (cap_parts); None: all of it at `at`.
+    oldest: float | None = None
 
 
 def limit() -> int:
@@ -51,18 +57,21 @@ def limit() -> int:
     return int(json.loads(CAP_FILE.read_text())["maxItems"])
 
 
-def scan_snapshot(at: float) -> Snapshot:
-    """A fresh count: the scan's sources one at a time, folded like the scan folds them.
+def scan_snapshot(at: float, fresh: bool = False) -> Snapshot:
+    """A new count: the sources whose directories changed are read again, the rest are the saved parts
+    under two hours old (cap_parts), folded like the scan folds them. `fresh`: every source is read.
 
-    No curated verdicts and no banned-package walk: neither changes the count, and this way
-    the hourly run stays near 200 MB where the 12-worker UI scan takes ~600 MB."""
+    No curated verdicts and no banned-package walk: neither changes the count. A few workers, as most
+    calls read a few sources; a fresh one reads them one at a time and so stays near 200 MB."""
+    from foss_audit import cap_parts  # noqa: PLC0415
     from foss_audit.fold import fold  # noqa: PLC0415
-    from foss_audit.progress import ScanProgress  # noqa: PLC0415
     from foss_audit.scan import SCANNERS  # noqa: PLC0415
-    from foss_audit.scan_runner import run_sources  # noqa: PLC0415
 
-    found, _ = run_sources(SCANNERS, ScanProgress(), workers=CAP_WORKERS)
-    return snapshot_of(fold(found), at)
+    max_age, workers = (0, FRESH_WORKERS) if fresh else (MAX_AGE_S, CAP_WORKERS)
+    found, oldest = cap_parts.scan(SCANNERS, COUNT_FILE.parent / PARTS, at, max_age, workers)
+    snap = snapshot_of(fold(found), at)
+    snap.oldest = oldest
+    return snap
 
 
 def snapshot_of(items: list[Item], at: float, fp: str = "") -> Snapshot:
@@ -76,6 +85,8 @@ def save(snap: Snapshot) -> None:
     COUNT_FILE.parent.mkdir(parents=True, exist_ok=True)
     known = {eco: sorted(names) for eco, names in snap.known.items()}
     body = {"count": snap.count, "at": snap.at, "known": known, "fp": snap.fp}
+    if snap.oldest is not None:
+        body["oldest"] = snap.oldest
     tmp = COUNT_FILE.with_suffix(f".{os.getpid()}.tmp")  # concurrent shims each write their own
     tmp.write_text(json.dumps(body))
     tmp.replace(COUNT_FILE)
@@ -84,7 +95,14 @@ def save(snap: Snapshot) -> None:
 def load() -> Snapshot:
     raw = json.loads(COUNT_FILE.read_text())
     known = {str(eco): {str(n) for n in names} for eco, names in raw["known"].items()}
-    return Snapshot(int(raw["count"]), float(raw["at"]), known, str(raw.get("fp", "")))
+    oldest = raw.get("oldest")
+    return Snapshot(
+        int(raw["count"]),
+        float(raw["at"]),
+        known,
+        str(raw.get("fp", "")),
+        None if oldest is None else float(oldest),
+    )
 
 
 def saved() -> Snapshot | None:
@@ -96,28 +114,53 @@ def saved() -> Snapshot | None:
 
 
 def trusted(fp: str, at: float, max_age: float) -> Snapshot | None:
-    """The saved snapshot when it counted `fp` and is younger than `max_age`."""
+    """The saved snapshot when it counted `fp` and every part of it is younger than `max_age`."""
     snap = saved()
-    return snap if snap is not None and at - snap.at < max_age and snap.fp == fp else None
+    if snap is None or snap.fp != fp:
+        return None
+    return snap if at - (snap.at if snap.oldest is None else snap.oldest) < max_age else None
+
+
+@contextmanager
+def locked() -> Iterator[None]:
+    """The flock next to the count file."""
+    COUNT_FILE.parent.mkdir(parents=True, exist_ok=True)
+    with COUNT_FILE.with_suffix(".lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        yield
+
+
+def recount(at: float) -> Snapshot:
+    """--fresh (the hourly timer): every source read again, whatever is saved. It takes 40-150 s, so the
+    shims' calls are not held for it: only the save is under the lock, and a count begun after this one
+    stays (it is newer; the parts this one read are saved for the next)."""
+    fp = cap_fingerprint.fingerprint()
+    snap = scan_snapshot(at, fresh=True)
+    snap.fp = fp
+    with locked():
+        last = saved()
+        if last is None or last.at <= at:
+            save(snap)
+    return snap
 
 
 def current(max_age: float = MAX_AGE_S, now: float | None = None) -> Snapshot:
     """The saved snapshot while what it counted is unchanged and it is younger than `max_age`,
     else a new scan (saved). The fingerprint is taken before the scan, so a change during it
-    shows on the next call. One scan at a time (an flock next to the count file): 9 agents' shims
+    shows on the next call. One scan at a time (locked): 9 agents' shims
     that found the count stale at once each rescanned for 40 s side by side (2026-12-20); now the
     rest wait for the first and take its count when their fingerprint still matches it, or when its
     scan began after they asked: that is newer than the scan they would have made without the wait.
     On a busy PC the fingerprint moves during every scan, and 10 waiters made 10 scans of two
     minutes in a row (2026-12-22); now any number of them costs two at most."""
     at = time.time() if now is None else now
+    if max_age <= 0:
+        return recount(at)
     fp = cap_fingerprint.fingerprint()
     snap = trusted(fp, at, max_age)
     if snap is not None:
         return snap
-    COUNT_FILE.parent.mkdir(parents=True, exist_ok=True)
-    with COUNT_FILE.with_suffix(".lock").open("a") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)
+    with locked():
         snap = saved()
         if snap is not None and snap.at > at:
             return snap

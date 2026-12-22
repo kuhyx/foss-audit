@@ -13,7 +13,8 @@ Two parts, both stat-only (~0.1 s):
   (mtime and size), node_modules dir (it, `.pnpm`, npm's `.package-lock.json`) and venv
   (site-packages). Not ~/src's plain directories: an editor's save renames a file in them, and
   every edit would force a rescan.
-A gated install changes the fingerprint too, so the call after it rescans once.
+A gated install changes the fingerprint too, so the call after it rescans once: the sources whose own
+stamps moved, and those with none (cap_parts).
 """
 
 from __future__ import annotations
@@ -93,15 +94,15 @@ def _subdirs(path: Path) -> list[Path]:
 
 def root_stamps(roots: Iterable[tuple[Path, int]]) -> list[str]:
     """A stamp for every directory of each root, down to its depth."""
-    stamps: list[str] = []
+    found: list[str] = []
     for root, depth in roots:
         pending = [(root, 0)]
         while pending:
             folder, level = pending.pop()
-            stamps.append(_stamp(folder))
+            found.append(_stamp(folder))
             if level < depth:
                 pending += [(sub, level + 1) for sub in _subdirs(folder)]
-    return stamps
+    return found
 
 
 def name_stamps(roots: Iterable[tuple[Path, str]]) -> list[str]:
@@ -127,9 +128,15 @@ def src_stamps() -> list[str]:
     return [_stamp(p) for p in paths]
 
 
+def stamps() -> list[str]:
+    """Every stamp, sorted: `path<TAB>...` each."""
+    return sorted({*root_stamps(ROOTS), *name_stamps(NAME_ROOTS), *child_stamps(CHILD_ROOTS), *src_stamps()})
+
+
+def digest(lines: Iterable[str]) -> str:
+    return hashlib.sha256("\n".join(lines).encode()).hexdigest()
+
+
 def fingerprint() -> str:
     """A hash of every stamp: equal while nothing the count is made of has changed."""
-    stamps = sorted(
-        {*root_stamps(ROOTS), *name_stamps(NAME_ROOTS), *child_stamps(CHILD_ROOTS), *src_stamps()}
-    )
-    return hashlib.sha256("\n".join(stamps).encode()).hexdigest()
+    return digest(stamps())

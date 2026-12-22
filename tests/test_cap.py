@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 from banned_helpers import make_banned, write_curated
 
-from foss_audit import cap, cap_fingerprint, cap_resolve, fold, scan_runner
+from foss_audit import cap, cap_fingerprint, cap_parts, cap_resolve, fold
 from foss_audit.banned import approvals, check, cli
 from foss_audit.cap import scan_snapshot as real_scan_snapshot
 from foss_audit.cap_request import Want
@@ -52,20 +52,28 @@ def test_limit_reads_data_cap_json(tmp_path: Path, monkeypatch: pytest.MonkeyPat
     assert cap.limit() == 7
 
 
-def test_scan_snapshot_folds_one_worker_and_keeps_the_names(monkeypatch: pytest.MonkeyPatch) -> None:
-    seen: list[int] = []
+def test_scan_snapshot_folds_the_parts_and_dates_the_oldest(monkeypatch: pytest.MonkeyPatch) -> None:
+    seen: list[object] = []
 
-    def run_sources(scanners: object, state: object, workers: int) -> tuple[list[Item], list[object]]:
-        seen.append(workers)
+    def scan(scanners: object, folder: Path, *args: object) -> tuple[list[Item], float]:
+        seen.extend([folder, *args])
         return [
             Item(name="Requests", source="pip-cache", verdict="foss"),
             Item(name="x", source="docker", verdict="foss"),
-        ], []
+        ], 4.0
 
-    monkeypatch.setattr(scan_runner, "run_sources", run_sources)
+    monkeypatch.setattr(cap_parts, "scan", scan)
     monkeypatch.setattr(fold, "fold", lambda items: items)
     snap = real_scan_snapshot(5.0)
-    assert (snap.count, snap.at, snap.known, seen) == (2, 5.0, {"pypi": {"requests"}}, [cap.CAP_WORKERS])
+    assert (snap.count, snap.at, snap.oldest, snap.known) == (2, 5.0, 4.0, {"pypi": {"requests"}})
+    assert seen == [cap.COUNT_FILE.parent / cap.PARTS, 5.0, cap.MAX_AGE_S, cap.CAP_WORKERS]
+
+
+def test_a_count_is_as_old_as_its_oldest_part(cap_count: list[int]) -> None:
+    cap_count[0] = 7
+    cap.save(cap.Snapshot(5, 9000.0, {}, "fp", oldest=2000.0))
+    assert cap.current(now=2000.0 + cap.MAX_AGE_S - 1).count == 5
+    assert cap.current(now=2000.0 + cap.MAX_AGE_S).count == 7
 
 
 def test_current_scans_once_then_trusts_the_snapshot_while_fresh(cap_count: list[int]) -> None:
