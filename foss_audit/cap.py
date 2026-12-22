@@ -87,13 +87,18 @@ def load() -> Snapshot:
     return Snapshot(int(raw["count"]), float(raw["at"]), known, str(raw.get("fp", "")))
 
 
-def trusted(fp: str, at: float, max_age: float) -> Snapshot | None:
-    """The saved snapshot when it counted `fp` and is younger than `max_age`."""
+def saved() -> Snapshot | None:
+    """The saved snapshot, None when there is none that reads."""
     try:
-        snap = load()
+        return load()
     except OSError, ValueError, KeyError, TypeError, AttributeError:
         return None
-    return snap if at - snap.at < max_age and snap.fp == fp else None
+
+
+def trusted(fp: str, at: float, max_age: float) -> Snapshot | None:
+    """The saved snapshot when it counted `fp` and is younger than `max_age`."""
+    snap = saved()
+    return snap if snap is not None and at - snap.at < max_age and snap.fp == fp else None
 
 
 def current(max_age: float = MAX_AGE_S, now: float | None = None) -> Snapshot:
@@ -101,7 +106,10 @@ def current(max_age: float = MAX_AGE_S, now: float | None = None) -> Snapshot:
     else a new scan (saved). The fingerprint is taken before the scan, so a change during it
     shows on the next call. One scan at a time (an flock next to the count file): 9 agents' shims
     that found the count stale at once each rescanned for 40 s side by side (2026-12-20); now the
-    rest wait for the first and take its count when their fingerprint still matches it."""
+    rest wait for the first and take its count when their fingerprint still matches it, or when its
+    scan began after they asked: that is newer than the scan they would have made without the wait.
+    On a busy PC the fingerprint moves during every scan, and 10 waiters made 10 scans of two
+    minutes in a row (2026-12-22); now any number of them costs two at most."""
     at = time.time() if now is None else now
     fp = cap_fingerprint.fingerprint()
     snap = trusted(fp, at, max_age)
@@ -110,10 +118,13 @@ def current(max_age: float = MAX_AGE_S, now: float | None = None) -> Snapshot:
     COUNT_FILE.parent.mkdir(parents=True, exist_ok=True)
     with COUNT_FILE.with_suffix(".lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX)
+        snap = saved()
+        if snap is not None and snap.at > at:
+            return snap
         fp = cap_fingerprint.fingerprint()
         snap = trusted(fp, at, max_age)
         if snap is None:
-            snap = scan_snapshot(at)
+            snap = scan_snapshot(time.time() if now is None else now)
             snap.fp = fp
             save(snap)
         return snap

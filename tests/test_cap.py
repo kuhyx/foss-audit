@@ -293,3 +293,28 @@ def test_a_shim_that_waited_for_the_scan_takes_its_count(
     monkeypatch.setattr(cap.fcntl, "flock", first_scan_lands)
     assert cap.current(now=1001.0).count == 6312
     assert sorted(p.name for p in cap.COUNT_FILE.parent.iterdir()) == ["item-count.json", "item-count.lock"]
+
+
+def test_a_waiter_takes_a_scan_begun_after_it_asked_though_the_fingerprint_moved_on(
+    cap_count: list[int], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """2026-12-22: installs of 16 sessions moved the fingerprint during every scan, so 10 waiting
+    shims scanned one after the other, two minutes each."""
+    cap_count[0] = 5058  # what a scan of its own would count
+    began = [1002.0]
+    monkeypatch.setattr(
+        cap.fcntl, "flock", lambda fd, op: cap.save(cap.Snapshot(6312, began[0], {}, "moved on"))
+    )
+    assert cap.current(now=1001.0).count == 6312
+    began[0] = 1000.0  # begun before the call: it may lack what changed in between
+    cap.COUNT_FILE.unlink()
+    assert cap.current(now=1001.0).count == 5058
+
+
+def test_a_scan_is_dated_by_its_start_not_by_the_wait_before_it(
+    cap_count: list[int], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    clock = [1000.0]
+    monkeypatch.setattr(cap.time, "time", lambda: clock[0])
+    monkeypatch.setattr(cap.fcntl, "flock", lambda fd, op: clock.__setitem__(0, 1090.0))
+    assert cap.current().at == 1090.0
