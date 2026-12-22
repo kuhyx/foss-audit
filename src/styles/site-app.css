@@ -34,7 +34,7 @@
 #paste .command {
   flex: 1;
   min-width: 0;
-  max-height: 3.5rem;
+  max-height: 40vh;
   overflow: auto;
   overflow-wrap: anywhere;
   white-space: pre-wrap;
@@ -73,6 +73,15 @@
 
 /* A phone: the 28rem detail panel is wider than the screen, so it covers it. */
 @media (max-width: 48rem) {
+  /* Six tiles of two columns leave 44px each: three to a row instead. */
+  .summary .tiles {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
+  .summary .tiles li {
+    grid-column: auto;
+  }
+
   dialog.panel[open] {
     position: fixed;
     z-index: 10;
