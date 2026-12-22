@@ -56,7 +56,7 @@ function scanBody(shown: Result, generatedAt: string, isSample: boolean): unknow
 export async function answer(path: string, body: string, sample: () => Promise<Result>): Promise<Response> {
   const saved = readSaved();
   const shown = saved ?? (await sample());
-  const generatedAt = saved?.generatedAt ?? new Date(0).toISOString();
+  const generatedAt = saved?.generatedAt ?? new Date().toISOString();
   const route = path.split("?")[0];
   if (route === "/api/scan") return reply(scanBody(shown, generatedAt, saved === null));
   if (route === "/api/remove") {

@@ -26,7 +26,11 @@ Required By     : foo
 Install Reason  : Installed as a dependency for another package
 Packager        : Unknown Packager
 """
-RPM = "bash\t5.3-1\tGPL-3.0-or-later\thttps://x.org\ngpg-pubkey\t1\tpubkey\t(none)\ntool\t1-1\tASL 2.0 and MIT\t(none)\n"
+RPM = (
+    "bash\t5.3-1\tGPL-3.0-or-later\thttps://x.org\n"
+    "gpg-pubkey\t1\tpubkey\t(none)\n"
+    "tool\t1-1\tASL 2.0 and MIT\t(none)\n"
+)
 PIP = json.dumps([{"name": "six", "version": "1.0", "license": "MIT", "url": ""}])
 NPM = json.dumps(
     {"dependencies": {"left-pad": {"version": "1.3.0", "license": "WTFPL", "homepage": "https://x.org"}}}

@@ -76,12 +76,15 @@ SAMPLE_PACMAN = (
 )
 
 
+REASONS = ("Explicitly installed", "Installed as a dependency for another package")
+
+
 def sample_text() -> str:
     """`pacman -Qi` output for the invented sample."""
     blocks = [
         f"Name            : {name}\nVersion         : {version}\nURL             : {url}\n"
         f"Licenses        : {lic}\nRequired By     : {parent or 'None'}\nOptional For    : None\n"
-        f"Install Reason  : {'Installed as a dependency for another package' if parent else 'Explicitly installed'}\n"
+        f"Install Reason  : {REASONS[bool(parent)]}\n"
         for name, version, lic, url, parent in SAMPLE_PACMAN
     ]
     return "\n".join(blocks)
@@ -91,9 +94,8 @@ def main(out: Path) -> None:
     """Write py.json and sample.json into `out`."""
     public = json.dumps(catalog())
     # ast.unparse drops the comments, which are notes for this repo, not for visitors.
-    sources = {
-        f"{name}.py": ast.unparse(ast.parse((ROOT / f"foss_audit/{name}.py").read_text())) for name in MODULES
-    }
+    texts = {f"{name}.py": (ROOT / f"foss_audit/{name}.py").read_text() for name in MODULES}
+    sources = {name: ast.unparse(ast.parse(text)) for name, text in texts.items()}
     (out / "py.json").write_text(json.dumps({"files": sources, "catalog": public}))
     (out / "sample.json").write_text(web.handle(sample_text(), "{}", public))
 
