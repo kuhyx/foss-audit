@@ -41,8 +41,6 @@ ROOTS: tuple[tuple[Path, int], ...] = (
     (HOME / ".cargo/registry/src", 1),
     (HOME / ".cargo/git/checkouts", 0),
     (HOME / ".cache/pip", 2),
-    (HOME / ".cache/uv", 1),
-    (HOME / ".cache/pre-commit", 0),
     (HOME / ".cache/huggingface/hub", 0),
     (HOME / ".cache/torch/hub/checkpoints", 0),
     (HOME / ".npm/_cacache/index-v5", 1),
@@ -58,7 +56,22 @@ ROOTS: tuple[tuple[Path, int], ...] = (
 # (directory, glob): only the names matching it. Steam rewrites appmanifest_730.acf by a rename every
 # time CS2 starts or updates, which moved steamapps' mtime and made every uv call rescan for 35-60 s
 # (2026-12-19); scan_steam counts the manifests, so their names are what an install or uninstall changes.
-NAME_ROOTS: tuple[tuple[Path, str], ...] = ((HOME / ".local/share/Steam/steamapps", "appmanifest_*.acf"),)
+# uv makes a .tmpXXXX directory in its cache root for every unpack and renames it into a bucket, so the
+# root's mtime moved with nearly every `uv run` of 9 agents and each shim call after it rescanned for 40 s
+# (2026-12-20, sampled: only ~/.cache/uv's own stamp changed). Its buckets (archive-v0, wheels-v8, ...)
+# are named, not stamped by the root's mtime, and each bucket is stamped itself (CHILD_ROOTS).
+# pre-commit's cache root holds its db.db and patch files next to the `repo*` hook environments, so any
+# commit in any repo moved the root's mtime and the next uv call rescanned for 35-98 s with every other
+# one waiting (2026-12-22, sampled); scan_cache_precommit reads the `repo*` dirs only.
+UV_CACHE = HOME / ".cache/uv"
+PRE_COMMIT = HOME / ".cache/pre-commit"
+NAME_ROOTS: tuple[tuple[Path, str], ...] = (
+    (HOME / ".local/share/Steam/steamapps", "appmanifest_*.acf"),
+    (UV_CACHE, "[!.]*"),
+    (PRE_COMMIT, "repo*"),
+)
+# (directory, glob): every matching subdirectory, stamped like a depth-0 root (the directory itself not).
+CHILD_ROOTS: tuple[tuple[Path, str], ...] = ((UV_CACHE, "[!.]*"), (PRE_COMMIT, "repo*"))
 
 
 def _stamp(path: Path) -> str:
@@ -96,6 +109,11 @@ def name_stamps(roots: Iterable[tuple[Path, str]]) -> list[str]:
     return [f"{root}\t" + ",".join(sorted(p.name for p in root.glob(pattern))) for root, pattern in roots]
 
 
+def child_stamps(roots: Iterable[tuple[Path, str]]) -> list[str]:
+    """A stamp for each subdirectory of each root that matches its glob."""
+    return [_stamp(p) for root, pattern in roots for p in sorted(root.glob(pattern)) if p.is_dir()]
+
+
 def src_stamps() -> list[str]:
     """Stamps of the lockfiles, node_modules dirs and venvs project-deps reads under ~/src."""
     from foss_audit import scan_project_deps  # noqa: PLC0415 - every shim call imports cap; only a check needs this
@@ -111,5 +129,7 @@ def src_stamps() -> list[str]:
 
 def fingerprint() -> str:
     """A hash of every stamp: equal while nothing the count is made of has changed."""
-    stamps = sorted({*root_stamps(ROOTS), *name_stamps(NAME_ROOTS), *src_stamps()})
+    stamps = sorted(
+        {*root_stamps(ROOTS), *name_stamps(NAME_ROOTS), *child_stamps(CHILD_ROOTS), *src_stamps()}
+    )
     return hashlib.sha256("\n".join(stamps).encode()).hexdigest()

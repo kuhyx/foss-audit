@@ -279,3 +279,17 @@ def test_hook_lets_a_system_upgrade_through_and_counts_it(
     assert cap.hook(["x\n"], upgrade) == 0 and "the cap check broke" in capsys.readouterr().err
     with pytest.raises(OSError, match="disk"):
         cap.hook(["x\n"], [["pacman", "-S", "x"]])  # a plain install fails closed (pacman aborts)
+
+
+def test_a_shim_that_waited_for_the_scan_takes_its_count(
+    cap_count: list[int], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """2026-12-20: 9 agents' shims found the count stale at once and each rescanned for 40 s."""
+    cap_count[0] = 5058  # what a second scan would count
+
+    def first_scan_lands(fd: object, op: int) -> None:  # the lock frees once the first shim saved
+        cap.save(cap.Snapshot(6312, 1000.0, {}, "fp"))
+
+    monkeypatch.setattr(cap.fcntl, "flock", first_scan_lands)
+    assert cap.current(now=1001.0).count == 6312
+    assert sorted(p.name for p in cap.COUNT_FILE.parent.iterdir()) == ["item-count.json", "item-count.lock"]

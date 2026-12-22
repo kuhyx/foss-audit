@@ -16,6 +16,7 @@ new names to it, and every full scan (UI, CLI) saves its own count there."""
 
 from __future__ import annotations
 
+import fcntl
 import json
 import os
 import sys
@@ -75,7 +76,7 @@ def save(snap: Snapshot) -> None:
     COUNT_FILE.parent.mkdir(parents=True, exist_ok=True)
     known = {eco: sorted(names) for eco, names in snap.known.items()}
     body = {"count": snap.count, "at": snap.at, "known": known, "fp": snap.fp}
-    tmp = COUNT_FILE.with_suffix(".tmp")
+    tmp = COUNT_FILE.with_suffix(f".{os.getpid()}.tmp")  # concurrent shims each write their own
     tmp.write_text(json.dumps(body))
     tmp.replace(COUNT_FILE)
 
@@ -86,22 +87,36 @@ def load() -> Snapshot:
     return Snapshot(int(raw["count"]), float(raw["at"]), known, str(raw.get("fp", "")))
 
 
+def trusted(fp: str, at: float, max_age: float) -> Snapshot | None:
+    """The saved snapshot when it counted `fp` and is younger than `max_age`."""
+    try:
+        snap = load()
+    except OSError, ValueError, KeyError, TypeError, AttributeError:
+        return None
+    return snap if at - snap.at < max_age and snap.fp == fp else None
+
+
 def current(max_age: float = MAX_AGE_S, now: float | None = None) -> Snapshot:
     """The saved snapshot while what it counted is unchanged and it is younger than `max_age`,
     else a new scan (saved). The fingerprint is taken before the scan, so a change during it
-    shows on the next call."""
+    shows on the next call. One scan at a time (an flock next to the count file): 9 agents' shims
+    that found the count stale at once each rescanned for 40 s side by side (2026-12-20); now the
+    rest wait for the first and take its count when their fingerprint still matches it."""
     at = time.time() if now is None else now
     fp = cap_fingerprint.fingerprint()
-    try:
-        snap = load()
-        if at - snap.at < max_age and snap.fp == fp:
-            return snap
-    except OSError, ValueError, KeyError, TypeError, AttributeError:
-        pass
-    snap = scan_snapshot(at)
-    snap.fp = fp
-    save(snap)
-    return snap
+    snap = trusted(fp, at, max_age)
+    if snap is not None:
+        return snap
+    COUNT_FILE.parent.mkdir(parents=True, exist_ok=True)
+    with COUNT_FILE.with_suffix(".lock").open("a") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)
+        fp = cap_fingerprint.fingerprint()
+        snap = trusted(fp, at, max_age)
+        if snap is None:
+            snap = scan_snapshot(at)
+            snap.fp = fp
+            save(snap)
+        return snap
 
 
 def refusal(count: int, new: list[str], cap: int, manager: str) -> str | None:
