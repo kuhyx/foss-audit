@@ -436,6 +436,11 @@
    ],
    "names": [
     [
+     "Diagnostics",
+     "com.kuhy.diagnostics",
+     "https://github.com/kuhyx/foss-phone-suite"
+    ],
+    [
      "DiagCtrl",
      "com.vknxworks.diagctrl",
      "https://github.com/VoidedKN0X/DiagCtrl"
@@ -444,15 +449,11 @@
      "ROM Bench",
      "org.rombench",
      "https://github.com/giannoccarol/rom-bench"
-    ],
-    [
-     "CPU Info",
-     "com.kgurgul.cpuinfo"
     ]
    ],
    "fit": "good",
    "effort": "M",
-   "why": "Google's repair-shop test of screen, sound, cameras and sensors; each test is hours, all of them weeks",
+   "why": "Google's repair-shop test of screen, sound, cameras and sensors; kuhy's own app does it, without the video test",
    "lockIn": "only Google's tool calibrates the touch screen; it has no icon and opens with *#*#7287#*#*"
   },
   {
