@@ -52,10 +52,6 @@ android {
         release {
             signingConfig = signingConfigs.findByName("release")
                 ?: signingConfigs.getByName("debug")
-            // No R8: it takes the manifest (so the versionCode) as input, so every release ran it again, 10 s and
-            // more on a busy PC, to shrink a dex that is nearly all Flutter's own. The Dart code is AOT either way.
-            isMinifyEnabled = false
-            isShrinkResources = false
         }
     }
 }
@@ -69,3 +65,6 @@ kotlin {
 flutter {
     source = "../.."
 }
+
+// The Dart code compiles beside Kotlin, R8 and packaging: see flutter_worker.gradle.
+apply(from = rootProject.file("flutter_worker.gradle"))
