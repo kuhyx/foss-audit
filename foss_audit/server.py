@@ -17,6 +17,10 @@ served scan's, by id; foss_audit.remove_run) in the background; GET
 /api/uninstall shows the run. It needs a JSON body from a localhost page (a
 foreign site can not send one without a CORS preflight, which is refused),
 is off with --scan-file, and rescans when the run ends.
+
+POST /api/selection {"ids": [...]} saves the ids for a prompt that is too short
+to name them all (foss_audit.selection_file) and returns {"path": "..."}; the
+same localhost-page rule holds, as it writes a file.
 """
 
 from __future__ import annotations
@@ -35,6 +39,7 @@ from foss_audit.progress import ScanProgress
 from foss_audit.remove_run import Removal
 from foss_audit.scan import run_scan
 from foss_audit.scan_store import load_saved, load_scan_file, save_atomic
+from foss_audit.selection_file import save_selection
 from foss_audit.server_body import EncodedScan, accepts_gzip
 
 DEFAULT_PORT = 5191
@@ -186,7 +191,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self) -> None:
         path = urlparse(self.path).path
-        if path not in ("/api/remove", "/api/uninstall"):
+        if path not in ("/api/remove", "/api/selection", "/api/uninstall"):
             self._send(HTTPStatus.NOT_FOUND, {"error": f"no route {path}"})
             return
         try:
@@ -196,8 +201,22 @@ class Handler(BaseHTTPRequestHandler):
             return
         if path == "/api/remove":
             self._send(HTTPStatus.OK, CACHE.removes(ids))
+        elif path == "/api/selection":
+            self._selection(ids)
         else:
             self._uninstall(ids)
+
+    def _selection(self, ids: list[str]) -> None:
+        refused = self._refusal()
+        if refused is not None:
+            self._send(HTTPStatus.FORBIDDEN, {"error": refused})
+            return
+        try:
+            self._send(HTTPStatus.OK, {"path": save_selection(ids)})
+        except ValueError as err:
+            self._send(HTTPStatus.BAD_REQUEST, {"error": str(err)})
+        except OSError as err:
+            self._send(HTTPStatus.INTERNAL_SERVER_ERROR, {"error": f"could not save the selection: {err}"})
 
     def _uninstall(self, ids: list[str]) -> None:
         refused = self._refusal()
@@ -216,7 +235,7 @@ class Handler(BaseHTTPRequestHandler):
         self._send(HTTPStatus.ACCEPTED, {"job": job})
 
     def _refusal(self) -> str | None:
-        """Why this request may not run commands, or None: JSON from a localhost page only."""
+        """Why this request may not run commands or write a file, or None: JSON from a localhost page only."""
         if self.headers.get("Content-Type", "").split(";")[0].strip() != "application/json":
             return "Content-Type must be application/json"
         if not is_local(self.headers.get("Host")):

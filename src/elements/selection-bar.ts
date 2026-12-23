@@ -4,6 +4,7 @@ import type { CopyButton } from "./copy-button.ts";
 
 import { clearSelection, removeNow } from "../client/actions.ts";
 import { withRemoves } from "../client/remove-api.ts";
+import { fitPrompt } from "../client/selection-api.ts";
 import { selectCheckedItems } from "../client/selectors.ts";
 import { define, hasChanged, StoreElement } from "../client/store-element.ts";
 import { store } from "../client/store.ts";
@@ -85,7 +86,7 @@ export class SelectionBar extends StoreElement {
     clear.addEventListener("click", () => {
       clearSelection();
     });
-    const prompt = copyButton(PROMPT_LABEL, async () => buildSelectionPrompt(await checkedWithRemoves()));
+    const prompt = copyButton(PROMPT_LABEL, async () => fitPrompt(await checkedWithRemoves(), buildSelectionPrompt));
     const script = copyButton(SCRIPT_LABEL, async () => buildRemoveScript(await checkedWithRemoves()));
     const run = html("button", { class: "btn run-remove", type: "button" });
     run.addEventListener("click", () => {

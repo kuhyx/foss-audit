@@ -1,6 +1,6 @@
 /**
  * The browser version's data layer: the last classified paste, kept in this
- * browser only, and the four `/api` routes answered from it.
+ * browser only, and the `/api` routes answered from it.
  */
 import type { RemoveInfo } from "../lib/schema.ts";
 
@@ -67,6 +67,7 @@ export async function answer(path: string, body: string, sample: () => Promise<R
     });
     return reply(Object.fromEntries(found));
   }
+  if (route === "/api/selection") return reply({ path: null }); // no disk here: the prompt names every id itself
   if (route === "/api/uninstall") return reply({ job: null });
   return reply({ error: "not available in the browser" }, 404);
 }

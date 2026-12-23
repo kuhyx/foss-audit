@@ -1,5 +1,6 @@
 import { CHROME, FIRMWARE, ITEMS, makeAlternative, OWN_SCRIPT, PARTIAL, STEAM_GAME, UNRAR } from "../test/fixtures.ts";
-import { buildBulkPrompt, buildItemPrompt, isPromptCandidate, isResearchOnly } from "./claude-prompt.ts";
+import { buildBulkPrompt, buildItemPrompt } from "./claude-prompt.ts";
+import { isNoteSized, isPromptCandidate, isResearchOnly, SHORTENED } from "./prompt-lines.ts";
 
 describe("isPromptCandidate", () => {
   it("takes every item that is not plain FOSS", () => {
@@ -105,5 +106,31 @@ describe("buildBulkPrompt", () => {
   // change a byte of it.
   it("is byte-identical to the pre-selection output", () => {
     expect(buildBulkPrompt(ITEMS)).toMatchSnapshot();
+  });
+});
+
+describe("the 15 KB note cap", () => {
+  it("cuts the longest lines of a single item only as far as needed", () => {
+    const needed = Array.from({ length: 2000 }, (_, n) => `package-${String(n)}`);
+    const text = buildItemPrompt({ ...CHROME, requiredBy: needed });
+    expect(isNoteSized(text)).toBe(true);
+    expect(text).toContain(SHORTENED);
+    expect(text).toContain("package-100,");
+    expect(text).toContain("- homepage: https://www.google.com/chrome");
+    expect(buildItemPrompt(CHROME)).not.toContain(SHORTENED);
+  });
+
+  it.each([20, 60, 150, 400])("keeps every one of %i items in the bulk prompt", (n) => {
+    const items = Array.from({ length: n }, (_, index) => ({ ...CHROME, id: `aur:app${String(index)}.`, reason: "e".repeat(900) }));
+    const text = buildBulkPrompt(items);
+    expect(isNoteSized(text)).toBe(true);
+    expect(items.filter((item) => !text.includes(`app${item.id.slice(7)}`))).toEqual([]);
+  });
+
+  it("points to the saved list when not even the ids fit", () => {
+    const items = Array.from({ length: 3000 }, (_, n) => ({ ...CHROME, id: `aur:app-${String(n)}` }));
+    expect(buildBulkPrompt(items, "/x/list.txt")).toContain("3000 items: lines 1 to 3000 of `/x/list.txt`, one id per line.");
+    expect(isNoteSized(buildBulkPrompt(items, "/x/list.txt"))).toBe(true);
+    expect(buildBulkPrompt(items)).toContain("app-2999");
   });
 });

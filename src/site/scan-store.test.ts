@@ -29,6 +29,7 @@ describe("browser data layer", () => {
   it("answers remove commands for known ids only, and never runs one", async () => {
     expect(await body("/api/remove", JSON.stringify({ ids: ["pip-user:a", "x"] }))).toEqual({ "pip-user:a": info });
     expect(await body("/api/uninstall")).toEqual({ job: null });
+    expect(await body("/api/selection", JSON.stringify({ ids: ["pip-user:a"] }))).toEqual({ path: null });
     const unknown = await answer("/api/scan/nothing", "", sample);
     expect(unknown.status).toBe(404);
   });

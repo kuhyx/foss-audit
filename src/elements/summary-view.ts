@@ -8,9 +8,11 @@ import type { Item, Verdict } from "../lib/schema.ts";
 import { drill } from "../client/actions.ts";
 import { observeWidth } from "../client/observe-width.ts";
 import { withRemoves } from "../client/remove-api.ts";
+import { fitPrompt } from "../client/selection-api.ts";
 import { selectItems } from "../client/selectors.ts";
 import { define, hasChanged, StoreElement } from "../client/store-element.ts";
-import { buildBulkPrompt, isPromptCandidate } from "../lib/claude-prompt.ts";
+import { buildBulkPrompt } from "../lib/claude-prompt.ts";
+import { isPromptCandidate } from "../lib/prompt-lines.ts";
 import { VERDICTS } from "../lib/schema.ts";
 import { sourceRows } from "../lib/stack.ts";
 import {
@@ -45,7 +47,7 @@ function promptButton(items: readonly Item[]): HTMLElement | null {
   const candidates = items.filter((item) => isPromptCandidate(item));
   if (candidates.length === 0) return null;
   const button = buildButton(
-    async (): Promise<string> => buildBulkPrompt(await withRemoves(candidates)),
+    async (): Promise<string> => fitPrompt(await withRemoves(candidates), buildBulkPrompt),
     `${GLYPH.claude} ${numberFormat.format(candidates.length)}`,
     `Copy Claude prompt for all ${numberFormat.format(candidates.length)}`,
   );

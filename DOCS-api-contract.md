@@ -37,6 +37,18 @@ result the reply is `{}`. A body that is not JSON of that shape, or is over 16 M
 The UI asks only for the item it shows or the items a copy button acts on, and drops its cache when
 `generatedAt` changes.
 
+## `POST /api/selection`
+
+- A prompt fits in `15 KB`, and it names each item.
+- The page sends `{"ids": [...]}` when the names do not fit.
+- The server writes one `id` on each line of a file.
+- `~/.local/share/foss-audit/selections/<hash>.txt` holds the list.
+- It sends back `200 {"path": string}`, and the prompt names that file.
+- The same list gets the same file.
+- The page must send it from a `localhost` `Origin`.
+- Else the server sends `403`.
+- The browser version has no disk and sends back `{"path": null}`.
+
 ## `POST /api/uninstall`, `GET /api/uninstall`
 
 - `POST` with `{"ids": [...]}` runs the `removeCommand` of each `id`.

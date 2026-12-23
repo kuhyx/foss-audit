@@ -1,6 +1,9 @@
+import type { RemovableItem } from "./schema.ts";
+
 import { CHROME, FIRMWARE, ITEMS, makeItem, PARTIAL, STEAM_GAME, UNRAR } from "../test/fixtures.ts";
 import { buildBulkPrompt } from "./claude-prompt.ts";
-import { buildSelectionPrompt, groupItems, LINE_CHARS, MAX_PROMPT_BYTES } from "./selection-prompt.ts";
+import { LINE_CHARS, MAX_PROMPT_BYTES, SHORTENED } from "./prompt-lines.ts";
+import { buildSelectionPrompt, groupItems } from "./selection-prompt.ts";
 
 const BASH = makeItem();
 const CHROME_BETA = { ...CHROME, id: "aur:google-chrome-beta", name: "google-chrome-beta" };
@@ -152,17 +155,63 @@ describe("the 15 KB note cap", () => {
     expect(headings(text)[0]).toBe("### Group 1 of 1: shared alternative Chromium, Firefox (2 items)");
   });
 
-  it("keeps the first items of a selection over 15 KB and says how many were left out", () => {
-    const items = Array.from({ length: 200 }, (_, n) => long(n));
+  const count = (n: number, item: (index: number) => RemovableItem): RemovableItem[] => Array.from({ length: n }, (_, index) => item(index));
+
+  // The ids a reader finds in `text`: whole ones in backticks, and `- <source>: <name>, <name>` lines.
+  function named(text: string): Set<string> {
+    const found = new Set<string>();
+    for (const line of text.slice(text.indexOf("## known")).split("\n")) {
+      const whole = /`([^`]+:[^`]+)`/u.exec(line);
+      const list = /^- ([a-z-]+): (.*)$/u.exec(line);
+      if (whole !== null) found.add(whole[1]!);
+      else if (list !== null) for (const name of list[2]!.split(", ")) found.add(`${list[1]!}:${name.replaceAll("`", "")}`);
+    }
+    return found;
+  }
+
+  it.each([1, 5, 17, 34, 100, 300, 600])("keeps every one of %i items to replace, and as many FOSS ones, under the cap", (n) => {
+    const items = [...count(n, long), ...count(Math.min(n, 300), (index) => makeItem({ name: `free ${String(index)}` }))];
     const text = buildSelectionPrompt(items);
     expect(bytes(text)).toBeLessThanOrEqual(MAX_PROMPT_BYTES);
-    const kept = text.match(/^#### /gmu)?.length ?? 0;
-    expect(kept).toBeGreaterThan(5);
-    expect(text).toContain(`### ${String(200 - kept)} more selected items left out`);
-    expect(text.split("\n", 1)[0]).toBe(`Work through ${String(kept)} selected items: ${String(kept)} to replace, 0 already FOSS`);
+    const found = named(text);
+    expect(items.filter((item) => !found.has(item.id))).toEqual([]);
+    expect(text.split("\n", 1)[0]).toBe(`Work through ${String(items.length)} selected items: ${String(n)} to replace, ${String(Math.min(n, 300))} already FOSS`);
   });
 
-  it("leaves a small selection whole", () => {
-    expect(buildSelectionPrompt([CHROME, BASH])).not.toContain("left out");
+  it("says less about the FOSS items before it says less about the ones to replace", () => {
+    const text = buildSelectionPrompt([CHROME, UNRAR, ...count(300, (index) => makeItem({ name: `free-${String(index)}` }))]);
+    expect(text).toContain("- homepage: https://www.google.com/chrome");
+    expect(text).toContain("- pacman: free-0, free-1, ");
+    expect(text).toContain(SHORTENED);
+  });
+
+  it("keeps groups, marks and the shared alternative on one-line items", () => {
+    const wordy = { lockIn: "k".repeat(900), names: ["A free one"] };
+    const twins = count(12, (n) => ({ ...long(n), alternative: { ...CHROME.alternative!, ...wordy } }));
+    const others = count(14, (n) => ({ ...long(n + 50), alternative: { ...UNRAR.alternative!, ...wordy, names: [`Free ${String(n)}`] }, unranked: true }));
+    const text = buildSelectionPrompt([...twins, ...others, STEAM_GAME]);
+    expect(headings(text)).toEqual(["### Group: shared alternative A free one (12 items)", "### Each a group of its own"]);
+    expect(text.match(/A free one \(/gu)).toHaveLength(2);
+    expect(text).toMatch(/- `pacman:big50`: unranked: yes; .*alternatives: Free 0; fit: Good; /u);
+    expect(text).toMatch(/- `steam:Some Game`: research only; .*already installed: 0ad/u);
+  });
+
+  it("turns the marks into rules once only the ids are left", () => {
+    const text = buildSelectionPrompt([STEAM_GAME, PARTIAL, ...count(500, long)]);
+    expect(text).toContain("Research only: every `steam` item, ");
+    expect(text).toContain("every item whose entry has `unranked` true");
+    expect(text).toContain("- steam: `Some Game`");
+  });
+
+  it("points to lines of the saved list when not even the ids fit", () => {
+    const text = buildSelectionPrompt([...count(3000, long), BASH], "/x/list.txt");
+    expect(bytes(text)).toBeLessThanOrEqual(MAX_PROMPT_BYTES);
+    expect(text).toContain("3000 items: lines 1 to 3000 of `/x/list.txt`");
+    expect(text).toContain("1 items: lines 3001 to 3001 of `/x/list.txt`");
+    expect(buildSelectionPrompt(count(3000, long), "/x/list.txt")).not.toContain("already FOSS: confirm");
+  });
+
+  it("does not say a small selection was shortened", () => {
+    expect(buildSelectionPrompt([CHROME, BASH])).not.toContain(SHORTENED);
   });
 });

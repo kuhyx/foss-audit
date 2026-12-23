@@ -114,6 +114,8 @@ export const itemRemoveSchema = z.object({
 
 export const itemRemoveReplySchema = z.record(z.string(), itemRemoveSchema);
 
+export const selectionReplySchema = z.object({ path: z.string().nullable() });
+
 export const scanErrorSchema = z.object({
   message: z.string(),
   source: z.string(),
@@ -213,6 +215,13 @@ export function parseProgress(body: unknown): ScanProgress {
 
 export function parseRemove(body: unknown): Record<string, RemoveInfo> {
   return parseWith(itemRemoveReplySchema, body, "/api/remove");
+}
+
+/**
+The file that keeps the posted ids, or null where there is no disk to keep them on (the browser version).
+*/
+export function parseSelection(body: unknown): null | string {
+  return parseWith(selectionReplySchema, body, "/api/selection").path;
 }
 
 export function parseRemoval(body: unknown): null | RemovalJob {

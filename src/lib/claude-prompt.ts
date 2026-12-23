@@ -4,79 +4,32 @@
  *
  * The prompt is written in kuhy's backlog-note format (what / where / must /
  * done / verify) so his spec gate accepts it without a grilling round, and it
- * carries every scan fact so the receiving session does not have to rescan.
+ * carries every scan fact so the receiving session does not have to rescan,
+ * shortened as far as a 15 KB todo note needs (prompt-lines.ts).
  * Removing the original is always left to him: the prompt only quotes the
  * remove command, exactly like the UI.
  */
-import type { Item, RemovableItem } from "./schema.ts";
+import type { RemovableItem } from "./schema.ts";
 
-import { EFFORT_LABELS, FIT_LABELS, hasTrackedDependants, VERDICT_LABELS } from "./verdict.ts";
+import {
+  candidateRules,
+  cut,
+  factLines,
+  fileLine,
+  firstFit,
+  idLines,
+  isPromptCandidate,
+  isResearchOnly,
+  LINE_CHARS,
+  ROW_CHARS,
+  rowLine,
+  SHORTENED,
+  shortLine,
+} from "./prompt-lines.ts";
+import { VERDICT_LABELS } from "./verdict.ts";
 
 export const REPO = "~/src/foss-audit";
 export const SCAN = ".venv/bin/python -m foss_audit.scan";
-
-/**
-Everything the scanner does not call plain FOSS gets a prompt.
-*/
-export function isPromptCandidate(item: Item): boolean {
-  return item.verdict !== "foss";
-}
-
-/**
- * Items with nothing to install in their place: firmware blobs (the kernel
- * needs them; there is no free build to swap in) and Steam library entries
- * (a purchased game or runtime is not replaced by installing something else).
- * Their prompt stops after the suggestion step.
- */
-export function isResearchOnly(item: Item): boolean {
-  return item.reason.startsWith("firmware blob") || item.source === "steam";
-}
-
-function orFallback(value: null | string, fallback: string): string {
-  return value === null || value === "" ? fallback : value;
-}
-
-function alternativeLine(item: Item): string {
-  const alt = item.alternative;
-  if (alt === null) {
-    return "curated alternatives: none yet";
-  }
-  const names = alt.names.length === 0 ? "none named" : alt.names.join(", ");
-  const details = [
-    `fit: ${FIT_LABELS[alt.fit]}`,
-    `build-it effort: ${alt.effort === null ? "unknown" : EFFORT_LABELS[alt.effort]}`,
-    ...(alt.effortReason === "" ? [] : [`why: ${alt.effortReason}`]),
-    ...(alt.lockIn === "" ? [] : [`lock-in: ${alt.lockIn}`]),
-  ];
-  const installed = alt.installed.length === 0 ? "" : `; already installed: ${alt.installed.join(", ")}`;
-  return `curated alternatives: ${names} (${details.join(", ")})${installed}`;
-}
-
-function requiredByLine(item: Item): string {
-  if (item.requiredBy.length > 0) {
-    return item.requiredBy.join(", ");
-  }
-  return hasTrackedDependants(item) ? "nothing" : `not tracked for ${item.source}`;
-}
-
-function removeLine(item: RemovableItem): string {
-  return item.removeCommand === null ? "none known" : `\`${item.removeCommand}\` (do not run it)`;
-}
-
-/**
-The scan facts for one item, as `- ` bullet lines.
-*/
-export function factLines(item: RemovableItem): string[] {
-  return [
-    `- id: \`${item.id}\`, source: ${item.source}, version: ${orFallback(item.version, "unknown")}`,
-    `- verdict: ${VERDICT_LABELS[item.verdict]}; evidence: ${orFallback(item.reason, "none recorded")}`,
-    `- licence: ${orFallback(item.license, "none found")}`,
-    `- homepage: ${orFallback(item.url, "unknown")}`,
-    `- required by: ${requiredByLine(item)}`,
-    `- ${alternativeLine(item)}`,
-    `- remove command: ${removeLine(item)}`,
-  ];
-}
 
 export const RESEARCH_STEP =
   "- 0. research: find the current FOSS options for it (pacman, AUR, flatpak, upstream), including the curated ones listed for it. Verify each licence from a primary source (LICENSE file or upstream page) and check the project is still maintained.";
@@ -102,6 +55,13 @@ export const BLOCK_STEP = `- 2b. block: once the alternative runs, ban the origi
 Prompt for a single item; see the module comment for the format.
 */
 export function buildItemPrompt(item: RemovableItem): string {
+  const facts = factLines(item);
+  const shorter = [2000, 1000, LINE_CHARS].map((size) => [SHORTENED, ...facts.map((line) => cut(line, size))]);
+  const prompts = [facts, ...shorter].map((known) => renderItem(item, known));
+  return firstFit(prompts) ?? prompts.slice(-1).join("");
+}
+
+function renderItem(item: RemovableItem, known: readonly string[]): string {
   const isResearch = isResearchOnly(item);
   const title = isResearch
     ? `Research FOSS alternatives to ${item.name}`
@@ -124,7 +84,7 @@ export function buildItemPrompt(item: RemovableItem): string {
     "## where",
     `This Arch Linux machine. Scanner and curated verdicts: ${REPO} (data/curated/).`,
     "## known",
-    ...factLines(item),
+    ...known,
     "## must",
     ...steps,
     `- must not: remove, disable or uninstall ${item.name}; when it is time, print its remove command for me instead.`,
@@ -140,17 +100,32 @@ export function buildItemPrompt(item: RemovableItem): string {
 
 /**
  * One prompt for every candidate in `items`, worked through one at a time so a
- * single session never installs a batch of things nobody picked.
+ * single session never installs a batch of things nobody picked. Over the note
+ * cap only if not even the ids fit and there is no `path` that lists them.
  */
-export function buildBulkPrompt(items: readonly RemovableItem[]): string {
+export function buildBulkPrompt(items: readonly RemovableItem[], path?: string): string {
   const candidates = items.filter((item) => isPromptCandidate(item));
-  const sections = candidates.flatMap((item) => {
-    const mode = isResearchOnly(item) ? "research only" : "research, suggest, install";
-    return ["", `### ${item.name} (\`${item.id}\`): ${mode}`, ...factLines(item)];
-  });
+  function facts(size: number): string[] {
+    return candidates.flatMap((item) => {
+      const mode = isResearchOnly(item) ? "research only" : "research, suggest, install";
+      return ["", `### ${item.name} (\`${item.id}\`): ${mode}`, ...factLines(item).map((line) => cut(line, size))];
+    });
+  }
+  const rules = candidateRules(candidates);
+  const inline = [
+    [SHORTENED, ...facts(LINE_CHARS)],
+    ...ROW_CHARS.map((size) => [SHORTENED, ...candidates.map((item) => rowLine(item, size))]),
+    [SHORTENED, ...candidates.map((item) => shortLine(item))],
+    [SHORTENED, ...rules, ...idLines(candidates)],
+  ];
+  const prompts = [facts(Infinity), ...inline].map((known) => renderBulk(candidates.length, known));
+  const last = path === undefined ? prompts.slice(-1).join("") : renderBulk(candidates.length, [SHORTENED, ...rules, fileLine(candidates.length, 0, path)]);
+  return firstFit(prompts) ?? last;
+}
 
+function renderBulk(count: number, known: readonly string[]): string {
   return [
-    `Replace ${String(candidates.length)} non-FOSS items with FOSS alternatives`,
+    `Replace ${String(count)} non-FOSS items with FOSS alternatives`,
     "",
     "## what",
     "For every item listed under `## known`, research FOSS alternatives, suggest the best one, then install it unless the item is marked research only (firmware blobs, Steam library entries).",
@@ -172,6 +147,6 @@ export function buildBulkPrompt(items: readonly RemovableItem[]): string {
     "## verify",
     `On this machine, from ${REPO}: \`${SCAN} | jq '.items[] | select(.verdict != "foss") | {id, alternative}'\`.`,
     "## known",
-    ...sections,
+    ...known,
   ].join("\n");
 }

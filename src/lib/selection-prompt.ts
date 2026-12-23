@@ -11,23 +11,29 @@
  * group: one decision for twelve com.google.android.gms artifacts, not twelve.
  * FOSS items only get a usage check and, if unused, a printed remove command.
  *
- * The prompt becomes a todo note, and a note is at most 15 KB of UTF-8 (kuhy, 2026-12-04): a fact line is cut
- * at LINE_CHARS, a group that shares an alternative names it once under its heading instead of per item, and a
- * selection still too big keeps its first items and says how many were left out.
+ * The prompt becomes a todo note of at most 15 KB and no selected item is ever left out (prompt-lines.ts): the more
+ * items, the less is said about each, FOSS items first, because they only need a usage check. A group that shares an
+ * alternative names it once under its heading instead of per item.
  */
 import type { Item, RemovableItem } from "./schema.ts";
 
+import { BLOCK_STEP, INSTALL_STEP, REPO, RESEARCH_STEP, SCAN, suggestStep } from "./claude-prompt.ts";
 import {
-  BLOCK_STEP,
+  candidateRules,
+  cut,
   factLines,
-  INSTALL_STEP,
+  fileLine,
+  firstFit,
+  idLines,
   isPromptCandidate,
   isResearchOnly,
-  REPO,
-  RESEARCH_STEP,
-  SCAN,
-  suggestStep,
-} from "./claude-prompt.ts";
+  LINE_CHARS,
+  ROW_CHARS,
+  rowLine,
+  SHORTENED,
+  shortLine,
+  usageLine,
+} from "./prompt-lines.ts";
 
 export interface ItemGroup<T extends Item = Item> {
   readonly items: T[];
@@ -37,14 +43,6 @@ export interface ItemGroup<T extends Item = Item> {
 // Only for items the scanner flags `unranked`: a column is blank or the item is in neither ranking list.
 const RANK_STEP = `- 3. rank (only items marked \`unranked: yes\`): fill every column (version, licence, homepage, alternative, fit, effort, lock-in) from primary sources, then insert the id into \`ranking.fit\` and \`ranking.effort\` in ${REPO}/data/curated/40-ranking.json at the place that fits (1 = heaviest: worst fit, most effort ... last = lightest, no ties) with a one-line entry in \`ranking.reasons\`; renumber nothing by hand, the scanner counts list positions.`;
 
-/**
- * A todo note's cap: 15 KB of UTF-8 (todoImplementer `notesize.MAX_BYTES`).
- */
-export const MAX_PROMPT_BYTES = 15 * 1024;
-/**
- * One fact line's cap: an evidence or remove-command line can run to kilobytes.
- */
-export const LINE_CHARS = 300;
 const ALT_LINE = "- curated alternatives:";
 
 const FOSS_HEADING = "### already FOSS: confirm it is still used; if not, print its remove command";
@@ -105,16 +103,6 @@ export function groupItems<T extends Item>(items: readonly T[]): ItemGroup<T>[] 
   return groups.values().toArray();
 }
 
-export function cut(line: string, size = LINE_CHARS): string {
-  return line.length <= size ? line : `${line.slice(0, size - 1).trimEnd()}…`;
-}
-
-const ENCODER = new TextEncoder();
-
-function bytes(text: string): number {
-  return ENCODER.encode(text).length;
-}
-
 function itemLines(item: RemovableItem, mode: null | string, isSharedAlt = false): string[] {
   const suffix = mode === null ? "" : `: ${mode}`;
   const via = item.removeVia === "" ? [] : [`- remove via: ${item.removeVia}`];
@@ -123,44 +111,104 @@ function itemLines(item: RemovableItem, mode: null | string, isSharedAlt = false
   return ["", `#### ${item.name} (\`${item.id}\`)${suffix}`, ...[...facts, ...via].map((line) => cut(line)), ...unranked];
 }
 
+function isAltGroup(group: ItemGroup): boolean {
+  return group.items.length > 1 && group.label.startsWith("shared alternative ");
+}
+
+/**
+The alternative a whole group shares, with its fit and effort; nothing for any other group.
+*/
+function sharedAltLines(group: ItemGroup<RemovableItem>): string[] {
+  const facts = isAltGroup(group) ? group.items.slice(0, 1).flatMap((item) => factLines(item)) : [];
+  return facts.filter((line) => line.startsWith(ALT_LINE)).map((line) => cut(line, 4 * LINE_CHARS));
+}
+
 function groupSections(groups: readonly ItemGroup<RemovableItem>[]): string[] {
   return groups.flatMap((group, index) => {
     const size = group.items.length;
     const count = size === 1 ? "" : ` (${String(size)} items)`;
-    const isAltGroup = size > 1 && group.label.startsWith("shared alternative ");
     const heading = cut(`### Group ${String(index + 1)} of ${String(groups.length)}: ${group.label}`) + count;
-    const first = group.items[0];
-    const alt = isAltGroup && first !== undefined ? factLines(first).filter((line) => line.startsWith(ALT_LINE)) : [];
     const items = group.items.flatMap((item) =>
-      itemLines(item, isResearchOnly(item) ? "research only" : "research, suggest, install", isAltGroup),
+      itemLines(item, isResearchOnly(item) ? "research only" : "research, suggest, install", isAltGroup(group)),
     );
-    return ["", heading, ...alt.map((line) => cut(line, 4 * LINE_CHARS)), ...items];
+    return ["", heading, ...sharedAltLines(group), ...items];
   });
 }
 
 /**
-Prompt for every selected item, within MAX_PROMPT_BYTES; see the module comment for the format.
+One line per item: the real groups under a heading each, then every item that is a group of its own.
 */
-export function buildSelectionPrompt(items: readonly RemovableItem[]): string {
-  const ordered = [
-    ...groupItems(items.filter((item) => isPromptCandidate(item))).flatMap((group) => group.items),
-    ...items.filter((item) => !isPromptCandidate(item)),
+function rowSections(
+  groups: readonly ItemGroup<RemovableItem>[],
+  line: (item: RemovableItem, isSharedAlt: boolean) => string,
+): string[] {
+  const shared = groups.filter((group) => group.items.length > 1);
+  const alone = groups.filter((group) => group.items.length === 1).flatMap((group) => group.items);
+  return [
+    ...shared.flatMap((group) => {
+      return [
+        "",
+        `### Group: ${cut(group.label)} (${String(group.items.length)} items)`,
+        ...sharedAltLines(group),
+        ...group.items.map((item) => line(item, isAltGroup(group))),
+      ];
+    }),
+    ...(alone.length === 0 ? [] : ["", "### Each a group of its own", ...alone.map((item) => line(item, false))]),
   ];
-  const whole = render(ordered, 0);
-  if (bytes(whole) <= MAX_PROMPT_BYTES) return whole;
-  let [low, high] = [0, ordered.length - 1]; // the most items that fit: render(first `low`) always does
-  while (low < high) {
-    const mid = Math.ceil((low + high) / 2);
-    if (bytes(render(ordered.slice(0, mid), ordered.length - mid)) <= MAX_PROMPT_BYTES) low = mid;
-    else high = mid - 1;
-  }
-  return render(ordered.slice(0, low), ordered.length - low);
 }
 
-function render(items: readonly RemovableItem[], left: number): string {
+function namedSection(candidates: readonly RemovableItem[], names: readonly string[]): string[] {
+  return ["", "### To replace; items with the same alternative or namespace are one group", ...candidateRules(candidates), ...names];
+}
+
+/**
+The items to replace, fuller to shorter; the last names only their ids.
+*/
+function candidateLevels(candidates: readonly RemovableItem[]): string[][] {
+  if (candidates.length === 0) return [[]];
+  const groups = groupItems(candidates);
+  return [
+    groupSections(groups),
+    ...ROW_CHARS.map((size) => rowSections(groups, (item, isSharedAlt) => rowLine(item, size, isSharedAlt))),
+    rowSections(groups, shortLine),
+    namedSection(candidates, idLines(candidates)),
+  ];
+}
+
+function fossLevels(foss: readonly RemovableItem[]): string[][] {
+  if (foss.length === 0) return [[]];
+  return [foss.flatMap((item) => itemLines(item, null)), foss.map((item) => usageLine(item)), idLines(foss)].map((lines) => {
+    return [
+      "",
+      FOSS_HEADING,
+      ...lines,
+    ];
+  });
+}
+
+/**
+ * Prompt for every selected item; see the module comment for the format. `path` is a file of `listedIds(items)`:
+ * without it, a selection whose ids alone are over the note cap gives a prompt over the cap.
+ */
+export function buildSelectionPrompt(items: readonly RemovableItem[], path?: string): string {
   const candidates = items.filter((item) => isPromptCandidate(item));
   const foss = items.filter((item) => !isPromptCandidate(item));
-  const groups = groupItems(candidates);
+  const replaceLevels = candidateLevels(candidates);
+  const usageLevels = fossLevels(foss);
+
+  function inFile(file: string): string[][] {
+    const fossInFile = foss.length === 0 ? [] : ["", FOSS_HEADING, fileLine(foss.length, candidates.length, file)];
+    const all = [...namedSection(candidates, [fileLine(candidates.length, 0, file)]), ...fossInFile];
+    return [...(foss.length === 0 ? [] : replaceLevels.map((lines) => [...lines, ...fossInFile])), all];
+  }
+
+  const inline = replaceLevels.flatMap((replace) => usageLevels.map((usage) => [...replace, ...usage]));
+  const known = [...inline, ...(path === undefined ? [] : inFile(path))];
+  const prompts = known.map((lines, index) => render(candidates, foss, index === 0 ? lines : [SHORTENED, ...lines]));
+  return firstFit(prompts) ?? prompts.slice(-1).join("");
+}
+
+function render(candidates: readonly RemovableItem[], foss: readonly RemovableItem[], known: readonly string[]): string {
   const hasCandidates = candidates.length > 0;
   const hasFoss = foss.length > 0;
   const hasUnranked = candidates.some((item) => item.unranked);
@@ -192,14 +240,9 @@ function render(items: readonly RemovableItem[], left: number): string {
   const fossDone = hasFoss
     ? ["- every already-FOSS item is marked still used (with the evidence) or unused (with its remove command printed)."]
     : [];
-  const fossSection = hasFoss ? ["", FOSS_HEADING, ...foss.flatMap((item) => itemLines(item, null))] : [];
-  const leftOut =
-    left === 0
-      ? []
-      : ["", `### ${String(left)} more selected items left out: a note is at most 15 KB. Select them again for a second prompt.`];
 
   return [
-    `Work through ${String(items.length)} selected items: ${String(candidates.length)} to replace, ${String(foss.length)} already FOSS`,
+    `Work through ${String(candidates.length + foss.length)} selected items: ${String(candidates.length)} to replace, ${String(foss.length)} already FOSS`,
     "",
     "## what",
     "I picked these items in foss-audit. For the non-FOSS and partly-FOSS ones (grouped under `## known`), research FOSS alternatives, suggest the best one per group, then install it unless an item is marked research only. For the already-FOSS ones, only check they are still used.",
@@ -215,8 +258,6 @@ function render(items: readonly RemovableItem[], left: number): string {
     "## verify",
     `On this machine, from ${REPO}: \`${SCAN} | jq '.items[] | select(.id == "<id>") | {id, verdict, alternative}'\` for each id listed.`,
     "## known",
-    ...groupSections(groups),
-    ...fossSection,
-    ...leftOut,
+    ...known,
   ].join("\n");
 }
