@@ -432,10 +432,34 @@
   },
   {
    "match": [
+    "com.google.android.apps.diagnosticstool"
+   ],
+   "names": [
+    [
+     "DiagCtrl",
+     "com.vknxworks.diagctrl",
+     "https://github.com/VoidedKN0X/DiagCtrl"
+    ],
+    [
+     "ROM Bench",
+     "org.rombench",
+     "https://github.com/giannoccarol/rom-bench"
+    ],
+    [
+     "CPU Info",
+     "com.kgurgul.cpuinfo"
+    ]
+   ],
+   "fit": "good",
+   "effort": "M",
+   "why": "Google's repair-shop test of screen, sound, cameras and sensors; each test is hours, all of them weeks",
+   "lockIn": "only Google's tool calibrates the touch screen; it has no icon and opens with *#*#7287#*#*"
+  },
+  {
+   "match": [
     "com.google.android.apps.tips",
     "com.google.android.apps.pixel.support",
     "com.google.android.feedback",
-    "com.google.android.apps.diagnosticstool",
     "com.google.android.apps.internal.betterbug"
    ],
    "names": [],
@@ -605,13 +629,13 @@
    ],
    "names": [
     [
-     "Agora",
-     "com.newoether.agora"
-    ],
-    [
      "Claude Code",
      "com.kuhy.claude_phone",
      "https://github.com/kuhyx/claude-phone"
+    ],
+    [
+     "Agora",
+     "com.newoether.agora"
     ],
     [
      "GPTMobile",
