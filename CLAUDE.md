@@ -18,6 +18,7 @@
 - e2e: `scripts/e2e_selection.sh` (runs on the committed `fixtures/e2e_scan.json`, so it ignores what is installed; an explicit scan path works too; multi-select + full flow + no-visible-words guard `scripts/e2e/text_free.py`, headless Chromium, ~17 s; run `pnpm run build` first)
 - phone app test: `cd app && flutter analyze && flutter test --coverage` (kuhy asked for 100% here: no `DA:<line>,0` in `app/coverage/lcov.info`)
 - phone app release: `~/src/app-store/scripts/store.sh release app --detach` (after the push; signs, builds, puts it on the AppStore shelf)
+- phone app build time: 31-45 s on a busy PC (60 s is the board's limit). No R8, no `lintVital`, build cache on (`app/android/`, reasons in the files); `~/.gradle/gradle.properties` wins over the project's, so JVM and daemon flags there do nothing
 - phone app licence index: `scripts/build_fdroid_index.py` (rewrites `app/assets/data/fdroid/NN.json`, 64 files, from F-Droid's and IzzyOnDroid's indexes)
 - phone app, licences of kuhy's own apps: `scripts/build_own_apps.py` (rewrites `app/assets/data/own.json` from the LICENSE files in `~/src`; run it after a new app or a licence change; exit 1 names an app repo without a licence)
 
