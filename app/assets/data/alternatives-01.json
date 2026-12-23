@@ -134,12 +134,16 @@
      "GrapheneOS Camera",
      "app.grapheneos.camera.play",
      "https://github.com/GrapheneOS/Camera"
+    ],
+    [
+     "PhotonCamera",
+     "com.particlesdevs.photoncamera.app"
     ]
    ],
-   "fit": "partial",
+   "fit": "good",
    "effort": "XL",
    "why": "taking a photo is days; Google's HDR and Night Sight processing took a research team",
-   "lockIn": "worse photos in the dark"
+   "lockIn": "simpler HDR by day; on a Pixel 6 or newer Open Camera and GrapheneOS Camera get Night Sight from Google's Pixel Camera Services, elsewhere photos in the dark are worse"
   },
   {
    "match": [
