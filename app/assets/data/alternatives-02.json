@@ -1,0 +1,648 @@
+{
+ "_": "First match wins, across the parts in file order. names: [name, package id, link]; no link = F-Droid or IzzyOnDroid page of the id.",
+ "apps": [
+  {
+   "match": [
+    "com.google.android.webview",
+    "com.google.android.overlay.googlewebview"
+   ],
+   "names": [
+    [
+     "Cromite WebView",
+     "",
+     "https://github.com/uazo/cromite"
+    ],
+    [
+     "Vanadium",
+     "",
+     "https://github.com/GrapheneOS/Vanadium"
+    ]
+   ],
+   "fit": "good",
+   "effort": "XL",
+   "why": "a browser engine is out of reach; building Chromium yourself is days",
+   "lockIn": "Android accepts another WebView only on another system"
+  },
+  {
+   "match": [
+    "com.google.android.markup"
+   ],
+   "names": [
+    [
+     "Fossify Paint",
+     "org.fossify.paint"
+    ],
+    [
+     "Image Toolbox",
+     "ru.tech.imageresizershrinker"
+    ]
+   ],
+   "fit": "good",
+   "effort": "S",
+   "why": "crop and draw on a screenshot is days",
+   "lockIn": ""
+  },
+  {
+   "match": [
+    "com.google.android.apps.work.*"
+   ],
+   "names": [
+    [
+     "Shelter",
+     "net.typeblog.shelter"
+    ],
+    [
+     "Insular",
+     "com.oasisfeng.island.fdroid"
+    ]
+   ],
+   "fit": "good",
+   "effort": "M",
+   "why": "Android's device policy API is open",
+   "lockIn": "a company's own management server stays closed"
+  },
+  {
+   "match": [
+    "com.google.android.apps.restore",
+    "com.google.android.health.connect.backuprestore"
+   ],
+   "names": [
+    [
+     "Seedvault",
+     "",
+     "https://github.com/seedvault-app/seedvault"
+    ]
+   ],
+   "fit": "good",
+   "effort": "L",
+   "why": "needs system rights, so it has to ship with the Android system",
+   "lockIn": ""
+  },
+  {
+   "match": [
+    "com.google.android.apps.turbo",
+    "com.google.android.flipendo*",
+    "com.google.android.settings.intelligence",
+    "com.google.android.storagemanager*",
+    "com.google.android.packageinstaller",
+    "com.android.settings",
+    "com.android.systemui"
+   ],
+   "names": [
+    [
+     "GrapheneOS",
+     "",
+     "https://grapheneos.org"
+    ]
+   ],
+   "fit": "good",
+   "effort": "L",
+   "why": "AOSP has a free version of each; Google swaps in its own",
+   "lockIn": "needs another Android system"
+  },
+  {
+   "match": [
+    "com.samsung.slsi.*",
+    "com.shannon.*",
+    "com.qualcomm.*",
+    "com.qti.*",
+    "com.mediatek.*",
+    "com.google.euiccpixel*",
+    "com.google.android.euicc*",
+    "com.google.android.grilservice",
+    "com.google.android.pixelnfc",
+    "com.google.android.haptics.*"
+   ],
+   "names": [],
+   "fit": "none",
+   "effort": "XL",
+   "why": "talks to a closed chip; the makers give no documentation",
+   "lockIn": "every Android phone has parts like this"
+  },
+  {
+   "match": [
+    "com.verizon.*",
+    "com.vzw.*",
+    "com.google.android.apps.carrier.*",
+    "com.google.android.carrier*",
+    "com.google.android.wfcactivation",
+    "com.google.omadm.*",
+    "com.google.android.apps.cbrsnetworkmonitor",
+    "com.google.android.telecom*",
+    "com.google.android.telephony",
+    "com.google.android.iwlan"
+   ],
+   "names": [
+    [
+     "GrapheneOS",
+     "",
+     "https://grapheneos.org"
+    ]
+   ],
+   "fit": "good",
+   "effort": "L",
+   "why": "mostly set-up for US carriers; AOSP has plain versions",
+   "lockIn": "needs another Android system"
+  },
+  {
+   "match": [
+    "org.thoughtcrime.securesms",
+    "im.molly.app"
+   ],
+   "names": [
+    [
+     "Molly-FOSS",
+     "im.molly.foss",
+     "https://molly.im"
+    ]
+   ],
+   "fit": "drop-in",
+   "effort": "S",
+   "why": "the code is free; a build without Google's libraries exists already",
+   "lockIn": "push without Google drains a little more battery"
+  },
+  {
+   "match": [
+    "com.whatsapp*"
+   ],
+   "names": [
+    [
+     "Molly-FOSS",
+     "im.molly.foss",
+     "https://molly.im"
+    ],
+    [
+     "Element X",
+     "io.element.android.x"
+    ],
+    [
+     "SimpleX Chat",
+     "chat.simplex.app"
+    ],
+    [
+     "Conversations",
+     "eu.siacs.conversations"
+    ]
+   ],
+   "fit": "partial",
+   "effort": "XL",
+   "why": "a chat app is months; the people you write to are on WhatsApp",
+   "lockIn": "your contacts have to move too, or a Matrix bridge has to link both"
+  },
+  {
+   "match": [
+    "com.xiaomi.smarthome"
+   ],
+   "names": [
+    [
+     "Home Assistant",
+     "io.homeassistant.companion.android.minimal"
+    ],
+    [
+     "openHAB",
+     "org.openhab.habdroid"
+    ],
+    [
+     "Valetudo Companion",
+     "cloud.valetudo.companion"
+    ]
+   ],
+   "fit": "good",
+   "effort": "M",
+   "why": "Home Assistant already talks to most Xiaomi devices; one missing device is days",
+   "lockIn": "adding a new device still needs the Xiaomi app once"
+  },
+  {
+   "match": [
+    "com.introlab.rtabmap"
+   ],
+   "names": [],
+   "fit": "none",
+   "effort": "L",
+   "why": "the code is free; only ARCore's motion tracking would need a free replacement",
+   "lockIn": ""
+  },
+  {
+   "match": [
+    "com.revolut.revolut"
+   ],
+   "names": [],
+   "fit": "none",
+   "effort": "XL",
+   "why": "needs a bank licence and contracts with card networks",
+   "lockIn": ""
+  },
+  {
+   "match": [
+    "pl.mbank"
+   ],
+   "names": [],
+   "fit": "none",
+   "effort": "XL",
+   "why": "needs a bank licence; the bank API is open only to licensed firms",
+   "lockIn": "the bank's website works in a free browser, BLIK needs the app"
+  },
+  {
+   "match": [
+    "pl.infakt.infakt"
+   ],
+   "names": [
+    [
+     "Invoice Ninja",
+     "com.invoiceninja.admin"
+    ],
+    [
+     "ksiegowosc",
+     "com.kuhy.ksiegowosc_app",
+     "https://github.com/kuhyx/ksiegowosc"
+    ]
+   ],
+   "fit": "good",
+   "effort": "M",
+   "why": "invoices and KSeF have public formats and an open API; an accountant's advice does not",
+   "lockIn": "moving old invoices out by hand"
+  },
+  {
+   "match": [
+    "pl.nask.mobywatel"
+   ],
+   "names": [],
+   "fit": "none",
+   "effort": "XL",
+   "why": "only the state can issue a digital ID",
+   "lockIn": "the plastic ID card does the same job"
+  },
+  {
+   "match": [
+    "com.google.android.youtube",
+    "com.google.android.youtube.*"
+   ],
+   "names": [
+    [
+     "NewPipe",
+     "org.schabi.newpipe"
+    ],
+    [
+     "PipePipe",
+     "InfinityLoop1309.NewPipeEnhanced"
+    ]
+   ],
+   "fit": "good",
+   "effort": "L",
+   "why": "a player is weeks; keeping up with YouTube's changes never ends",
+   "lockIn": "no Google account, so no synced history"
+  },
+  {
+   "match": [
+    "com.google.android.apps.youtube.music",
+    "com.spotify.*"
+   ],
+   "names": [
+    [
+     "AntennaPod",
+     "de.danoeh.antennapod"
+    ],
+    [
+     "Finamp",
+     "com.unicornsonlsd.finamp"
+    ],
+    [
+     "Auxio",
+     "org.oxycblt.auxio"
+    ]
+   ],
+   "fit": "partial",
+   "effort": "XL",
+   "why": "a player is weeks; the music licences are out of reach",
+   "lockIn": "needs your own music files"
+  },
+  {
+   "match": [
+    "com.android.chrome",
+    "com.microsoft.emmx",
+    "com.opera.*"
+   ],
+   "names": [
+    [
+     "Fennec",
+     "org.mozilla.fennec_fdroid"
+    ],
+    [
+     "Cromite",
+     "org.cromite.cromite",
+     "https://github.com/uazo/cromite"
+    ],
+    [
+     "IronFox",
+     "org.ironfoxoss.ironfox",
+     "https://gitlab.com/ironfox-oss/IronFox"
+    ]
+   ],
+   "fit": "drop-in",
+   "effort": "XL",
+   "why": "a browser engine is out of reach; a fork of one is months",
+   "lockIn": ""
+  },
+  {
+   "match": [
+    "com.google.android.apps.translate"
+   ],
+   "names": [
+    [
+     "Offline Translator",
+     "dev.davidv.translator"
+    ],
+    [
+     "Translate You",
+     "com.bnyro.translate"
+    ]
+   ],
+   "fit": "good",
+   "effort": "M",
+   "why": "free offline models exist; the camera view around them is weeks",
+   "lockIn": "fewer languages"
+  },
+  {
+   "match": [
+    "com.google.android.keep",
+    "com.microsoft.office.onenote"
+   ],
+   "names": [
+    [
+     "Notally",
+     "com.omgodse.notally"
+    ],
+    [
+     "Joplin",
+     "net.cozic.joplin"
+    ],
+    [
+     "Quillpad",
+     "io.github.quillpad"
+    ]
+   ],
+   "fit": "drop-in",
+   "effort": "S",
+   "why": "notes and lists in a local database are days",
+   "lockIn": ""
+  },
+  {
+   "match": [
+    "com.google.android.apps.authenticator2",
+    "com.azure.authenticator"
+   ],
+   "names": [
+    [
+     "Aegis",
+     "com.beemdevelopment.aegis"
+    ]
+   ],
+   "fit": "drop-in",
+   "effort": "S",
+   "why": "the code formula is a public standard",
+   "lockIn": ""
+  },
+  {
+   "match": [
+    "com.google.android.apps.walletnfcrel*"
+   ],
+   "names": [
+    [
+     "Catima",
+     "me.hackerchick.catima"
+    ]
+   ],
+   "fit": "partial",
+   "effort": "XL",
+   "why": "card payment needs contracts with banks; loyalty cards are days",
+   "lockIn": "no payment by phone"
+  },
+  {
+   "match": [
+    "com.google.android.apps.fitness"
+   ],
+   "names": [
+    [
+     "OpenTracks",
+     "de.dennisguse.opentracks"
+    ],
+    [
+     "Gadgetbridge",
+     "nodomain.freeyourgadget.gadgetbridge"
+    ]
+   ],
+   "fit": "good",
+   "effort": "M",
+   "why": "step and route tracking over Android's sensors is weeks",
+   "lockIn": ""
+  },
+  {
+   "match": [
+    "com.facebook.orca",
+    "com.instagram.*",
+    "com.facebook.*",
+    "com.zhiliaoapp.musically",
+    "com.twitter.android"
+   ],
+   "names": [
+    [
+     "Fedilab",
+     "fr.gouv.etalab.mastodon"
+    ],
+    [
+     "PixelDroid",
+     "org.pixeldroid.app"
+    ],
+    [
+     "Tusky",
+     "com.keylesspalace.tusky"
+    ]
+   ],
+   "fit": "partial",
+   "effort": "XL",
+   "why": "an app is weeks; the people are on the closed network",
+   "lockIn": "your contacts have to move too"
+  },
+  {
+   "match": [
+    "org.telegram.messenger*"
+   ],
+   "names": [
+    [
+     "Forkgram",
+     "org.forkgram.messenger"
+    ],
+    [
+     "Mercurygram",
+     "it.belloworld.mercurygram"
+    ]
+   ],
+   "fit": "drop-in",
+   "effort": "S",
+   "why": "the client is free code; builds without Google's parts exist already",
+   "lockIn": "the server stays closed"
+  },
+  {
+   "match": [
+    "com.discord"
+   ],
+   "names": [
+    [
+     "Element X",
+     "io.element.android.x"
+    ],
+    [
+     "Stoat",
+     "",
+     "https://stoat.chat"
+    ]
+   ],
+   "fit": "partial",
+   "effort": "XL",
+   "why": "voice rooms and chat are months; the communities are on Discord",
+   "lockIn": "your communities have to move too"
+  },
+  {
+   "match": [
+    "com.reddit.frontpage"
+   ],
+   "names": [
+    [
+     "RedReader",
+     "org.quantumbadger.redreader"
+    ]
+   ],
+   "fit": "good",
+   "effort": "M",
+   "why": "a reader over the public site is weeks",
+   "lockIn": ""
+  },
+  {
+   "match": [
+    "com.duolingo"
+   ],
+   "names": [
+    [
+     "AnkiDroid",
+     "com.ichi2.anki"
+    ]
+   ],
+   "fit": "partial",
+   "effort": "L",
+   "why": "the app is weeks; the lessons are years of writing",
+   "lockIn": ""
+  },
+  {
+   "match": [
+    "com.microsoft.office.outlook"
+   ],
+   "names": [
+    [
+     "Thunderbird",
+     "net.thunderbird.android"
+    ],
+    [
+     "FairEmail",
+     "eu.faircode.email"
+    ]
+   ],
+   "fit": "good",
+   "effort": "L",
+   "why": "a mail client with IMAP, search and threads is months",
+   "lockIn": "company accounts may block other clients"
+  },
+  {
+   "match": [
+    "com.microsoft.teams",
+    "us.zoom.videomeetings"
+   ],
+   "names": [
+    [
+     "Jitsi Meet",
+     "org.jitsi.meet"
+    ]
+   ],
+   "fit": "partial",
+   "effort": "XL",
+   "why": "video calls over WebRTC are months; the meetings are hosted on the closed network",
+   "lockIn": ""
+  },
+  {
+   "match": [
+    "com.microsoft.skydrive",
+    "com.dropbox.android"
+   ],
+   "names": [
+    [
+     "Nextcloud",
+     "com.nextcloud.client"
+    ],
+    [
+     "Syncthing-Fork",
+     "com.github.catfriend1.syncthingfork"
+    ]
+   ],
+   "fit": "good",
+   "effort": "M",
+   "why": "sync over WebDAV is weeks",
+   "lockIn": "needs your own server or a second device"
+  },
+  {
+   "match": [
+    "com.netflix.mediaclient",
+    "com.amazon.avod.thirdpartyclient",
+    "com.disney.disneyplus"
+   ],
+   "names": [
+    [
+     "Jellyfin",
+     "org.jellyfin.mobile"
+    ]
+   ],
+   "fit": "partial",
+   "effort": "XL",
+   "why": "a player is weeks; the films and their copy protection are out of reach",
+   "lockIn": "needs your own films"
+  },
+  {
+   "match": [
+    "org.mozilla.fenix",
+    "org.mozilla.firefox*"
+   ],
+   "names": [
+    [
+     "Fennec",
+     "org.mozilla.fennec_fdroid"
+    ],
+    [
+     "IronFox",
+     "org.ironfoxoss.ironfox",
+     "https://gitlab.com/ironfox-oss/IronFox"
+    ]
+   ],
+   "fit": "drop-in",
+   "effort": "S",
+   "why": "the same free code builds without the Google parts",
+   "lockIn": "no push from Google; bookmarks move with Firefox Sync"
+  },
+  {
+   "match": [
+    "net.osmand"
+   ],
+   "names": [
+    [
+     "OsmAnd~",
+     "net.osmand.plus"
+    ],
+    [
+     "CoMaps",
+     "app.comaps.fdroid"
+    ]
+   ],
+   "fit": "drop-in",
+   "effort": "S",
+   "why": "the same free code builds without the Google parts",
+   "lockIn": "its artwork is not free either; favourites move as a file"
+  }
+ ]
+}

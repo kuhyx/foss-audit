@@ -62,6 +62,23 @@ The `Rescan` button runs the scan once more.
 - The UI runs no command from this view.
 - In the table, you can tick rows and run their commands with 🗑 ▶ ✓.
 
+## The phone app sorts the apps on your phone
+
+The `app` folder holds the same tool for Android.
+It reads the apps on the phone and no item on this PC.
+You first see the list of apps.
+Each row shows if the app is FOSS, part FOSS, or not free.
+Each row names the free apps that can take its place.
+One bar shows how well a free app fits.
+The next bar shows how hard our own would be.
+A tap on a row shows the proof.
+It also shows a link to each free app.
+A long press lets you tick rows.
+You can then copy one prompt for Claude.
+You can also drop those apps.
+Android asks you before it drops an app.
+The app reads its facts from `app/assets/data` and needs no net.
+
 ## Three more docs hold the rest
 
 - `DOCS-api-contract.md` lays out the API.

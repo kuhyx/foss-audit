@@ -1,0 +1,275 @@
+{
+ "_": "First match wins, across the parts in file order. names: [name, package id, link]; no link = F-Droid or IzzyOnDroid page of the id.",
+ "apps": [
+  {
+   "match": [
+    "ch.protonmail.android"
+   ],
+   "names": [
+    [
+     "Tuta Mail",
+     "de.tutao.tutanota"
+    ],
+    [
+     "Thunderbird",
+     "net.thunderbird.android"
+    ],
+    [
+     "FairEmail",
+     "eu.faircode.email"
+    ]
+   ],
+   "fit": "partial",
+   "effort": "M",
+   "why": "the client is GPL: taking the Google push out is weeks",
+   "lockIn": "the address stays with Proton; other mail apps need its Bridge on a PC"
+  },
+  {
+   "match": [
+    "com.github.android"
+   ],
+   "names": [
+    [
+     "OctoDroid",
+     "com.gh4a"
+    ],
+    [
+     "FastHub-RE",
+     "com.fastaccess.github.revival"
+    ]
+   ],
+   "fit": "good",
+   "effort": "M",
+   "why": "GitHub's API is open; issues, code and reviews are weeks",
+   "lockIn": "GitHub itself stays closed; notices come by polling"
+  },
+  {
+   "match": [
+    "com.linkedin.android"
+   ],
+   "names": [],
+   "fit": "none",
+   "effort": "XL",
+   "why": "the people are the product",
+   "lockIn": "the contacts stay on LinkedIn"
+  },
+  {
+   "match": [
+    "com.shazam.android"
+   ],
+   "names": [
+    [
+     "Audile",
+     "com.mrsep.musicrecognizer"
+    ]
+   ],
+   "fit": "good",
+   "effort": "L",
+   "why": "the app is weeks; an own song database is months",
+   "lockIn": "the matching runs at a closed service"
+  },
+  {
+   "match": [
+    "pl.allegro"
+   ],
+   "names": [
+    [
+     "Deliveries",
+     "dev.itsvic.parceltracker"
+    ]
+   ],
+   "fit": "partial",
+   "effort": "XL",
+   "why": "a market is its sellers",
+   "lockIn": "Deliveries only follows One Box parcels; buying stays on Allegro"
+  },
+  {
+   "match": [
+    "ee.mtakso.client"
+   ],
+   "names": [
+    [
+     "Kilometr",
+     "",
+     "https://github.com/sioodmy/kilometr"
+    ],
+    [
+     "Transportr",
+     "de.grobox.liberario"
+    ]
+   ],
+   "fit": "partial",
+   "effort": "XL",
+   "why": "a taxi service is its drivers",
+   "lockIn": "trams, buses and trains instead of a car"
+  },
+  {
+   "match": [
+    "pl.inpost.inmobile"
+   ],
+   "names": [
+    [
+     "Deliveries",
+     "dev.itsvic.parceltracker"
+    ]
+   ],
+   "fit": "partial",
+   "effort": "L",
+   "why": "tracking is days; opening a locker needs InPost's closed API",
+   "lockIn": "the locker opens with the code from the SMS or e-mail"
+  },
+  {
+   "match": [
+    "jbl.stc.com"
+   ],
+   "names": [
+    [
+     "PairFree",
+     "io.github.omegadestroyer.pairfree"
+    ]
+   ],
+   "fit": "good",
+   "effort": "M",
+   "why": "each model speaks its own Bluetooth commands, and they have to be recorded",
+   "lockIn": "firmware updates still need JBL's app"
+  },
+  {
+   "match": [
+    "com.kolejeslaskie.mss",
+    "pkp.ic.eicmobile"
+   ],
+   "names": [
+    [
+     "Kilometr",
+     "",
+     "https://github.com/sioodmy/kilometr"
+    ],
+    [
+     "Transportr",
+     "de.grobox.liberario"
+    ]
+   ],
+   "fit": "partial",
+   "effort": "XL",
+   "why": "timetables are open, but only the carrier can sell a ticket",
+   "lockIn": "tickets: on the web page or at the station"
+  },
+  {
+   "match": [
+    "pl.plksa.portalpasazera"
+   ],
+   "names": [
+    [
+     "Kilometr",
+     "",
+     "https://github.com/sioodmy/kilometr"
+    ],
+    [
+     "Transportr",
+     "de.grobox.liberario"
+    ]
+   ],
+   "fit": "good",
+   "effort": "L",
+   "why": "timetables are open data; routing over all of Poland is months",
+   "lockIn": "station announcements may be missing"
+  },
+  {
+   "match": [
+    "pl.orange.mojeorange"
+   ],
+   "names": [
+    [
+     "Fennec",
+     "org.mozilla.fennec_fdroid"
+    ]
+   ],
+   "fit": "partial",
+   "effort": "XL",
+   "why": "the carrier's closed API",
+   "lockIn": "orange.pl shows the same account in a free browser"
+  },
+  {
+   "match": [
+    "com.multisport",
+    "com.mybenefit"
+   ],
+   "names": [],
+   "fit": "none",
+   "effort": "XL",
+   "why": "the card and its partners are the service",
+   "lockIn": "the employer picks it"
+  },
+  {
+   "match": [
+    "pl.kuchniavikinga.app"
+   ],
+   "names": [],
+   "fit": "none",
+   "effort": "XL",
+   "why": "the food is the service",
+   "lockIn": "orders stay with the company"
+  },
+  {
+   "match": [
+    "pl.gov.cez.mojeikp"
+   ],
+   "names": [
+    [
+     "Fennec",
+     "org.mozilla.fennec_fdroid"
+    ]
+   ],
+   "fit": "partial",
+   "effort": "XL",
+   "why": "the state's closed API and login",
+   "lockIn": "pacjent.gov.pl shows the same account in a free browser"
+  },
+  {
+   "match": [
+    "pl.gov.mf.eus"
+   ],
+   "names": [
+    [
+     "Fennec",
+     "org.mozilla.fennec_fdroid"
+    ]
+   ],
+   "fit": "partial",
+   "effort": "XL",
+   "why": "the state's closed API and login",
+   "lockIn": "the e-Urząd Skarbowy page does the same in a free browser"
+  },
+  {
+   "match": [
+    "pl.zus.pmz.mzus"
+   ],
+   "names": [
+    [
+     "Fennec",
+     "org.mozilla.fennec_fdroid"
+    ]
+   ],
+   "fit": "partial",
+   "effort": "XL",
+   "why": "the state's closed API and login",
+   "lockIn": "the ZUS page shows the same account in a free browser"
+  },
+  {
+   "match": [
+    "com.google.*"
+   ],
+   "names": [
+    [
+     "GrapheneOS",
+     "",
+     "https://grapheneos.org"
+    ]
+   ],
+   "fit": "good",
+   "effort": "XL",
+   "why": "a part of Google's Android; a free Android system leaves it out",
+   "lockIn": "needs another Android system"
+  }
+ ]
+}

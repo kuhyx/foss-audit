@@ -16,6 +16,9 @@
 - one-shot scan: `.venv/bin/python -m foss_audit.scan --summary`
 - load time: `scripts/e2e/load_time.py warm 'http://127.0.0.1:5190/?view=table'` (median of 5 fresh-browser loads, API on a saved scan) or `cold <ui-url> <shot-dir> 2 8`
 - e2e: `scripts/e2e_selection.sh` (runs on the committed `fixtures/e2e_scan.json`, so it ignores what is installed; an explicit scan path works too; multi-select + full flow + no-visible-words guard `scripts/e2e/text_free.py`, headless Chromium, ~17 s; run `pnpm run build` first)
+- phone app test: `cd app && flutter analyze && flutter test --coverage` (kuhy asked for 100% here: no `DA:<line>,0` in `app/coverage/lcov.info`)
+- phone app release: `~/src/app-store/scripts/store.sh release app --detach` (after the push; signs, builds, puts it on the AppStore shelf)
+- phone app licence index: `scripts/build_fdroid_index.py` (rewrites `app/assets/data/fdroid/NN.json`, 64 files, from F-Droid's and IzzyOnDroid's indexes)
 
 ## Layout
 
@@ -26,3 +29,8 @@
   merges every `*.json` in filename order, so glob order (first match wins) runs across files; a full file gets a new
   `-NN` part rather than growing past the cap
 - `src/`: Astro UI, custom elements (`DOCS-ui-contract.md`); `run.sh` starts both halves
+- `app/`: Flutter app `com.kuhy.foss_audit`, the same audit for the apps on the phone, offline. `lib/audit/` is pure logic
+  (`knowledge.dart` gives the verdict: own, then `verdicts.json`, then the F-Droid index, then "no licence found"),
+  `lib/phone.dart` + `MainActivity.kt` are the Android channel, `lib/ui/` the screens (no visible words, as on the desktop).
+  `assets/data/alternatives-NN.json`: first glob wins, in file order (a full file gets a new `-NN` part); `[name, package id]` links to the store page, a third field is another link.
+  Apps that Focuser hides are listed too: `pm list packages -3 -u` shows them, without `-u` they are missing

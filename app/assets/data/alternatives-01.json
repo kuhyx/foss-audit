@@ -1,0 +1,613 @@
+{
+ "_": "First match wins, across the parts in file order. names: [name, package id, link]; no link = F-Droid or IzzyOnDroid page of the id.",
+ "apps": [
+  {
+   "match": [
+    "com.google.android.gms",
+    "com.google.android.gms.*",
+    "com.google.android.gsf*"
+   ],
+   "names": [
+    [
+     "microG",
+     "",
+     "https://microg.org"
+    ],
+    [
+     "sandboxed Google Play",
+     "",
+     "https://grapheneos.org/usage#sandboxed-google-play"
+    ]
+   ],
+   "fit": "partial",
+   "effort": "XL",
+   "why": "push, sign-in and device checks run on Google's servers",
+   "lockIn": "needs another Android system; some bank apps refuse to start"
+  },
+  {
+   "match": [
+    "com.android.vending"
+   ],
+   "names": [
+    [
+     "Aurora Store",
+     "com.aurora.store"
+    ],
+    [
+     "F-Droid",
+     "org.fdroid.fdroid",
+     "https://f-droid.org"
+    ],
+    [
+     "Neo Store",
+     "com.machiav3lli.fdroid"
+    ],
+    [
+     "Obtainium",
+     "dev.imranr.obtainium.fdroid"
+    ]
+   ],
+   "fit": "good",
+   "effort": "XL",
+   "why": "a client is weeks of work; the catalogue and the app builds are Google's",
+   "lockIn": "paid apps and licence checks need Google Play"
+  },
+  {
+   "match": [
+    "com.google.android.apps.maps"
+   ],
+   "names": [
+    [
+     "CoMaps",
+     "app.comaps.fdroid"
+    ],
+    [
+     "Organic Maps",
+     "app.organicmaps"
+    ],
+    [
+     "OsmAnd",
+     "net.osmand.plus"
+    ],
+    [
+     "Transportr",
+     "de.grobox.liberario"
+    ]
+   ],
+   "fit": "good",
+   "effort": "XL",
+   "why": "offline maps on OpenStreetMap data are months; live traffic, reviews and Street View need Google's data",
+   "lockIn": "no live traffic, fewer opening hours"
+  },
+  {
+   "match": [
+    "com.google.android.googlequicksearchbox*"
+   ],
+   "names": [
+    [
+     "Fennec",
+     "org.mozilla.fennec_fdroid"
+    ],
+    [
+     "Dicio",
+     "org.stypox.dicio"
+    ]
+   ],
+   "fit": "partial",
+   "effort": "XL",
+   "why": "a web index is out of reach; a search box over SearXNG is days",
+   "lockIn": "no Lens, a much simpler assistant"
+  },
+  {
+   "match": [
+    "com.google.android.apps.photos"
+   ],
+   "names": [
+    [
+     "Aves Libre",
+     "deckers.thibault.aves.libre"
+    ],
+    [
+     "Fossify Gallery",
+     "org.fossify.gallery"
+    ],
+    [
+     "Immich",
+     "app.alextran.immich"
+    ]
+   ],
+   "fit": "good",
+   "effort": "L",
+   "why": "a gallery is weeks; face search and backup need a server like Immich",
+   "lockIn": "move the pictures out with Google Takeout first"
+  },
+  {
+   "match": [
+    "com.google.android.GoogleCamera"
+   ],
+   "names": [
+    [
+     "Open Camera",
+     "net.sourceforge.opencamera"
+    ],
+    [
+     "GrapheneOS Camera",
+     "app.grapheneos.camera.play",
+     "https://github.com/GrapheneOS/Camera"
+    ]
+   ],
+   "fit": "partial",
+   "effort": "XL",
+   "why": "taking a photo is days; Google's HDR and Night Sight processing took a research team",
+   "lockIn": "worse photos in the dark"
+  },
+  {
+   "match": [
+    "com.google.android.gm"
+   ],
+   "names": [
+    [
+     "Thunderbird",
+     "net.thunderbird.android"
+    ],
+    [
+     "FairEmail",
+     "eu.faircode.email"
+    ],
+    [
+     "K-9 Mail",
+     "com.fsck.k9"
+    ]
+   ],
+   "fit": "good",
+   "effort": "L",
+   "why": "a mail client with IMAP, search and threads is months",
+   "lockIn": "the Gmail account itself stays with Google"
+  },
+  {
+   "match": [
+    "com.google.android.calendar"
+   ],
+   "names": [
+    [
+     "Etar",
+     "ws.xsoh.etar"
+    ],
+    [
+     "Fossify Calendar",
+     "org.fossify.calendar"
+    ],
+    [
+     "DAVx5",
+     "at.bitfire.davdroid"
+    ]
+   ],
+   "fit": "good",
+   "effort": "M",
+   "why": "a calendar view over Android's own calendar store is weeks",
+   "lockIn": "sync without Google needs a CalDAV server"
+  },
+  {
+   "match": [
+    "com.google.android.contacts"
+   ],
+   "names": [
+    [
+     "Fossify Contacts",
+     "org.fossify.contacts"
+    ],
+    [
+     "DAVx5",
+     "at.bitfire.davdroid"
+    ]
+   ],
+   "fit": "drop-in",
+   "effort": "M",
+   "why": "a list and an editor over Android's own contact store",
+   "lockIn": "sync without Google needs a CardDAV server"
+  },
+  {
+   "match": [
+    "com.google.android.dialer"
+   ],
+   "names": [
+    [
+     "Fossify Phone",
+     "org.fossify.phone"
+    ]
+   ],
+   "fit": "good",
+   "effort": "M",
+   "why": "Android gives default phone apps a call API; the screens are weeks",
+   "lockIn": "no caller ID for unknown numbers, no spam filter"
+  },
+  {
+   "match": [
+    "com.google.android.apps.messaging"
+   ],
+   "names": [
+    [
+     "Fossify Messages",
+     "org.fossify.messages"
+    ],
+    [
+     "QUIK",
+     "dev.octoshrimpy.quik.fdroid"
+    ]
+   ],
+   "fit": "good",
+   "effort": "M",
+   "why": "SMS and MMS are weeks; RCS is closed to other apps",
+   "lockIn": "no RCS chats"
+  },
+  {
+   "match": [
+    "com.google.android.apps.docs",
+    "com.google.android.apps.docs.*"
+   ],
+   "names": [
+    [
+     "Nextcloud",
+     "com.nextcloud.client"
+    ],
+    [
+     "Syncthing-Fork",
+     "com.github.catfriend1.syncthingfork"
+    ],
+    [
+     "Collabora Office",
+     "com.collabora.libreoffice",
+     "https://www.collaboraonline.com/collabora-office/"
+    ]
+   ],
+   "fit": "good",
+   "effort": "L",
+   "why": "file sync exists; editing one document together is months",
+   "lockIn": "shared Google Docs open only in a browser"
+  },
+  {
+   "match": [
+    "com.google.android.apps.nbu.files"
+   ],
+   "names": [
+    [
+     "Material Files",
+     "me.zhanghai.android.files"
+    ],
+    [
+     "Fossify File Manager",
+     "org.fossify.filemanager"
+    ]
+   ],
+   "fit": "drop-in",
+   "effort": "S",
+   "why": "browse, copy and delete over Android's file API is days",
+   "lockIn": ""
+  },
+  {
+   "match": [
+    "com.google.android.calculator"
+   ],
+   "names": [
+    [
+     "OpenCalc",
+     "com.darkempire78.opencalculator"
+    ],
+    [
+     "Fossify Calculator",
+     "org.fossify.math"
+    ],
+    [
+     "Vanilla",
+     "com.sosauce.cutecalc"
+    ]
+   ],
+   "fit": "drop-in",
+   "effort": "S",
+   "why": "a parser and a keypad are a day or two",
+   "lockIn": ""
+  },
+  {
+   "match": [
+    "com.google.android.deskclock"
+   ],
+   "names": [
+    [
+     "Clock You",
+     "com.bnyro.clock"
+    ],
+    [
+     "Fossify Clock",
+     "org.fossify.clock"
+    ]
+   ],
+   "fit": "drop-in",
+   "effort": "S",
+   "why": "alarms, timer and stopwatch over Android's alarm API are days",
+   "lockIn": ""
+  },
+  {
+   "match": [
+    "com.google.android.apps.weather"
+   ],
+   "names": [
+    [
+     "Breezy Weather",
+     "org.breezyweather"
+    ]
+   ],
+   "fit": "drop-in",
+   "effort": "S",
+   "why": "free forecast APIs such as Open-Meteo do the hard part",
+   "lockIn": ""
+  },
+  {
+   "match": [
+    "com.google.android.apps.recorder"
+   ],
+   "names": [
+    [
+     "Audio Recorder",
+     "com.dimowner.audiorecorder"
+    ],
+    [
+     "Fossify Voice Recorder",
+     "org.fossify.voicerecorder"
+    ],
+    [
+     "Whisper",
+     "org.woheller69.whisper"
+    ]
+   ],
+   "fit": "good",
+   "effort": "M",
+   "why": "recording is a day; live text from speech needs a Whisper model on the phone",
+   "lockIn": "no live transcript with speaker names"
+  },
+  {
+   "match": [
+    "com.google.android.apps.pixel.nowplaying"
+   ],
+   "names": [
+    [
+     "Audile",
+     "com.mrsep.musicrecognizer"
+    ]
+   ],
+   "fit": "partial",
+   "effort": "L",
+   "why": "needs a song fingerprint database, like Google's own",
+   "lockIn": "asks a web service and only when you tap it"
+  },
+  {
+   "match": [
+    "com.google.android.apps.safetyhub"
+   ],
+   "names": [
+    [
+     "Oksigenia SOS",
+     "com.oksigenia.oksigenia_sos"
+    ],
+    [
+     "Trail Sense",
+     "com.kylecorry.trail_sense"
+    ]
+   ],
+   "fit": "partial",
+   "effort": "M",
+   "why": "an alert by SMS on a fall is a week or two; good car crash detection needs crash data",
+   "lockIn": "weaker crash detection"
+  },
+  {
+   "match": [
+    "com.google.android.apps.tips",
+    "com.google.android.apps.pixel.support",
+    "com.google.android.feedback",
+    "com.google.android.apps.diagnosticstool",
+    "com.google.android.apps.internal.betterbug"
+   ],
+   "names": [],
+   "fit": "good",
+   "effort": "S",
+   "why": "only shows help pages and sends reports; nothing to replace, it can be switched off",
+   "lockIn": ""
+  },
+  {
+   "match": [
+    "com.google.android.apps.healthdata"
+   ],
+   "names": [
+    [
+     "OpenTracks",
+     "de.dennisguse.opentracks"
+    ],
+    [
+     "Gadgetbridge",
+     "nodomain.freeyourgadget.gadgetbridge"
+    ]
+   ],
+   "fit": "partial",
+   "effort": "M",
+   "why": "a local store with permissions per app is weeks",
+   "lockIn": "other health apps write only to Health Connect"
+  },
+  {
+   "match": [
+    "com.google.android.inputmethod.latin"
+   ],
+   "names": [
+    [
+     "HeliBoard",
+     "helium314.keyboard"
+    ],
+    [
+     "FlorisBoard",
+     "dev.patrickgold.florisboard"
+    ],
+    [
+     "Fossify Keyboard",
+     "org.fossify.keyboard"
+    ]
+   ],
+   "fit": "good",
+   "effort": "L",
+   "why": "keys are days; good word prediction and swipe typing are months",
+   "lockIn": "swipe typing needs a closed library file"
+  },
+  {
+   "match": [
+    "com.google.android.tts"
+   ],
+   "names": [
+    [
+     "SherpaTTS",
+     "org.woheller69.ttsengine"
+    ],
+    [
+     "RHVoice",
+     "com.github.olga_yakovleva.rhvoice.android"
+    ],
+    [
+     "eSpeak",
+     "com.reecedunn.espeak"
+    ]
+   ],
+   "fit": "good",
+   "effort": "M",
+   "why": "free voice models such as Piper exist; Android's voice API around them is weeks",
+   "lockIn": "fewer voices"
+  },
+  {
+   "match": [
+    "com.google.android.apps.nexuslauncher*"
+   ],
+   "names": [
+    [
+     "Lawnchair",
+     "app.lawnchair"
+    ],
+    [
+     "Olauncher",
+     "app.olauncher"
+    ],
+    [
+     "Kvaesitso",
+     "de.mm20.launcher2.release"
+    ],
+    [
+     "KISS",
+     "fr.neamar.kiss"
+    ]
+   ],
+   "fit": "good",
+   "effort": "M",
+   "why": "an app list with search is days; widgets and gestures are weeks",
+   "lockIn": "rough gesture animations with a third-party launcher"
+  },
+  {
+   "match": [
+    "com.google.android.apps.wallpaper*",
+    "com.google.android.apps.customization.*",
+    "com.google.android.apps.emojiwallpaper",
+    "com.google.android.apps.magicportrait",
+    "com.google.android.wallpaper.effects",
+    "com.google.pixel.livewallpaper",
+    "com.google.android.avatarpicker",
+    "com.google.android.pixel.avatarpicker",
+    "com.google.android.soundpicker",
+    "com.google.android.apps.pixel.customizationbundle"
+   ],
+   "names": [
+    [
+     "Paperize",
+     "com.anthonyla.paperize"
+    ],
+    [
+     "GrapheneOS",
+     "",
+     "https://grapheneos.org"
+    ]
+   ],
+   "fit": "good",
+   "effort": "S",
+   "why": "setting a picture as wallpaper is one Android call",
+   "lockIn": "no live Pixel wallpapers"
+  },
+  {
+   "match": [
+    "com.google.android.projection.gearhead"
+   ],
+   "names": [],
+   "fit": "none",
+   "effort": "XL",
+   "why": "cars accept only a head-unit protocol with Google's certificates",
+   "lockIn": "a phone holder with CoMaps does most of the job"
+  },
+  {
+   "match": [
+    "com.google.ar.core"
+   ],
+   "names": [],
+   "fit": "none",
+   "effort": "XL",
+   "why": "motion tracking tuned for each phone model",
+   "lockIn": ""
+  },
+  {
+   "match": [
+    "com.google.android.aicore",
+    "com.google.android.apps.pixel.creativeassistant",
+    "com.google.android.apps.bard",
+    "com.openai.chatgpt",
+    "com.anthropic.claude"
+   ],
+   "names": [
+    [
+     "Maid",
+     "com.danemadsen.maid"
+    ]
+   ],
+   "fit": "partial",
+   "effort": "XL",
+   "why": "training a model is out of reach; a chat screen for a local one is weeks",
+   "lockIn": "local models are much weaker"
+  },
+  {
+   "match": [
+    "com.google.audio.hearing.visualization.accessibility.scribe"
+   ],
+   "names": [
+    [
+     "Whisper",
+     "org.woheller69.whisper"
+    ],
+    [
+     "Dicio",
+     "org.stypox.dicio"
+    ]
+   ],
+   "fit": "partial",
+   "effort": "M",
+   "why": "free speech models exist; streaming them live on a phone is weeks",
+   "lockIn": "a delay of seconds instead of live text"
+  },
+  {
+   "match": [
+    "com.google.android.accessibility.*",
+    "com.google.android.marvin.talkback",
+    "com.google.android.apps.accessibility.*"
+   ],
+   "names": [
+    [
+     "GrapheneOS TalkBack",
+     "",
+     "https://github.com/GrapheneOS/talkback"
+    ]
+   ],
+   "fit": "good",
+   "effort": "L",
+   "why": "Android's accessibility API is open; a screen reader people can rely on is months",
+   "lockIn": ""
+  }
+ ]
+}

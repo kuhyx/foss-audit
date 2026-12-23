@@ -1,0 +1,24 @@
+{
+  "prefixes": ["com.kuhy.", "dev.kuhy.", "com.kadonoakari.", "io.itch.kuhyx."],
+  "repos": {
+    "com.kuhy.app_store": ["app-store", ""],
+    "com.kuhy.book_guard_app": ["book-guard", "MIT"],
+    "com.kuhy.cs2_coach": ["cs2-coach", "MIT"],
+    "com.kuhy.diet_guard_app": ["diet-guard", "MIT"],
+    "com.kuhy.dufs_client": ["dufs-cloud", "MIT"],
+    "com.kuhy.focus_owner": ["phone-focus-mode", "MIT"],
+    "com.kuhy.foss_audit": ["foss-audit", "MIT"],
+    "com.kuhy.kartka": ["kartka", "MIT"],
+    "com.kuhy.ksiegowosc_app": ["ksiegowosc", "MIT"],
+    "com.kuhy.leetcode_guard": ["leetcode-guard", "MIT"],
+    "com.kuhy.margin_call": ["margin-call", ""],
+    "com.kuhy.osm_transit_planner": ["osm-transit-planner", "MIT"],
+    "com.kuhy.sufler": ["sufler", ""],
+    "com.kuhy.todo_implementer": ["todoImplementer", "MIT"],
+    "com.kuhy.tunedeck": ["tunedeck", ""],
+    "com.kuhy.tutor": ["tutor", "MIT"],
+    "com.kuhy.wake_alarm_sync": ["wake-alarm", "MIT"],
+    "com.kuhy.workout_app": ["screen-locker", "MIT"],
+    "dev.kuhy.todo": ["todo-app", "MIT"]
+  }
+}
