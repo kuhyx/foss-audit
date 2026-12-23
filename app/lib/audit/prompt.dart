@@ -1,8 +1,16 @@
 /// Prompts that hand an app to a Claude session on the PC, in the shape of the desktop's `claude-prompt.ts`:
 /// research, suggest, install. Removing the old app stays with kuhy.
+///
+/// The prompt becomes a todo note, and a note holds 15 KB of UTF-8. Every ticked app stays in: the more there
+/// are, the less is written about each (kuhy, 2026-12-23: "compress it").
 library;
 
+import 'dart:convert';
+
 import 'package:foss_audit/audit/model.dart';
+
+/// Under todoImplementer's cap (15 * 1024) with room for a line of kuhy's own.
+const maxPromptBytes = 15000;
 
 const _repo = '~/src/foss-audit';
 const _data = '$_repo/app/assets/data';
@@ -46,14 +54,54 @@ List<String> _facts(Item item) => [
   '- alternatives: ${_alternatives(item)}',
 ];
 
+const _shortened =
+    '(Shortened to fit a 15 KB note. What is left out about an app is in $_data, by package: verdicts.json, '
+    'alternatives-*.json, fdroid/.)';
+
+String _name(Item item) => '- ${item.name} `${item.id}`';
+
+/// All that helps to choose, on one line.
+String _row(Item item) {
+  final known = [item.source, item.verdict.label, item.license, item.url].where((part) => part.isNotEmpty);
+  return '${_name(item)}, ${known.join(', ')}; alternatives: ${_alternatives(item)}';
+}
+
+/// The alternatives and the two ratings, without the reasons.
+String _shortRow(Item item) {
+  final alternative = item.alternative;
+  if (alternative == null) return '${_name(item)}: none yet';
+  final names = [for (final one in alternative.candidates) one.installed ? '${one.name} (installed)' : one.name];
+  return '${_name(item)}: ${_or(names.join(', '), 'none named')}; '
+      'fit ${alternative.fit.label}, effort ${alternative.effort.label}';
+}
+
+bool _fits(String prompt) => utf8.encode(prompt).length <= maxPromptBytes;
+
 /// Everything that is not plain FOSS gets a prompt.
 List<Item> promptable(Iterable<Item> items) => [
   for (final item in items)
     if (item.verdict != Verdict.foss) item,
 ];
 
-/// One prompt for all of [items], worked through one at a time.
+/// One prompt for all of [items], worked through one at a time: the fullest one of at most [maxPromptBytes].
 String buildPrompt(List<Item> items) {
+  final full = _prompt(items, [
+    for (final item in items) ...['', ..._facts(item)],
+  ]);
+  if (_fits(full)) return full;
+  for (final line in [_row, _shortRow, _name]) {
+    final prompt = _prompt(items, [_shortened, ...items.map(line)]);
+    if (_fits(prompt)) return prompt;
+  }
+  // Hundreds of apps: not even the names fit.
+  for (var kept = items.length - 1; ; kept--) {
+    final more = '- and ${items.length - kept} more that did not fit; ask me for them after these.';
+    final prompt = _prompt(items, [_shortened, ...items.take(kept).map(_name), more]);
+    if (_fits(prompt)) return prompt;
+  }
+}
+
+String _prompt(List<Item> items, List<String> known) {
   final title = items.length == 1 ? items.single.name : '${items.length} phone apps';
   return [
     'Replace $title with a free Android app',
@@ -76,6 +124,6 @@ String buildPrompt(List<Item> items) {
     '## verify',
     'On the phone: open foss-audit, find the app, look at its alternatives.',
     '## known',
-    for (final item in items) ...['', ..._facts(item)],
+    ...known,
   ].join('\n');
 }

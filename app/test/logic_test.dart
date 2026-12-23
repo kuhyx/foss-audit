@@ -1,4 +1,6 @@
 // The audit itself: verdicts, alternatives, search, filter, sort and the prompt.
+import 'dart:convert';
+
 import 'package:flutter_test/flutter_test.dart';
 import 'package:foss_audit/audit/filter.dart';
 import 'package:foss_audit/audit/fuzzy.dart';
@@ -252,6 +254,68 @@ void main() {
       expect(prompt, contains('- alternatives: none yet'));
       expect(prompt, contains('version unknown'));
       expect(prompt.indexOf('### Half'), lessThan(prompt.indexOf('### Mystery')));
+    });
+  });
+
+  group('the 15 KB note cap', () {
+    /// [count] apps with Polish names (two bytes a letter); every third has no alternative yet.
+    List<Item> many(int count) => [
+      for (var i = 0; i < count; i++)
+        Item(
+          app: InstalledApp(id: 'pl.zolw.app$i.', label: 'Żółw śpi $i', version: '4.2'),
+          verdict: Verdict.nonfree,
+          reason: 'closed client and server',
+          license: 'Proprietary',
+          url: '',
+          source: 'Google Play',
+          alternative: i % 3 == 2 ? null : itemOf(i % 3 == 0 ? closedChat : half).alternative,
+        ),
+    ];
+    int bytes(String text) => utf8.encode(text).length;
+    int named(String prompt, List<Item> items) => items.where((item) => prompt.contains('`${item.id}`')).length;
+
+    test('any number of apps fits, and up to 200 of them are all in it', () {
+      for (var count = 1; count <= 200; count++) {
+        final items = many(count);
+        final prompt = buildPrompt(items);
+        expect(bytes(prompt), lessThanOrEqualTo(maxPromptBytes), reason: '$count apps');
+        expect(named(prompt, items), count);
+      }
+    });
+
+    test('the more apps, the less about each', () {
+      expect(buildPrompt(many(20)), allOf(contains('- licence: Proprietary'), isNot(contains('Shortened'))));
+      final rows = buildPrompt(many(60));
+      expect(rows, contains('(Shortened to fit a 15 KB note.'));
+      expect(
+        rows,
+        contains(
+          '- Żółw śpi 0 `pl.zolw.app0.`, Google Play, Non-free, Proprietary; '
+          'alternatives: Free Chat, Izzy Chat, Web Chat; fit: Good; '
+          'build-it effort: L · 1–6 months (calls and groups); '
+          'lock-in: the friends stay behind; already installed: Free Chat\n',
+        ),
+      );
+      final short = buildPrompt(many(120));
+      expect(
+        short,
+        contains(
+          '- Żółw śpi 0 `pl.zolw.app0.`: Free Chat (installed), Izzy Chat, Web Chat; '
+          'fit Good, effort L · 1–6 months\n'
+          '- Żółw śpi 1 `pl.zolw.app1.`: none named; fit None, effort XL · infeasible\n'
+          '- Żółw śpi 2 `pl.zolw.app2.`: none yet\n',
+        ),
+      );
+      expect(buildPrompt(many(200)), contains('- Żółw śpi 0 `pl.zolw.app0.`\n- Żółw śpi 1 `pl.zolw.app1.`\n'));
+    });
+
+    test('hundreds: the first ones, and how many are missing', () {
+      final items = many(900);
+      final prompt = buildPrompt(items);
+      expect(bytes(prompt), inInclusiveRange(maxPromptBytes - 100, maxPromptBytes));
+      final kept = named(prompt, items);
+      expect(kept, greaterThan(200));
+      expect(prompt, endsWith('\n- and ${900 - kept} more that did not fit; ask me for them after these.'));
     });
   });
 }
