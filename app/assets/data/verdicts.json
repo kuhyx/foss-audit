@@ -2,6 +2,7 @@
   "com.anthropic.claude": ["nonfree", "closed client and server", "Proprietary (Anthropic)", "https://claude.ai"],
   "com.openai.chatgpt": ["nonfree", "closed client and server", "Proprietary (OpenAI)", "https://chatgpt.com"],
   "org.mozilla.fenix": ["foss-partial", "free code; the build links closed Google libraries", "MPL-2.0", "https://github.com/mozilla-firefox/firefox"],
+  "net.prototux.aare": ["foss", "free rewrite of the phone side of Android Auto", "GPL-3.0-or-later", "https://github.com/prototux/AARE"],
   "net.osmand": ["foss-partial", "free code, but non-free artwork and Google libraries in the Play build", "GPL-3.0-only", "https://github.com/osmandapp/OsmAnd"],
   "ch.protonmail.android": ["foss-partial", "free client; the Play build links closed Google libraries and the server is closed", "GPL-3.0-only", "https://github.com/ProtonMail/android-mail"],
   "com.github.android": ["nonfree", "closed client and server", "Proprietary (GitHub)", "https://github.com/mobile"],

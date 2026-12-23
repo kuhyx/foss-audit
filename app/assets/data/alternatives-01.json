@@ -537,11 +537,25 @@
    "match": [
     "com.google.android.projection.gearhead"
    ],
-   "names": [],
-   "fit": "none",
-   "effort": "XL",
-   "why": "cars accept only a head-unit protocol with Google's certificates",
-   "lockIn": "a phone holder with CoMaps does most of the job"
+   "names": [
+    [
+     "AARE",
+     "net.prototux.aare",
+     "https://github.com/prototux/AARE"
+    ],
+    [
+     "CoMaps",
+     "app.comaps.fdroid"
+    ],
+    [
+     "OsmAnd~",
+     "net.osmand.plus"
+    ]
+   ],
+   "fit": "good",
+   "effort": "L",
+   "why": "free code for the car protocol exists; most factory cars also ask for Google's certificate",
+   "lockIn": "AARE works, some with issues, in 56 of the 78 cars tried; Google Maps, Waze and Spotify on the car screen need root. The two maps only replace it with the phone in a holder"
   },
   {
    "match": [
