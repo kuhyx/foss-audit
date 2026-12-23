@@ -8,6 +8,8 @@ import shutil
 import subprocess
 from pathlib import Path
 
+import pytest
+
 from foss_audit.banned import install
 
 REPO = Path(__file__).resolve().parents[1]
@@ -118,3 +120,30 @@ def test_shim_skips_pyenv_shims(tmp_path: Path) -> None:
         check=False,
     )
     assert (done.returncode, done.stdout) == (0, "REAL install requests\n")
+
+
+@pytest.mark.parametrize("queue_first", [True, False])
+def test_shim_and_another_wrapper_never_exec_each_other_forever(tmp_path: Path, queue_first: bool) -> None:
+    """The board's build queue execs the first other pip on PATH, ours, and ours took the queue's as real."""
+    install.run(REPO, base=tmp_path)
+    shims, queue, real = tmp_path / ".local/share/foss-audit/shims", tmp_path / "queue", tmp_path / "real"
+    script(queue / "pip", f'echo QUEUE >&2; exec {shims / "pip"} "$@"')
+    script(real / "pip", 'echo REAL "$@"')
+    env = shim_env(tmp_path, queue, real)
+
+    def pip(package: str) -> subprocess.CompletedProcess[str]:
+        return subprocess.run(
+            [str((queue if queue_first else shims) / "pip"), "install", package],
+            env=env,
+            cwd=tmp_path,
+            capture_output=True,
+            text=True,
+            stdin=subprocess.DEVNULL,
+            check=False,
+            timeout=30,
+        )
+
+    done = pip("requests")
+    assert (done.returncode, done.stdout) == (0, "REAL install requests\n")
+    refused = pip("nvidia-cublas-cu12")
+    assert refused.returncode == 1 and "REAL" not in refused.stdout

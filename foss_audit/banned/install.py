@@ -23,13 +23,21 @@ here=$(cd "$(dirname "${{BASH_SOURCE[0]}}")" && pwd -P)
 # pyenv's shim resolves {name} back to THIS shim (pyenv-which), so taking it as
 # "real" loops forever: 366 stacked pip processes on 2026-12-05. Skip it.
 pyenv_shims=$(cd "${{PYENV_ROOT:-$HOME/.pyenv}}/shims" 2>/dev/null && pwd -P)
+# todoImplementer's build queue has a {name} wrapper that execs the first other {name} on PATH: this one. Each
+# took the other as "real" forever (2026-12-23). The pid survives exec, so when this process comes back here
+# it skips every dir it already took; a child has its own pid and starts afresh. The check below always runs.
+mark="$$ {name} "
+tried=":"
+[[ "${{SHIM_TRIED_DIRS:-}}" != "$mark"* ]] || tried="${{SHIM_TRIED_DIRS#"$mark"}}"
 real=""
 IFS=: read -ra dirs <<<"$PATH"
 for d in "${{dirs[@]}}"; do
     resolved=$(cd "$d" 2>/dev/null && pwd -P)
     [[ -n "$d" && "$resolved" != "$here" && -x "$d/{name}" && ! -d "$d/{name}" ]] || continue
     [[ -z "$pyenv_shims" || "$resolved" != "$pyenv_shims" ]] || continue
+    [[ "$tried" != *":$resolved:"* ]] || continue
     real="$d/{name}"
+    export SHIM_TRIED_DIRS="$mark$tried$resolved:"
     break
 done
 [[ -n "$real" ]] || {{ echo "foss-audit shim: no real {name} on PATH" >&2; exit 127; }}
