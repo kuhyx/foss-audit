@@ -375,22 +375,23 @@
    ],
    "names": [
     [
-     "Audio Recorder",
-     "com.dimowner.audiorecorder"
+     "Recorder",
+     "com.kuhy.recorder",
+     "https://github.com/kuhyx/foss-phone-suite"
+    ],
+    [
+     "Notely Voice",
+     "com.module.notelycompose.android"
     ],
     [
      "Fossify Voice Recorder",
      "org.fossify.voicerecorder"
-    ],
-    [
-     "Whisper",
-     "org.woheller69.whisper"
     ]
    ],
    "fit": "good",
    "effort": "M",
-   "why": "recording is a day; live text from speech needs a Whisper model on the phone",
-   "lockIn": "no live transcript with speaker names"
+   "why": "kuhy's own app records; speech to text needs Whisper",
+   "lockIn": "no live text (Google's knows no Polish)"
   },
   {
    "match": [

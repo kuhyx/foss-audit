@@ -623,7 +623,7 @@
    "fit": "drop-in",
    "effort": "S",
    "why": "the same free code builds without the Google parts",
-   "lockIn": "no push from Google; bookmarks move with Firefox Sync"
+   "lockIn": "push needs a UnifiedPush app; no unsigned add-ons as in Nightly; bookmarks move with Firefox Sync; IronFox forces its own DNS"
   },
   {
    "match": [
