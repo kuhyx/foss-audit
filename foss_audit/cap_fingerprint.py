@@ -59,8 +59,9 @@ ROOTS: tuple[tuple[Path, int], ...] = (
 # (2026-12-19); scan_steam counts the manifests, so their names are what an install or uninstall changes.
 # uv makes a .tmpXXXX directory in its cache root for every unpack and renames it into a bucket, so the
 # root's mtime moved with nearly every `uv run` of 9 agents and each shim call after it rescanned for 40 s
-# (2026-12-20, sampled: only ~/.cache/uv's own stamp changed). Its buckets (archive-v0, wheels-v8, ...)
-# are named, not stamped by the root's mtime, and each bucket is stamped itself (CHILD_ROOTS).
+# (2026-12-20, sampled: only ~/.cache/uv's own stamp changed). Only `archive-v*` is named and stamped
+# (CHILD_ROOTS): scan_cache_pip reads nothing else there, and every `uv run --with X` makes and deletes an
+# environment in builds-v0, so the uv call after it rescanned: 5-9 s, over 60 s on a busy PC (2026-12-23).
 # pre-commit's cache root holds its db.db and patch files next to the `repo*` hook environments, so any
 # commit in any repo moved the root's mtime and the next uv call rescanned for 35-98 s with every other
 # one waiting (2026-12-22, sampled); scan_cache_precommit reads the `repo*` dirs only.
@@ -68,11 +69,11 @@ UV_CACHE = HOME / ".cache/uv"
 PRE_COMMIT = HOME / ".cache/pre-commit"
 NAME_ROOTS: tuple[tuple[Path, str], ...] = (
     (HOME / ".local/share/Steam/steamapps", "appmanifest_*.acf"),
-    (UV_CACHE, "[!.]*"),
+    (UV_CACHE, "archive-v*"),
     (PRE_COMMIT, "repo*"),
 )
 # (directory, glob): every matching subdirectory, stamped like a depth-0 root (the directory itself not).
-CHILD_ROOTS: tuple[tuple[Path, str], ...] = ((UV_CACHE, "[!.]*"), (PRE_COMMIT, "repo*"))
+CHILD_ROOTS: tuple[tuple[Path, str], ...] = ((UV_CACHE, "archive-v*"), (PRE_COMMIT, "repo*"))
 
 
 def _stamp(path: Path) -> str:

@@ -12,7 +12,7 @@ a system upgrade is counted but never blocked.
 `~/.cache/foss-audit/item-count.json` keeps the last count with the names it saw, per ecosystem
 (cap_known), and the fingerprint (cap_fingerprint) of what it counted. A shim trusts it while that
 fingerprint still matches and it is under two hours old, else rescans what changed (cap_parts), but
-for a call that names only lockfile pins it counted, whatever its age (counted_pins); each
+for a call that names only what it counted (`counted`; lockfile pins whatever its age); each
 allowed install adds its new names to it, and every full scan (UI, CLI) saves its own count there."""
 
 from __future__ import annotations
@@ -212,20 +212,23 @@ def record(snap: Snapshot, eco: str, new: list[str]) -> None:
     save(snap)
 
 
-def counted_pins(want: Want) -> bool:
-    """Whether every name is a lockfile pin the last count saw, however old that count is.
+def counted(want: Want) -> bool:
+    """Whether the last count saw every name: however old it is for lockfile pins, else under MAX_AGE_S.
 
     `uv run` in a synced project asks for its lockfile's names each time and adds none. On a busy PC the
     fingerprint moves all the time, so each agent's `uv run` still began, or waited for, a scan of 40 s
-    and more, only to pass (2026-12-23). The hourly timer recounts, so the saved names are seldom older."""
+    and more, only to pass (2026-12-23). The hourly timer recounts, so the saved names are seldom older.
+    `uv run --with X` types X each time: a name the count saw adds nothing to it, deleted since or not."""
     snap = saved()
     keys = {key(want.eco, n) for n in want.names}
-    return snap is not None and keys <= want.locked and keys <= snap.known.get(want.eco, set())
+    if snap is None or not keys <= snap.known.get(want.eco, set()):
+        return False
+    return keys <= want.locked or time.time() - snap.at < MAX_AGE_S
 
 
 def gate(want: Want | None, manager: str, max_age: float = MAX_AGE_S) -> str | None:
     """Refusal text, or None (and the call's new names added to the saved snapshot)."""
-    if want is None or not want.names or counted_pins(want):
+    if want is None or not want.names or counted(want):
         return None
     snap = current(max_age)
     new = new_names(snap, want)

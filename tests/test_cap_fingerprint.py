@@ -26,12 +26,12 @@ def roots(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
         "NAME_ROOTS",
         (
             (tmp_path / "steamapps", "appmanifest_*.acf"),
-            (tmp_path / "uv", "[!.]*"),
+            (tmp_path / "uv", "archive-v*"),
             (tmp_path / "pre-commit", "repo*"),
         ),
     )
     monkeypatch.setattr(
-        cap_fingerprint, "CHILD_ROOTS", ((tmp_path / "uv", "[!.]*"), (tmp_path / "pre-commit", "repo*"))
+        cap_fingerprint, "CHILD_ROOTS", ((tmp_path / "uv", "archive-v*"), (tmp_path / "pre-commit", "repo*"))
     )
     assert tmp_path / "src" == scan_project_deps.SRC
     (tmp_path / "src/app").mkdir(parents=True)
@@ -116,7 +116,12 @@ def test_uv_unpacking_through_a_temp_dir_changes_it_only_once_the_bucket_grows(r
     (uv / ".tmpAbc").rename(uv / "archive-v0/pkg")  # the unpacked package lands in its bucket
     assert real_fingerprint() != before
     grown = real_fingerprint()
-    (uv / "wheels-v8").mkdir()  # a new bucket
+    (uv / "builds-v0").mkdir()  # `uv run --with X` makes its environment here and deletes it (2026-12-23)
+    assert real_fingerprint() == grown
+    (uv / "builds-v0/.tmpX").mkdir()
+    bump(uv / "builds-v0")
+    assert real_fingerprint() == grown
+    (uv / "archive-v1").mkdir()  # a new uv's bucket for the packages
     assert real_fingerprint() != grown
 
 
