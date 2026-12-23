@@ -601,11 +601,34 @@
   },
   {
    "match": [
+    "com.anthropic.claude"
+   ],
+   "names": [
+    [
+     "Agora",
+     "com.newoether.agora"
+    ],
+    [
+     "Claude Code",
+     "com.kuhy.claude_phone",
+     "https://github.com/kuhyx/claude-phone"
+    ],
+    [
+     "GPTMobile",
+     "dev.chungjungsoo.gptmobile"
+    ]
+   ],
+   "fit": "good",
+   "effort": "XL",
+   "why": "free chat apps for Claude exist; the model itself stays Anthropic's and cannot be copied",
+   "lockIn": "Agora imports old Claude chats, but it and GPTMobile need an API key, billed apart from the plan; new chats do not show on claude.ai"
+  },
+  {
+   "match": [
     "com.google.android.aicore",
     "com.google.android.apps.pixel.creativeassistant",
     "com.google.android.apps.bard",
-    "com.openai.chatgpt",
-    "com.anthropic.claude"
+    "com.openai.chatgpt"
    ],
    "names": [
     [
