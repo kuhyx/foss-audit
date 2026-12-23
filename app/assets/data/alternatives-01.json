@@ -417,14 +417,18 @@
      "com.oksigenia.oksigenia_sos"
     ],
     [
-     "Trail Sense",
-     "com.kylecorry.trail_sense"
+     "SOS Alerter",
+     "org.sosalerter.app"
+    ],
+    [
+     "FOSS Warn",
+     "de.nucleus.foss_warn"
     ]
    ],
    "fit": "partial",
    "effort": "M",
    "why": "an alert by SMS on a fall is a week or two; good car crash detection needs crash data",
-   "lockIn": "weaker crash detection"
+   "lockIn": "alerts go out by SMS; no car crash detection and no live location in Google Maps"
   },
   {
    "match": [
