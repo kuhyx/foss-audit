@@ -299,6 +299,11 @@
    ],
    "names": [
     [
+     "Files",
+     "com.kuhy.files",
+     "https://github.com/kuhyx/foss-phone-suite"
+    ],
+    [
      "Material Files",
      "me.zhanghai.android.files"
     ],
@@ -309,8 +314,8 @@
    ],
    "fit": "drop-in",
    "effort": "S",
-   "why": "browse, copy and delete over Android's file API is days",
-   "lockIn": ""
+   "why": "browse, copy and delete over Android's file API is days; kuhy's own app does it already",
+   "lockIn": "no clean-up tips; move files out of Google's Safe folder first, no other app can open it"
   },
   {
    "match": [
