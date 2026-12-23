@@ -2,6 +2,7 @@
   "com.anthropic.claude": ["nonfree", "closed client and server", "Proprietary (Anthropic)", "https://claude.ai"],
   "com.openai.chatgpt": ["nonfree", "closed client and server", "Proprietary (OpenAI)", "https://chatgpt.com"],
   "org.mozilla.fenix": ["foss-partial", "free code; the build links closed Google libraries", "MPL-2.0", "https://github.com/mozilla-firefox/firefox"],
+  "app.kilometr": ["foss-partial", "free code; the build on GitHub links closed Google libraries", "GPL-3.0-or-later", "https://github.com/sioodmy/kilometr"],
   "net.prototux.aare": ["foss", "free rewrite of the phone side of Android Auto", "GPL-3.0-or-later", "https://github.com/prototux/AARE"],
   "com.collabora.libreoffice": ["foss", "LibreOffice for phones; the source is public", "MPL-2.0", "https://github.com/CollaboraOnline/online.mirror"],
   "net.osmand": ["foss-partial", "free code, but non-free artwork and Google libraries in the Play build", "GPL-3.0-only", "https://github.com/osmandapp/OsmAnd"],

@@ -89,19 +89,20 @@
    ],
    "names": [
     [
-     "Kilometr",
-     "",
-     "https://github.com/sioodmy/kilometr"
+     "OSM Transit",
+     "com.kuhy.osm_transit_planner",
+     "https://github.com/kuhyx/osm-transit-planner"
     ],
     [
-     "Transportr",
-     "de.grobox.liberario"
+     "Kilometr",
+     "app.kilometr",
+     "https://github.com/sioodmy/kilometr"
     ]
    ],
    "fit": "partial",
    "effort": "XL",
-   "why": "a taxi service is its drivers",
-   "lockIn": "trams, buses and trains instead of a car"
+   "why": "a taxi service is its drivers, and no free app has any in Poland",
+   "lockIn": "trams, buses and trains instead of a car; for a car, phone a taxi firm"
   },
   {
    "match": [
@@ -141,7 +142,7 @@
    "names": [
     [
      "Kilometr",
-     "",
+     "app.kilometr",
      "https://github.com/sioodmy/kilometr"
     ],
     [
@@ -161,7 +162,7 @@
    "names": [
     [
      "Kilometr",
-     "",
+     "app.kilometr",
      "https://github.com/sioodmy/kilometr"
     ],
     [
