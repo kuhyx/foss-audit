@@ -246,6 +246,30 @@
   },
   {
    "match": [
+    "com.google.android.apps.docs.editors.*"
+   ],
+   "names": [
+    [
+     "Collabora Office",
+     "com.collabora.libreoffice",
+     "https://www.collaboraonline.com/collabora-office/"
+    ],
+    [
+     "Omnitext",
+     "app.omnitext"
+    ],
+    [
+     "MA Office",
+     "com.vayunmathur.office"
+    ]
+   ],
+   "fit": "good",
+   "effort": "L",
+   "why": "a grid with the common formulas is weeks; reading and saving every Office file is months",
+   "lockIn": "export Google files as .xlsx or .docx first; no live editing in a shared Google file"
+  },
+  {
+   "match": [
     "com.google.android.apps.docs",
     "com.google.android.apps.docs.*"
    ],
