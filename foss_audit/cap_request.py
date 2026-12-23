@@ -18,6 +18,7 @@ from pathlib import Path
 from foss_audit import cap_known, cap_npm_cargo
 from foss_audit.banned import parse, project
 from foss_audit.cap_known import PYPI, Want
+from foss_audit.scan_project_deps_locks import never_counted
 
 __all__ = ["Want", "pacman_closure", "wanted"]
 
@@ -59,16 +60,32 @@ def pypi_flags(manager: str, argv: list[str], indexes: list[str]) -> tuple[str, 
     return tuple(flags)
 
 
+def lock_pins(root: Path) -> tuple[list[str], set[str]]:
+    """Every name `root`'s lockfiles pin, and the keys among them the scan never counts: the project
+    itself, local packages, pins for another OS. Asked for, those looked new to every `uv run`."""
+    pins: list[str] = []
+    skip: set[str] = set()
+    for name in project.LOCKS:
+        with contextlib.suppress(OSError, ValueError):
+            pins += project.toml_names(root / name)
+            skip |= {cap_known.key(PYPI, n) for n in never_counted((root / name).read_text(), name)}
+    return pins, skip
+
+
 def pypi_want(manager: str, argv: list[str], cwd: str) -> Want | None:
     """Typed requirements (resolved from their specs) plus what the call's projects declare and lock."""
     req = parse.request_for(parse.Invocation(manager, argv), cwd)
     declared: list[str] = []
     locked: list[str] = []
     for root in map(Path, req.projects):
-        for name in ("pyproject.toml", *project.LOCKS):
-            with contextlib.suppress(OSError, ValueError):
-                (locked if name in project.LOCKS else declared).extend(project.toml_names(root / name))
-    names = (*req.names, *declared, *locked)
+        pins, skip = lock_pins(root)
+        locked += pins
+        with contextlib.suppress(OSError, ValueError):
+            declared += [
+                n for n in project.toml_names(root / "pyproject.toml") if cap_known.key(PYPI, n) not in skip
+            ]
+        declared += [n for n in pins if cap_known.key(PYPI, n) not in skip]
+    names = (*req.names, *declared)
     if not names:
         return None
     specs = {cap_known.key(PYPI, n): spec for n, spec in zip(req.names, req.specs, strict=True)}

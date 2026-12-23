@@ -142,6 +142,7 @@ The shim lets a call run while its new names fit in the cap.
 The shims keep the last count while the things in it stay the same.
 A new or gone package, cache entry or lock file makes them scan again.
 A count that is two hours old makes them scan again too.
+A call for lock file pins that the count holds needs no scan.
 Each call that gets through adds its new names to that count.
 Each full scan, from the UI too, saves its count for the shims.
 If the count fails, the shim runs nothing.

@@ -216,3 +216,36 @@ def test_pypi_want_keeps_specs_python_indexes_and_lock_pins(
     )
     (tmp_path / "uv.lock").write_text("not toml [")
     assert cap_request.wanted("uv", ["sync"], cwd) == Want("pypi", ("httpx",))
+
+
+def test_a_project_call_leaves_out_lock_names_the_scan_never_counts(tmp_path: Path) -> None:
+    """2026-12-23: the project itself and its Windows pins looked new to each `uv run`, so each one scanned."""
+    (tmp_path / "pyproject.toml").write_text(
+        """[project]\nname="app"\ndependencies=["mcp", "side-lib", "pywin32; sys_platform == 'win32'"]\n"""
+    )
+    (tmp_path / "uv.lock").write_text(
+        """version = 1
+[[package]]
+name = "app"
+source = { virtual = "." }
+dependencies = [{ name = "mcp" }, { name = "side-lib" }]
+[[package]]
+name = "mcp"
+version = "1.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [{ name = "pywin32", marker = "sys_platform == 'win32'" }]
+[[package]]
+name = "pywin32"
+version = "311"
+source = { registry = "https://pypi.org/simple" }
+[[package]]
+name = "side_lib"
+source = { editable = "../side" }
+"""
+    )
+    run = cap_request.wanted("uv", ["run", "--with", "pywin32", "python"], str(tmp_path))
+    assert run is not None
+    assert run.names == ("pywin32", "mcp", "mcp")  # typed: it counts whatever the lock says
+    run = cap_request.wanted("uv", ["run", "python"], str(tmp_path))
+    assert run is not None
+    assert run.names == ("mcp", "mcp")

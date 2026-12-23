@@ -102,6 +102,13 @@ def toml_lock(text: str, kind: str) -> list[Declared]:
     return found
 
 
+def never_counted(text: str, kind: str) -> set[str]:
+    """Names in a uv.lock or poetry.lock that `toml_lock` leaves out: local packages, other-OS pins."""
+    packages = [p for p in tomllib.loads(text).get("package", []) if isinstance(p, dict) and "name" in p]
+    elsewhere = other_os_only(packages) if kind == "uv.lock" else set()
+    return elsewhere | {str(p["name"]) for p in packages if _local(p, kind)}
+
+
 def requirements_pins(text: str) -> list[Declared]:
     lines = (line.split("#", 1)[0] for line in text.splitlines())
     return [
