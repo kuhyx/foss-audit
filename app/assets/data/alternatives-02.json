@@ -146,20 +146,24 @@
   },
   {
    "match": [
-    "org.thoughtcrime.securesms",
-    "im.molly.app"
+    "org.thoughtcrime.securesms"
    ],
    "names": [
     [
-     "Molly-FOSS",
-     "im.molly.foss",
-     "https://molly.im"
+     "Molly",
+     "im.molly.app",
+     "https://github.com/mollyim/mollyim-android"
+    ],
+    [
+     "Signal-FOSS",
+     "",
+     "https://github.com/tw-hx/Signal-Android"
     ]
    ],
    "fit": "drop-in",
    "effort": "S",
-   "why": "the code is free; a build without Google's libraries exists already",
-   "lockIn": "push without Google drains a little more battery"
+   "why": "the code is free; two builds without Google's libraries exist already",
+   "lockIn": "register the number in Signal first; Molly's updates can be months late; Signal-FOSS needs Signal uninstalled first"
   },
   {
    "match": [
@@ -167,9 +171,9 @@
    ],
    "names": [
     [
-     "Molly-FOSS",
-     "im.molly.foss",
-     "https://molly.im"
+     "Molly",
+     "im.molly.app",
+     "https://github.com/mollyim/mollyim-android"
     ],
     [
      "Element X",
