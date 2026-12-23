@@ -3,6 +3,43 @@
  "apps": [
   {
    "match": [
+    "com.google.audio.hearing.visualization.accessibility.scribe"
+   ],
+   "names": [
+    [
+     "Whisper",
+     "org.woheller69.whisper"
+    ],
+    [
+     "Dicio",
+     "org.stypox.dicio"
+    ]
+   ],
+   "fit": "partial",
+   "effort": "M",
+   "why": "free speech models exist; streaming them live on a phone is weeks",
+   "lockIn": "a delay of seconds instead of live text"
+  },
+  {
+   "match": [
+    "com.google.android.accessibility.*",
+    "com.google.android.marvin.talkback",
+    "com.google.android.apps.accessibility.*"
+   ],
+   "names": [
+    [
+     "GrapheneOS TalkBack",
+     "",
+     "https://github.com/GrapheneOS/talkback"
+    ]
+   ],
+   "fit": "good",
+   "effort": "L",
+   "why": "Android's accessibility API is open; a screen reader people can rely on is months",
+   "lockIn": ""
+  },
+  {
+   "match": [
     "com.google.android.webview",
     "com.google.android.overlay.googlewebview"
    ],

@@ -275,23 +275,23 @@
    ],
    "names": [
     [
+     "Cloud (dufs)",
+     "com.kuhy.dufs_client",
+     "https://github.com/kuhyx/dufs-cloud"
+    ],
+    [
      "Nextcloud",
      "com.nextcloud.client"
     ],
     [
      "Syncthing-Fork",
      "com.github.catfriend1.syncthingfork"
-    ],
-    [
-     "Collabora Office",
-     "com.collabora.libreoffice",
-     "https://www.collaboraonline.com/collabora-office/"
     ]
    ],
    "fit": "good",
    "effort": "L",
-   "why": "file sync exists; editing one document together is months",
-   "lockIn": "shared Google Docs open only in a browser"
+   "why": "kuhy's own app browses, plays, uploads and shares files from his PC; editing one document together is months",
+   "lockIn": "the files live on your own PC, so it must be on and needs its own backup; shared Google Docs open only in a browser"
   },
   {
    "match": [
@@ -666,43 +666,6 @@
    "effort": "XL",
    "why": "training a model is out of reach; a chat screen for a local one is weeks",
    "lockIn": "local models are much weaker"
-  },
-  {
-   "match": [
-    "com.google.audio.hearing.visualization.accessibility.scribe"
-   ],
-   "names": [
-    [
-     "Whisper",
-     "org.woheller69.whisper"
-    ],
-    [
-     "Dicio",
-     "org.stypox.dicio"
-    ]
-   ],
-   "fit": "partial",
-   "effort": "M",
-   "why": "free speech models exist; streaming them live on a phone is weeks",
-   "lockIn": "a delay of seconds instead of live text"
-  },
-  {
-   "match": [
-    "com.google.android.accessibility.*",
-    "com.google.android.marvin.talkback",
-    "com.google.android.apps.accessibility.*"
-   ],
-   "names": [
-    [
-     "GrapheneOS TalkBack",
-     "",
-     "https://github.com/GrapheneOS/talkback"
-    ]
-   ],
-   "fit": "good",
-   "effort": "L",
-   "why": "Android's accessibility API is open; a screen reader people can rely on is months",
-   "lockIn": ""
   }
  ]
 }
