@@ -37,7 +37,7 @@ CAP_FILE = Path(__file__).resolve().parent.parent / "data" / "cap.json"
 COUNT_FILE = Path.home() / ".cache" / "foss-audit" / "item-count.json"
 MAX_AGE_S = 2 * 3600
 CAP_WORKERS = 4
-FRESH_WORKERS = 1  # the hourly timer's: its unit has MemoryHigh=240M
+FRESH_WORKERS = 1  # the hourly timer's: its unit has MemoryHigh=700M
 PARTS = "parts"  # cap_parts' folder, next to COUNT_FILE
 SHOWN = 6
 

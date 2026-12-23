@@ -69,8 +69,13 @@ Description=foss-audit item cap: rescan, exit 1 when over data/cap.json
 Type=oneshot
 Environment=PYTHONPATH={repo}
 ExecStart=/usr/bin/python3 -m foss_audit.cap --fresh
-# The kernel drops read cache past this, so a cold scan peaks here too (the scan itself needs ~210 MB).
-MemoryHigh=240M
+# Last in line for the CPU and the disk, with the capped side jobs.
+Slice=capped.slice
+Nice=19
+IOSchedulingClass=idle
+# The scan needs ~210 MB, and the kernel keeps the listings of the folders it walks on top. At 240M there was no
+# room for them: on a busy PC it read the same folders again and again, 75 MB/s for 12 minutes (2026-12-23).
+MemoryHigh=700M
 SuccessExitStatus=1
 """
 

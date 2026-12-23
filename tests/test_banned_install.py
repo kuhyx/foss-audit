@@ -40,7 +40,7 @@ def test_install_writes_only_under_home_and_is_idempotent(tmp_path: Path) -> Non
     assert (tmp_path / ".zshrc").read_text().count(install.PATH_LINE) == 1
     service = (tmp_path / ".config/systemd/user/foss-audit-cap.service").read_text()
     assert f"PYTHONPATH={REPO}" in service and "foss_audit.cap --fresh" in service
-    assert "MemoryHigh=240M" in service
+    assert "MemoryHigh=700M" in service and "Slice=capped.slice" in service
     assert "OnUnitActiveSec=1h" in (tmp_path / ".config/systemd/user/foss-audit-cap.timer").read_text()
 
 
