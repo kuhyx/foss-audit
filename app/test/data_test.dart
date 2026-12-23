@@ -61,6 +61,20 @@ void main() {
     }
   });
 
+  test("each of kuhy's apps is free: a listed one, an unlisted one, a test slot and a sandbox build", () {
+    final knowledge = Knowledge(own: jsonEncode(_read('own')), verdicts: '{}', alternatives: [], fdroid: []);
+    for (final id in [
+      'com.kuhy.app_store',
+      'com.kuhy.unlisted',
+      'com.kuhy.slot10',
+      'com.kuhy.workout_app.sandbox',
+      'dev.kuhy.todo',
+    ]) {
+      final item = knowledge.audit([InstalledApp(id: id, label: id)]).single;
+      expect((item.verdict, item.license, item.own), (Verdict.foss, 'MIT', true), reason: id);
+    }
+  });
+
   test('every hand-checked verdict has four fields and a known verdict', () {
     for (final MapEntry(:key, :value) in _read('verdicts').entries) {
       expect(_list(value), hasLength(4), reason: key);

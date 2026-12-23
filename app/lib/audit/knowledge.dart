@@ -41,7 +41,10 @@ class Knowledge {
     required List<String> alternatives,
     required List<String> fdroid,
   }) : _prefixes = _strings(_object(own)['prefixes']),
-       _repos = _object(own)['repos']! as Map<String, Object?>,
+       _repos = [
+         for (final entry in (_object(own)['repos']! as Map<String, Object?>).entries)
+           _Rule(entry.key, _strings(entry.value)),
+       ],
        _verdicts = [for (final entry in _object(verdicts).entries) _Rule(entry.key, _strings(entry.value))],
        _index = {for (final part in fdroid) ..._object(part)} {
     for (final part in alternatives) {
@@ -84,7 +87,7 @@ class Knowledge {
   };
 
   final List<String> _prefixes;
-  final Map<String, Object?> _repos;
+  final List<_Rule<List<String>>> _repos;
   final List<_Rule<List<String>>> _verdicts;
   final List<_Rule<Map<String, Object?>>> _alternatives = [];
   final Map<String, Object?> _index;
@@ -119,10 +122,10 @@ class Knowledge {
   static const _unknown = (Verdict.nonfree, 'no licence found', '', '');
 
   (Verdict, String, String, String) _own(String id) {
-    final repo = _repos[id];
+    final repo = _first(_repos, id);
     if (repo == null) return (Verdict.nonfree, 'own app, no licence', '', '');
-    final [name, license] = _strings(repo);
-    final url = 'https://github.com/kuhyx/$name';
+    final [name, license] = repo;
+    final url = name.isEmpty ? '' : 'https://github.com/kuhyx/$name'; // no name: the code is not public
     return license.isEmpty
         ? (Verdict.nonfree, 'own app, public code without a licence', '', url)
         : (Verdict.foss, 'own app', license, url);

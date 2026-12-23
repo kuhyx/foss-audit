@@ -62,6 +62,9 @@ void main() {
         'adb',
       ));
       expect(facts(ownNew), (Verdict.nonfree, 'own app, no licence', '', '', 'adb'));
+      const slot = InstalledApp(id: 'com.kuhy.slot3', label: 'Test Build');
+      final build = knowledge().audit([slot]).single;
+      expect((build.verdict, build.reason, build.license, build.url), (Verdict.foss, 'own app', 'MIT', ''));
     });
 
     test('alternatives carry their page and whether they are installed', () {

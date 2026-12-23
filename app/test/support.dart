@@ -14,6 +14,7 @@ const _own = {
   'repos': {
     'com.kuhy.free': ['free', 'MIT'],
     'com.kuhy.bare': ['bare', ''],
+    'com.kuhy.slot*': ['', 'MIT'],
   },
 };
 

@@ -19,6 +19,7 @@
 - phone app test: `cd app && flutter analyze && flutter test --coverage` (kuhy asked for 100% here: no `DA:<line>,0` in `app/coverage/lcov.info`)
 - phone app release: `~/src/app-store/scripts/store.sh release app --detach` (after the push; signs, builds, puts it on the AppStore shelf)
 - phone app licence index: `scripts/build_fdroid_index.py` (rewrites `app/assets/data/fdroid/NN.json`, 64 files, from F-Droid's and IzzyOnDroid's indexes)
+- phone app, licences of kuhy's own apps: `scripts/build_own_apps.py` (rewrites `app/assets/data/own.json` from the LICENSE files in `~/src`; run it after a new app or a licence change; exit 1 names an app repo without a licence)
 
 ## Layout
 
