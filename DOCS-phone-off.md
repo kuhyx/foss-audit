@@ -35,6 +35,8 @@ scripts/phone_off.py on PACKAGE
    - The app still takes your calls or your texts, or it is your assistant.
    - You still use it as your keyboard.
    - No other app can do its job.
+   - The phone runs it as a part of Android.
+   - The lock screen can not show the other keyboard.
    - Focuser hides the other app at times.
 3. It asks you what it can not know, like "Did a call work?".
 4. It turns off the app and waits 20 seconds.
@@ -65,6 +67,12 @@ kuhy's phone took no part in the tests on 2026-12-24.
 - The emulator does not have the other 12, so no test shows what they do.
 - Then the Fossify apps still made calls, took calls and got texts.
 - The `SOS` screen could still make a call.
+- A restart locks the phone, and HeliBoard still let us type the password.
+- `pm enable` can turn an app on when the phone has its lock on.
+- The Fossify clock still made a loud sound with the Google clock off.
+- `on` brought back all 14 apps, and Google's apps took calls and texts again.
+- The `uad_lists.json` list of the `UAD-ng` tool gives no app here its worst mark.
+  It does not know `Now Playing`.
 - `pm enable` brought back the phone with its top bar and settings off.
 - One app takes 2 minutes with its restart.
 - `adb` can lose a command when a program on the PC stops its server.

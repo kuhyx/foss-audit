@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import time
 from pathlib import Path
@@ -29,6 +30,8 @@ ROLES = ("DIALER", "SMS", "ASSISTANT", "BROWSER", "HOME", "CALL_SCREENING", "CAL
 SAVE_SECONDS = 20  # Android saves the switched-off state late: a reboot straight away lost it 4 times of 4
 BOOT_SECONDS = 420
 ASK_AGAIN = 60.0
+# What com.android.phone and SystemUI have and none of the 14 apps rehearsed on the emulator has.
+CORE = re.compile(r"flags=\[[^\]]* PERSISTENT |SharedUserSetting\{\S+ android\.")
 VITAL = {
     "home screen": "-a android.intent.action.MAIN -c android.intent.category.HOME",
     "phone app": "-a android.intent.action.DIAL -d tel:1",
@@ -53,6 +56,8 @@ def blockers(phone: Phone, app: dict[str, str]) -> list[str]:
             why.append(
                 f"it is still the default app for {role}: pick another one in Settings > Apps > Default apps"
             )
+    if CORE.search(phone.sh(f"dumpsys package {package}")):
+        why.append("on this phone it is a part of Android itself")
     if package in phone.sh("settings get secure default_input_method"):
         why.append("it is still the keyboard in use")
     if package in phone.sh("settings get secure enabled_accessibility_services"):
@@ -70,6 +75,8 @@ def blockers(phone: Phone, app: dict[str, str]) -> list[str]:
     )
     if others is not None:
         others -= {package}
+        if "inputmethod" in package:  # else no keys for the password after a restart
+            others = {o for o in others if "DIRECT_BOOT_AWARE" in phone.sh(f"dumpsys package {o}")}
         if app.get("always"):
             rules, system = phone.policy(), phone.packages("-s")
             others = {other for other in others if always_visible(other, rules, system)}

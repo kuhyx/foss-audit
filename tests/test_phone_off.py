@@ -30,6 +30,7 @@ class FakePhone(phone_off.Phone):
         self.on, self.off, self.boots, self.log = set(on), set(), 0, []
         self.keys, self.geo = keyboards, geo
         self.loses, self.breaks = fault.get("loses"), fault.get("breaks")
+        self.about = fault.get("about", "privateFlags=[ PARTIALLY_DIRECT_BOOT_AWARE ]")
         self.silent, self.deaf = fault.get("silent", ()), fault.get("deaf", 0)
 
     def sh(self, command, tries=4):  # noqa: PLR0911, PLR0912 - one branch per adb command
@@ -58,6 +59,8 @@ class FakePhone(phone_off.Phone):
             return f"boot{self.boots}\n1\ntrue" if "getprop" in command else f"boot{self.boots}"
         elif command.startswith("pidof"):
             return "10" if self.breaks in self.off and self.boots else "10\n20"
+        elif command.startswith("dumpsys package"):
+            return self.about
         elif command == "ime list -s":
             return "\n".join(f"{k}/.Ime" for k in self.keys if k not in self.off)
         elif command.endswith("default_input_method"):
@@ -121,6 +124,24 @@ def test_gboard_needs_a_keyboard_that_focuser_never_hides(run, other, code):
     phone = FakePhone([GBOARD], keyboards=(GBOARD, other))
     assert run(phone, "off", GBOARD, "--done") == code
     assert (GBOARD in phone.off) == (code == 0)
+
+
+def test_gboard_needs_a_keyboard_that_works_before_the_first_unlock(run, capsys):
+    phone = FakePhone([GBOARD, "every.mode"], keyboards=(GBOARD, "every.mode"), about="flags=[ HAS_CODE ]")
+    assert run(phone, "off", GBOARD, "--done") == 1
+    assert "no other app does its job" in capsys.readouterr().out
+    assert phone.off == set()
+
+
+@pytest.mark.parametrize(
+    "about",
+    ["flags=[ SYSTEM HAS_CODE PERSISTENT ]", "sharedUser=SharedUserSetting{1a2b android.uid.phone/1001}"],
+)
+def test_an_app_that_is_part_of_android_on_this_phone_stays_on(run, capsys, about):
+    phone = FakePhone([MAPS], geo=(MAPS, "other.maps"), about=about)
+    assert run(phone, "off", MAPS) == 1
+    assert "part of Android itself" in capsys.readouterr().out
+    assert phone.off == set()
 
 
 def test_the_app_asks_first_what_only_the_owner_can_know(run, capsys):
