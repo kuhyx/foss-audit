@@ -35,6 +35,7 @@ BACKUPS = Path.home() / "data/phone-backup"
 STATE = Path.home() / ".local/state/foss-audit"  # phone_off_all.done there ends the reminders
 DAY, UPDATE_SECONDS = 86400, 1500
 BUSY, BUSY_TRIES = (3, 75), 18
+QUEUED, QUEUE_TRIES = 75, 30  # other builds go first; the same command again keeps its place
 YES = {"y", "yes", "t", "tak"}
 # Reasons that this run removes by itself, or that he can not change.
 NOT_HIS = re.compile("ASSISTANT|keyboard in use|every Focuser mode|part of Android")
@@ -100,7 +101,11 @@ def update_focuser(phone: Phone) -> bool:
     if focuser_ready(phone):
         return True
     say("The new Focuser goes to the app store; the phone installs it by itself (up to 25 minutes).")
-    if subprocess.run([FOCUS / "scripts/deploy_owner.sh"], check=False).returncode:
+    for _ in range(QUEUE_TRIES):
+        code = subprocess.run([FOCUS / "scripts/deploy_owner.sh"], check=False).returncode
+        if code != QUEUED:
+            break
+    if code:
         return False
 
     def ready() -> bool:

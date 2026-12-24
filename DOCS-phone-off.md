@@ -18,6 +18,36 @@ scripts/phone_off.py on PACKAGE
 - `--done` tells the tool that you did what it asked for.
 - `on` turns the app on again.
 
+## One command turns off all 26 apps
+
+```sh
+scripts/phone_off_all.py
+```
+
+You plug in the phone with its lead and start this.
+It asks you all it needs first, and then you can walk off.
+
+1. It asks for the code of your lock screen and tries it.
+   No file or log gets the code.
+2. It lists what just you can change on the phone.
+   Your new mail app may still have no mail in it.
+3. It asks a few `y/N` things, like "Did a call work?".
+   An `n` just leaves that app on.
+4. It makes a backup, or it finds one from the last day.
+5. It puts the new Focuser on the phone.
+6. It does the steps below for each app.
+   It types your code after each start.
+
+- With no backup or no new Focuser, it stops and turns off no app.
+- It types the code once per start, so it can not lock you out.
+- A `SIM` card that asks for its `PIN` makes it wait for you.
+- It makes kuhy's clock ring, so you need not check that.
+- It makes HeliBoard the keyboard and looks if the keys show up.
+- It takes the assistant job from Google when you say `y` to that.
+- A phone that still fails a check makes the tool stop.
+- You can start it again, and it skips each app that is off.
+- `--watch` waits for the lead and then shows a window with the command.
+
 ## With no root, you can just turn an app off
 
 - Android 17 lets just root wipe an app that came with the phone.

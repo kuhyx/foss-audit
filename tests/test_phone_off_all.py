@@ -1,5 +1,6 @@
 """scripts/phone_off_all.py: all questions first, then every app, and a stop when the phone suffers."""
 
+import fcntl
 import itertools
 
 import pytest
@@ -71,6 +72,16 @@ def test_without_a_backup_no_app_is_touched(run, monkeypatch):
     assert (phone.on, phone.boots) == ({TIPS}, 0)
 
 
+@pytest.mark.parametrize(("codes", "ready"), [([75, 75, 0], True), ([75, 48], False)])
+def test_the_focuser_build_waits_for_its_turn(monkeypatch, codes, ready):
+    left, looks = iter(codes), iter([False, True])
+    monkeypatch.setattr(phone_off_all, "focuser_ready", lambda _: next(looks))
+    done = lambda call, **_: phone_off_all.subprocess.CompletedProcess(call, next(left))  # noqa: E731
+    monkeypatch.setattr(phone_off_all.subprocess, "run", done)
+    assert phone_off_all.update_focuser(Typed([])) == ready
+    assert list(left) == []
+
+
 @pytest.mark.parametrize(("code", "kept"), [("2468", "2468"), ("1111", "")])
 def test_only_the_right_code_is_kept(run, code, kept):
     phone = Typed([])
@@ -98,6 +109,15 @@ def test_a_restart_types_the_code_once(monkeypatch):
     still_locked = lambda command: "" if "svc" in command else "new\n1\nfalse"  # noqa: E731
     phone.now = still_locked
     assert (phone_off.restart(phone), len(tries)) == (False, 1)
+
+
+def test_a_second_window_does_not_touch_the_phone(run, tmp_path, capsys):
+    phone = Typed([TIPS])
+    with (tmp_path / "phone_off_all.lock").open("w") as first:
+        fcntl.flock(first, fcntl.LOCK_EX)
+        assert run(phone) == 2
+    assert (phone.log, phone.secrets) == ([], [])
+    assert "another window" in capsys.readouterr().out
 
 
 def test_the_watch_waits_for_the_usb_lead(monkeypatch):
