@@ -54,6 +54,18 @@ def test_real_tool_skips_the_shim_dirs(tmp_path: Path, monkeypatch: pytest.Monke
     assert cap_resolve.real_tool("npm") is None
 
 
+def test_real_tool_skips_the_build_queue_shims(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    """Its npm wrapper execs our shim, which checks again: 1450 stacked checkers on 2026-12-24."""
+    queue, real = tmp_path / "board/shims", tmp_path / "bin"
+    for d in (queue, real):
+        d.mkdir(parents=True)
+        (d / "npm").write_text("#!/bin/sh\n")
+        (d / "npm").chmod(0o755)
+    (tmp_path / "board/buildlock.sh").write_text("")
+    monkeypatch.setenv("PATH", f"{queue}:{real}")
+    assert cap_resolve.real_tool("npm") == str(real / "npm")
+
+
 def test_run_gives_stdout_only_on_success(monkeypatch: pytest.MonkeyPatch) -> None:
     assert cap_resolve.run(["sh", "-c", "cat; echo x"], stdin="in ") == "in x\n"
     assert cap_resolve.run(["sh", "-c", "echo x; exit 3"]) is None

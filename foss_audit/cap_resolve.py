@@ -8,7 +8,7 @@ release its requirement allows, unpacked, then `cargo tree -e normal,build` (wha
 builds; works for bin-only crates, which a probe dependency cannot name). Each tool runs online
 first, then from its own cache (`--offline`; crates from ~/.cargo/registry/cache). None when both
 fail: the cap then refuses, since such an install could not download either. Each tool is the real
-one: the foss-audit shims and pyenv's shims are left off PATH."""
+one: the foss-audit, pyenv and todoImplementer shims are left off PATH."""
 
 from __future__ import annotations
 
@@ -45,9 +45,14 @@ Resolver = Callable[[list[str], tuple[str, ...]], list[str] | None]
 
 
 def real_tool(name: str) -> str | None:
-    """`name` on PATH, skipping the foss-audit and pyenv shim dirs (they would check this call again)."""
+    """`name` on PATH, skipping every shim dir that would check this call again: ours, pyenv's, and
+    todoImplementer's build queue (`buildlock.sh` beside the dir), whose wrapper execs our shim."""
     skip = {d.resolve() for d in (SHIM_DIR, PYENV_SHIMS)}
-    dirs = [d for d in os.environ.get("PATH", "").split(os.pathsep) if d and Path(d).resolve() not in skip]
+    dirs = [
+        d
+        for d in os.environ.get("PATH", "").split(os.pathsep)
+        if d and Path(d).resolve() not in skip and not (Path(d).resolve().parent / "buildlock.sh").exists()
+    ]
     return shutil.which(name, path=os.pathsep.join(dirs))
 
 
