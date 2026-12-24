@@ -9,7 +9,7 @@ import pytest
 from foss_audit import cap, cap_resolve
 from foss_audit.cap_request import Want
 
-CAP = 5500  # data/cap.json
+CAP = 6100  # data/cap.json
 
 
 def test_gate_never_scans_for_lockfile_pins_it_counted(monkeypatch: pytest.MonkeyPatch) -> None:

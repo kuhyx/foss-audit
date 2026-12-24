@@ -1,6 +1,6 @@
 """Hard cap on the scan's item count (every row it shows: programs, dependencies, caches).
 
-The cap lives in `data/cap.json` (`{"maxItems": 5500}`). Each package-manager shim asks `gate`
+The cap lives in `data/cap.json` (`{"maxItems": 6100}`). Each package-manager shim asks `gate`
 before it runs: a call whose packages are all counted already (installed, cached, or pinned in a
 ~/src lockfile) goes ahead, and one that would add new names goes ahead only while the count plus
 those names and what they pull in (cap_resolve) stays within the cap. `python -m foss_audit.cap`
