@@ -1,8 +1,9 @@
 """The Claude PreToolUse hook's entry: answers "nothing to ban here" before the heavy imports.
 
 Every Bash and Edit call waits for this hook (kuhy, 2026-12-24: "make each hook run for at most 100 ms");
-hardly any of them names a package manager. Run by path, with `python3 -S -s`; it needs no site-packages. A call
-that might matter goes to hook.answer unchanged, so this file never denies and never decides on a package."""
+hardly any of them names a package manager. Run by path, with `python3 -S -s`; it needs no site-packages. A
+call that might matter goes to hook.answer unchanged, so this file never denies and never decides on a
+package."""
 
 from __future__ import annotations
 
