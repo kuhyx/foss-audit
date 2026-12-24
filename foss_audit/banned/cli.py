@@ -32,17 +32,8 @@ def cmd_check(args: argparse.Namespace) -> int:
 
 
 def cmd_check_bash(args: argparse.Namespace) -> int:
-    """Claude hook entry: fail open (0 + a stderr warning) on any breakage."""
-    try:
-        event = json.load(sys.stdin)
-        text, shown = hook.decide(event, Banned.load(args.curated), args.approvals)
-    except Exception as err:  # noqa: BLE001 - a broken checker must not stop every Bash call
-        sys.stderr.write(f"foss-audit hook: {type(err).__name__}: {err}; allowing this call\n")
-        return 0
-    if text:
-        sys.stderr.write(shown + "\n")
-        sys.stdout.write(hook.deny(text) + "\n")
-    return 0
+    """The Claude hook's check in full; the hook itself enters through fast.py."""
+    return hook.answer(sys.stdin.read(), args.curated, args.approvals)
 
 
 def cmd_approve(args: argparse.Namespace) -> int:

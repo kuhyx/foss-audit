@@ -6,7 +6,6 @@ import os
 import sys
 from pathlib import Path
 
-from foss_audit import cap, cap_request
 from foss_audit.banned import approvals, parse, project
 from foss_audit.banned.rules import Banned, Block
 
@@ -69,6 +68,8 @@ BANNED_MANAGERS = parse.PIP_LIKE | parse.PACMAN_LIKE | {"uvx"}
 
 def under_cap(manager: str, argv: list[str], cwd: str) -> int:
     """0 while the item count has room for what this call adds, 1 (and the reason on stderr) when not."""
+    from foss_audit import cap, cap_request  # noqa: PLC0415 - 70 ms, and the Claude hook never gets here
+
     stop = cap.gate(cap_request.wanted(manager, argv, cwd), manager)
     if stop is None:
         return 0

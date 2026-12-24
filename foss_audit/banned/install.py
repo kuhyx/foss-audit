@@ -53,11 +53,9 @@ exec "$real" "$@"
 HOOK = """#!/bin/bash
 # PreToolUse shim: banned packages in Bash, and approvals.log out of agents' hands.
 # Prints nothing when it allows. Fails OPEN with one stderr line, so a broken file never bricks Bash.
-input=$(cat) || exit 0
-out=$(PYTHONPATH={repo} /usr/bin/python3 -m foss_audit.banned check-bash <<<"$input")
+/usr/bin/python3 -S -s {repo}/foss_audit/banned/fast.py
 rc=$?
-(( rc == 0 )) || {{ echo "foss-audit hook failed (exit $rc), allowing this call" >&2; exit 0; }}
-[[ -z "$out" ]] || printf '%s\\n' "$out"
+(( rc == 0 )) || echo "foss-audit hook failed (exit $rc), allowing this call" >&2
 exit 0
 """
 

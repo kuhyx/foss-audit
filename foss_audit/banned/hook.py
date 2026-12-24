@@ -8,6 +8,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -49,3 +50,16 @@ def decide(event: dict[str, Any], banned: Banned, log: Path) -> tuple[str, str]:
     if not blocks:
         return "", ""
     return check.claude_line(blocks[0]), check.banner(blocks, "Claude Bash")
+
+
+def answer(raw: str, curated: Path, log: Path) -> int:
+    """Claude hook entry: fail open (0 + a stderr warning) on any breakage."""
+    try:
+        text, shown = decide(json.loads(raw), Banned.load(curated), log)
+    except Exception as err:  # noqa: BLE001 - a broken checker must not stop every Bash call
+        sys.stderr.write(f"foss-audit hook: {type(err).__name__}: {err}; allowing this call\n")
+        return 0
+    if text:
+        sys.stderr.write(shown + "\n")
+        sys.stdout.write(deny(text) + "\n")
+    return 0
