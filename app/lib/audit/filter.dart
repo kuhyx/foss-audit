@@ -1,5 +1,6 @@
 import 'package:foss_audit/audit/fuzzy.dart';
 import 'package:foss_audit/audit/model.dart';
+import 'package:fuzzy_search/fuzzy_search.dart';
 
 /// What the list shows.
 class Filter {
@@ -75,17 +76,22 @@ class Filter {
       (own == null || own == item.own) &&
       (!hasAlternative || item.hasCandidates);
 
-  /// The rows that pass, in scan order. Typo hits show only when no row has the query as it is written.
+  /// The rows that pass, in scan order. Typo hits show only when no row has the query as it is written, and the
+  /// one closest row when there is no typo hit either: a search never comes up empty.
   List<Item> apply(List<Item> items) {
     final compiled = Query(query);
     final buckets = [<Item>[], <Item>[], <Item>[]];
-    for (final item in items) {
-      if (!_passes(item)) continue;
+    final passed = [...items.where(_passes)];
+    for (final item in passed) {
       final rank = compiled.rank([item.name, item.id]);
       if (rank != null) buckets[rank].add(item);
     }
     final [exact, anchored, loose] = buckets;
-    return exact.isNotEmpty ? exact : [...anchored, ...loose];
+    if (exact.isNotEmpty) return exact;
+    if (anchored.isNotEmpty || loose.isNotEmpty) return [...anchored, ...loose];
+    return [
+      ...fuzzySearch(query, passed, (item) => [item.name, item.id]).take(1),
+    ];
   }
 }
 

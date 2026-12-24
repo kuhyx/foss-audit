@@ -16,6 +16,11 @@ dependencies:
       path: design_system
   flutter:
     sdk: flutter
+  fuzzy_search:
+    git:
+      url: https://github.com/kuhyx/utils
+      ref: fuzzy_search-v0.1.0
+      path: fuzzy_search
   # Material widgets (moved out of the framework in Flutter 3.47); design_system builds its themes on it.
   material_ui: 1.14.0
 

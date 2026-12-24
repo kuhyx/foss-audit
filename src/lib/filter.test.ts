@@ -129,6 +129,11 @@ describe("passesFilter / applyFilter", () => {
     expect(names({ query: "unrar", verdicts: ["nonfree"] })).toEqual(["unrar"]);
   });
 
+  it("shows the one closest row when nothing matches at all", () => {
+    expect(names({ query: "xqzwxqzw" })).toHaveLength(1);
+    expect(names({ query: "gogole xqzchrome", verdicts: ["nonfree"] })).toEqual(["google-chrome"]);
+  });
+
   it("shows typo hits only when nothing matches exactly", () => {
     const typo = makeItem({ name: "firbase-tools" });
     const exact = makeItem({ name: "firebase-tools" });

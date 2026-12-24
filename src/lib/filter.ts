@@ -5,6 +5,8 @@
  * Keeping the predicate a plain function makes it the single definition used
  * by the table, the result count and the summary's click-through links.
  */
+import { fuzzySearch } from "@kuhyx/ts-core";
+
 import type { Item, Source, Verdict } from "./schema.ts";
 
 import { type CompiledQuery, compileQuery, type Rank } from "./fuzzy.ts";
@@ -104,13 +106,16 @@ export function applyFilter(
   const query = compileQuery(filter.query);
   // One bucket per rank (see fuzzy.ts Rank), each kept in scan order.
   const buckets: [Item[], Item[], Item[]] = [[], [], []];
-  for (const item of items) {
-    if (!passesFacets(item, filter)) continue;
+  const passed = items.filter((item) => passesFacets(item, filter));
+  for (const item of passed) {
     const rank = queryRank(item, query);
     if (rank !== null) buckets[rank].push(item);
   }
   const [exact, anchored, loose] = buckets;
-  return exact.length > 0 ? exact : [...anchored, ...loose];
+  if (exact.length > 0) return exact;
+  if (anchored.length + loose.length > 0) return [...anchored, ...loose];
+  // Never empty, but one row only: "select all shown" feeds remove commands.
+  return fuzzySearch(filter.query, passed, (item) => [item.name, item.id]).slice(0, 1);
 }
 
 export function isFilterActive(filter: FilterState): boolean {

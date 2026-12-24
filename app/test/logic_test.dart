@@ -194,7 +194,9 @@ void main() {
       expect(pass(const Filter().withQuery('mistery')), [mystery.id]);
       // Closed and checked are both near: the one that starts on the right letter comes first.
       expect(pass(const Filter().withQuery('zystery')), [mystery.id]);
-      expect(pass(const Filter().withQuery('nowhere')), isEmpty);
+      // Nothing is near: the one closest row stays.
+      expect(pass(const Filter().withQuery('xqzwxqzw')), hasLength(1));
+      expect(const Filter(query: 'chat').apply(const []), isEmpty);
     });
   });
 

@@ -97,7 +97,7 @@ describe("startShell", () => {
     searchInput().value = "fire";
     searchInput().dispatchEvent(new Event("input"));
     expect(store.getState().url).toMatchObject({ filter: { query: "fire" }, view: "table" });
-    expect(document.querySelector('.tab[data-view="table"] .tab-count')?.textContent).toBe("0");
+    expect(document.querySelector('.tab[data-view="table"] .tab-count')?.textContent).toBe("1");
     store.set({ url: { ...store.getState().url, filter: { ...store.getState().url.filter, query: "" } } });
     expect(searchInput().value).toBe("");
   });
