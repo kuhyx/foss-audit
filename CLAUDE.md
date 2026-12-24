@@ -32,6 +32,8 @@
   files of at most 15000 bytes (`10-verdicts-NN`, `20-alternatives-NN`, `30-banned`, `40-ranking`). `foss_audit/curated_files.py`
   merges every `*.json` in filename order, so glob order (first match wins) runs across files; a full file gets a new
   `-NN` part rather than growing past the cap
+- `packaging/7zip-norar/`: Arch's 7zip without the non-free unRAR files; `makepkg -si` in a copy of the folder. On a new
+  7zip release bump `pkgver` and `b2sums`; its `check()` fails if RAR code is back in
 - `src/`: Astro UI, custom elements (`DOCS-ui-contract.md`); `run.sh` starts both halves
 - `app/`: Flutter app `com.kuhy.foss_audit`, the same audit for the apps on the phone, offline. `lib/audit/` is pure logic
   (`knowledge.dart` gives the verdict: own, then `verdicts.json`, then the F-Droid index, then "no licence found"),

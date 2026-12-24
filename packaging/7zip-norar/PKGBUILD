@@ -1,0 +1,67 @@
+# Maintainer: Krzysztof Rudnicki <krzysztofrudnicki0@gmail.com>
+# Arch's extra/7zip (PKGBUILD by Evangelos Foutras) without the unRAR-licensed
+# RAR decoder, the only non-free part. RAR files: `unar` or `bsdtar -xf`.
+# Built in C and C++ only: Arch's assembly needs uasm, whose Sybase licence the
+# FSF calls non-free. Unpacking 7z costs about a third more CPU time for it.
+pkgname=7zip-norar
+pkgver=26.06
+pkgrel=1
+pkgdesc='File archiver for extremely high compression, without the non-free RAR decoder'
+arch=(x86_64 aarch64)
+url='https://www.7-zip.org'
+license=('LGPL-2.1-or-later AND BSD-3-Clause AND BSD-2-Clause')
+depends=(sh libgcc libstdc++ glibc)
+optdepends=('unarchiver: extract RAR archives')
+provides=("7zip=${pkgver}" p7zip)
+conflicts=(7zip p7zip)
+options=(!debug)
+source=("https://github.com/ip7z/7zip/releases/download/${pkgver}/7z${pkgver//./}-src.tar.xz")
+b2sums=('23c75453953028bdb175c5f7cec92b19d6008b97905aa9a7c0adf90ad4479cc787d8ac5abbf72bb2c449bbf4cbb78c26363bb7b3fc32bf7889a484e9f8bc4343')
+
+prepare() {
+  # License.txt puts exactly these files under the unRAR restriction. Deleting
+  # them makes the build fail if anything still needs one.
+  rm CPP/7zip/Compress/Rar*
+}
+
+build() {
+  local component
+  for component in Bundles/{Alone,Alone7z,Format7zF,SFXCon} UI/Console; do
+    make -C "CPP/7zip/$component" -f ../../cmpl_gcc.mak \
+      DISABLE_RAR=1 \
+      CFLAGS_WARN_WALL='-Wall -Wextra' \
+      LFLAGS_STRIP= \
+      CC="cc $CPPFLAGS $CFLAGS $LDFLAGS" \
+      CXX="g++ $CPPFLAGS $CXXFLAGS $LDFLAGS"
+  done
+}
+
+check() {
+  local bin="$srcdir/check"
+  rm -rf "$bin" && mkdir "$bin"
+  cp CPP/7zip/Bundles/Format7zF/b/g/7z.so CPP/7zip/UI/Console/b/g/7z "$bin"
+  if "$bin/7z" i | grep -i rar; then
+    echo 'RAR support is still compiled in' >&2
+    return 1
+  fi
+  "$bin/7z" a -bso0 -psecret -mhe=on "$bin/doc.7z" DOC
+  "$bin/7z" x -bso0 -psecret -o"$bin/out" "$bin/doc.7z"
+  diff -r DOC "$bin/out/DOC"
+}
+
+package() {
+  install -Dt "$pkgdir/usr/lib/7zip" \
+    CPP/7zip/Bundles/Alone/b/g/7za \
+    CPP/7zip/Bundles/Alone7z/b/g/7zr \
+    CPP/7zip/Bundles/Format7zF/b/g/7z.so \
+    CPP/7zip/UI/Console/b/g/7z
+  install -D CPP/7zip/Bundles/SFXCon/b/g/7zCon "$pkgdir/usr/lib/7zip/7zCon.sfx"
+
+  local prog
+  for prog in 7za 7zr 7z; do
+    printf '#!/bin/sh\nexec /usr/lib/7zip/%s "$@"\n' "$prog" |
+      install -D /dev/stdin "$pkgdir/usr/bin/$prog"
+  done
+
+  install -Dm644 -t "$pkgdir/usr/share/licenses/$pkgname" DOC/License.txt
+}

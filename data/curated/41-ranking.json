@@ -176,7 +176,7 @@
       "npm-cache:@anthropic-ai/claude-agent-sdk-linux-x64-musl": "Proprietary SDK binary cache entry, partial fit, S effort to drop it",
       "desktop:osu!": "Code MIT but resources CC-BY-NC, FOSS rhythm games lack its beatmaps, M effort, stale launcher with no install",
       "local-bin:claude": "Proprietary harness but opencode and Qwen Code are installed, good fit, M effort to port hooks and skills",
-      "pacman:7zip": "Free except the unRAR decoder, libarchive and unar are installed, good fit, S effort",
+      "pacman:7zip": "Free except the unRAR decoder; the repo's 7zip-norar package is the same tool without it: drop-in, S",
       "pip-cache:nvidia-cudnn-cu13": "cuDNN is what torch convolutions load, so mangatl's torch/ultralytics lock needs a CPU index first",
       "pip-cache:nvidia-cublas": "cuBLAS is loaded by every CUDA torch matmul and pulled in by cuDNN; CPU torch replaces it but loses the RTX 3090",
       "pip-cache:nvidia-nccl-cu13": "NCCL only serves multi-GPU torch, which this one-GPU PC never runs; it still sits in mangatl's torch lock",

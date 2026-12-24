@@ -18,17 +18,19 @@
     },
     "7zip": {
       "names": [
-        "libarchive 3.8.11 (BSD-2-Clause, a few files BSD-3 or public domain per COPYING, release 2026-10-30, installed): bsdtar reads and writes 7z, zip and tar and reads RAR and RAR5 with its own decoder",
+        "7zip-norar: packaging/7zip-norar/PKGBUILD, Arch's 7zip 26.06 without the unRAR files (LGPL-2.1-or-later, BSD-3, BSD-2 per DOC/License.txt; upstream release 2026-11-07; same 7z, 7za, 7zr commands, still satisfies lutris; Debian splits it the same way, 7zip-rar is in non-free)",
+        "libarchive 3.8.12 (BSD-2-Clause, a few files BSD-3 or public domain per COPYING, installed): bsdtar reads and writes 7z, zip and tar and reads RAR and RAR5 with its own decoder",
         "The Unarchiver unar 1.10.8 (LGPL-2.1, release 2023-10-12, last push 2026-09-21, installed): extracts RAR, 7z, zip and older formats"
       ],
       "candidates": [
+        "7zip-norar",
         "libarchive",
         "unarchiver"
       ],
-      "fit": "good",
+      "fit": "drop-in",
       "effort": "S",
-      "effortReason": "Both replacements are already installed and no package requires 7zip; only scripts calling 7z or 7zz need new commands (checked 2026-11-22)",
-      "lockIn": "None: free tools only read RAR, as it is a closed format; p7zip was dropped, last release 2023-02 and it carries the same unRAR restriction"
+      "effortReason": "One makepkg of the repo's PKGBUILD, tested 2026-12-24: 7z, zip, tar and encrypted 7z round trips match; loses RAR in 7z (unar gives the same file) and about a third more CPU time to unpack, as Arch's assembly needs uasm",
+      "lockIn": "Each 7zip release needs pkgver and the checksum bumped by hand; lutris requires p7zip, so 7zip cannot simply be removed while lutris stays"
     },
     "osu!*": {
       "names": [
