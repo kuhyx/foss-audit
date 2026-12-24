@@ -14,9 +14,9 @@
 #   ./run.sh --prebuilt          like --build, but serve dist/ as built (service)
 #
 # Both servers bind 127.0.0.1 only; Ctrl-C (or closing the terminal) stops both.
-# If foss-audit is already running and newer than its sources, run.sh just opens
-# it; if the code changed since it started, it is restarted. Foreign processes
-# on the ports are never touched.
+# If the background service (scripts/deploy.sh) or an up-to-date foss-audit is
+# running, run.sh just opens it; one older than its sources is restarted, except
+# the service. Foreign processes on the ports are never touched.
 # ============================================================================
 
 set -euo pipefail
@@ -210,8 +210,8 @@ main() {
         check_node; setup_pnpm; install_dependencies; pnpm run build
         exit 0
     fi
-    # A fresh instance is reused; a stale or half-running one is stopped first.
-    if reconcile_running; then
+    # The service or a fresh instance is reused; a stale or half one is stopped.
+    if service_running || reconcile_running; then
         open_browser "http://127.0.0.1:${PORT}/"
         exit 0
     fi

@@ -28,6 +28,7 @@ Each item that is not free gets three more facts:
 ```bash
 # this starts the scan API on 127.0.0.1:5191 and the UI on 127.0.0.1:5190
 # then it starts the browser
+# if the user service is up, it just shows that one in the browser
 ./run.sh
 # this adds the "FOSS audit" app to the dmenu and rofi lists
 ./run.sh --install-launcher

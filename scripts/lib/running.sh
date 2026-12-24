@@ -3,7 +3,8 @@
 # ============================================================================
 # Detect a foss-audit instance that is already serving, decide whether it is
 # up to date, and stop it when it is not. Sourced by run.sh, which supplies
-# SCRIPT_DIR, PORT, API_PORT, PRODUCTION_BUILD and die().
+# SCRIPT_DIR, PORT, API_PORT, PRODUCTION_BUILD, BUILD_MODE, SCAN_FILE, wait_for()
+# and die().
 #
 # "Ours" is decided from /proc/<pid>/cmdline only, so a foreign process that
 # happens to hold a port is never signalled.
@@ -13,6 +14,10 @@
 # UI build inputs. Untracked files count too (a new module is a code change).
 readonly -a WATCHED_PATHS=(foss_audit data src package.json pnpm-lock.yaml 'astro.config.*')
 readonly STOP_GRACE_TENTHS=50
+# The systemd --user unit scripts/deploy.sh installs, and the ports it serves on.
+readonly SERVICE_UNIT=foss-audit.service
+readonly SERVICE_PORT=5190
+readonly SERVICE_API_PORT=5191
 
 # PID listening on TCP port $1 (empty when none).
 listener_pid() {
@@ -74,6 +79,25 @@ stop_pids() {
     done
     for pid in "$@"; do kill -KILL "$pid" 2>/dev/null || true; done
     sleep 0.3
+}
+
+# Returns 0 when the background service serves the ports asked for, once it
+# answers (it may still be starting): run.sh then only opens it. Its servers are
+# never stopped here, whatever their age: systemd would start them again and
+# fight this run for the ports. --prebuilt is the service's own run.sh.
+service_running() {
+    local state
+    [[ "$BUILD_MODE" != prebuilt ]] || return 1
+    [[ "$PORT" == "$SERVICE_PORT" || "$API_PORT" == "$SERVICE_API_PORT" ]] || return 1
+    state="$(systemctl --user is-active "$SERVICE_UNIT" 2>/dev/null)" || true
+    [[ "$state" == active || "$state" == activating ]] || return 1
+    if [[ -n "$SCAN_FILE" || "$PORT" != "$SERVICE_PORT" || "$API_PORT" != "$SERVICE_API_PORT" ]]; then
+        die "the background service holds ports ${SERVICE_PORT} and ${SERVICE_API_PORT}; pass another --port and --api-port, or stop it: systemctl --user stop ${SERVICE_UNIT}"
+    fi
+    echo "==> foss-audit already runs in the background (${SERVICE_UNIT})"
+    wait_for "http://127.0.0.1:${PORT}/api/health" "UI (and its /api proxy)"
+    echo "    http://127.0.0.1:${PORT}/"
+    echo "    For live reload of code changes: systemctl --user stop ${SERVICE_UNIT}, then ./run.sh"
 }
 
 # Returns 0 when a fresh instance is already serving (nothing to start).
