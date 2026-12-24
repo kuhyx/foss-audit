@@ -28,6 +28,8 @@ STEAM_APPS = Path.home() / ".local/share/Steam/steamapps"
 COMPAT_TOOLS = STEAM_APPS.parent / "compatibilitytools.d"
 # The client's own trees: the library root and the ~/.steam symlink farm.
 CLIENT_DIRS = (STEAM_APPS.parent, Path.home() / ".steam")
+# The client item's version when ~/.local/share/Steam was deleted by hand and only ~/.steam is left.
+LINKS_ONLY = "data folder gone, only ~/.steam links left"
 NO_TOOL_LICENSE = "no license file shipped (proprietary unless curated)"
 ACF_FIELD = re.compile(
     r'^\s*"(name|appid|buildid|installdir|StateFlags|SizeOnDisk|BytesDownloaded)"\s+"([^"]*)"', re.MULTILINE
@@ -155,11 +157,12 @@ def client_item() -> list[Item]:
     found = [d for d in CLIENT_DIRS if d.exists() or d.is_symlink()]
     if not found:
         return []
+    root = CLIENT_DIRS[0]
     return [
         Item(
             name="steam",
             source="steam",
-            version=client_version(CLIENT_DIRS[0]),
+            version=client_version(root) if root.exists() else LINKS_ONLY,
             verdict="nonfree",
             license=SSA,
             reason="Steam client data tree (bootstrap, runtime, library)",

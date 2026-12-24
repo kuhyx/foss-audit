@@ -119,6 +119,7 @@
       "docker:codename-game/bash32",
       "nuget-cache:microsoft.codecoverage",
       "maven-cache:org.json:json",
+      "maven-cache:com.google.crypto.tink:tink",
       "aur:thorium-browser-bin",
       "aur-build:google-chrome",
       "aur:minecraft-launcher",

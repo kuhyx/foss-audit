@@ -63,6 +63,18 @@
       "effortReason": "The cache holds only the 0.2.128 tarballs and no project under ~/src names the SDK, so nothing needs a port; API shapes differ from the free SDKs (checked 2026-11-22)",
       "lockIn": "Wraps the proprietary Claude Code binary and its agent loop; free SDKs take other models but lack its built-in tools and permission system"
     },
+    "com.google.crypto.tink:tink": {
+      "names": [
+        "Force org.json:json to 20260814 (Public Domain): tink's own code is Apache-2.0, only its org.json dependency is not free, and the org.json:json entry's Gradle pin raises exactly that (fit drop-in, effort S)",
+        "Tink 1.24.0 (Apache-2.0: tink-crypto/tink-java LICENSE; release 2026-10-16, pushed 2026-12-17): its pom has used Gson instead of org.json since 1.6.0; arrives with AGP 8.5.2 or newer, which use tink 1.7.0 (fit drop-in, effort M: needs the plugins that still ask for AGP 7.3.1 to move)"
+      ],
+      "candidates": [],
+      "fit": "drop-in",
+      "effort": "S",
+      "effortReason": "Partly free only through org.json:json 20180813 (The JSON License); the poms of 1.3.0-rc2 to 1.5.0 depend on org.json, those of 1.6.0, 1.7.0 and 1.24.0 on Gson (Maven Central, checked 2026-12-24). 1.3.0-rc2 comes from AGP 7.3.1 on build classpaths, never in an APK",
+      "lockIn": "None; same library, same API",
+      "onlySource": "maven-cache"
+    },
     "org.json:json": {
       "names": [
         "Installed 2026-12-12: ~/.gradle/init.d/org-json-public-domain.gradle raises every org.json:json request before 20230227 to 20260814 (Public Domain: stleary/JSON-java LICENSE says 'Public Domain.', every pom from 20230227 on says Public Domain; release 2026-08-14, pushed 2026-12-09) on settings, buildscript and project classpaths; tunedeck and sufler assembleDebug pass (fit drop-in, effort S)",

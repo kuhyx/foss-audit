@@ -167,6 +167,13 @@ def test_client_without_package_manifests_has_no_version(steam: Path) -> None:
     assert scan_steam.client_item()[0].version is None
 
 
+def test_client_with_only_the_symlink_farm_left_says_so(steam: Path) -> None:
+    (steam / "dot-steam").mkdir()
+    (client,) = scan_steam.client_item()
+    assert client.version == scan_steam.LINKS_ONLY
+    assert client.removeCommand == f"rm -rf {steam / 'dot-steam'}"
+
+
 def test_no_client_tree(steam: Path) -> None:
     assert scan_steam.client_item() == []
 

@@ -12,6 +12,7 @@
       "docker:codename-game/bash32",
       "nuget-cache:microsoft.codecoverage",
       "maven-cache:org.json:json",
+      "maven-cache:com.google.crypto.tink:tink",
       "aur-build:osu",
       "nuget-cache:ppy.osu.game.resources",
       "desktop:Illustrator CC 2021",
@@ -198,6 +199,7 @@
       "maven-cache:com.google.android.gms:play-services-basement": "Same caller as play-services-base (firebase-messaging in ksiegowosc); gone with the WorkManager poll: good fit, done",
       "maven-cache:com.google.android.gms:play-services-tasks": "Task API under firebase-messaging only; gone with the WorkManager poll: good fit, done",
       "nuget-cache:microsoft.codecoverage": "Closed coverage engine fetched only by the AUR opentabletdriver restore of its never-published test project; leaving that project out of the restore drops it: drop-in, S (the PKGBUILD change must survive AUR updates)",
+      "maven-cache:com.google.crypto.tink:tink": "Free itself (Apache-2.0); only its old org.json dependency is not, and forcing the Public Domain org.json fixes it: drop-in, S",
       "maven-cache:org.json:json": "Same artifact, Public Domain since 20230227; only build classpaths pull the old JSON-License versions, and one Gradle init script already forces 20260814: drop-in, S"
     }
   }
