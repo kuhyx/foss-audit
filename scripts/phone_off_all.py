@@ -15,6 +15,7 @@ import getpass
 import json
 import os
 import re
+import signal
 import subprocess
 import sys
 import time
@@ -24,9 +25,9 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 
 from scripts import phone_off  # noqa: E402
-from scripts.phone_adb import NoAnswerError, Phone, always_visible  # noqa: E402
+from scripts.phone_adb import NoAnswerError, Phone, always_visible, until  # noqa: E402
 from scripts.phone_off import say  # noqa: E402
-from scripts.phone_proofs import CLOCK, GOOGLE, KEYS, PROOFS, free_assistant, until  # noqa: E402
+from scripts.phone_proofs import CLOCK, GOOGLE, KEYS, PROOFS, free_assistant  # noqa: E402
 
 SERIAL = "23181JEGR08034"
 FOCUS = Path.home() / "src/phone-focus-mode"
@@ -143,7 +144,7 @@ def one(phone: Phone, app: dict[str, str], agreed: set[str]) -> str:
         return ""
     if off:
         return f"{app['name']} could not be switched on again"
-    return ", ".join(phone_off.ill(phone))
+    return "" if phone.fine else ", ".join(phone_off.ill(phone))
 
 
 def work(phone: Phone, serial: str, apps: list[dict[str, str]], agreed: set[str]) -> int:
@@ -175,7 +176,9 @@ def work(phone: Phone, serial: str, apps: list[dict[str, str]], agreed: set[str]
 def run(phone: Phone, serial: str, apps: list[dict[str, str]]) -> int:
     on, stay = phone.packages("-e"), phone.sh("settings get global stay_on_while_plugged_in")
     agreed = questions(phone, [app for app in apps if app["package"] in on])
-    say("That was all. The rest runs by itself, about 2 minutes for each app.")
+    say("That was all. The rest runs by itself, about 1 minute for each app.")
+    for end in (signal.SIGHUP, signal.SIGTERM):  # a closed window still gets to the "finally"
+        signal.signal(end, lambda *_: sys.exit(1))
     phone.sh("svc power stayon true")  # a dark screen locks itself, and then no tap works
     try:
         return work(phone, serial, apps, agreed)

@@ -42,6 +42,7 @@ It asks you all it needs first, and then you can walk off.
 - It types the code once per start, so it can not lock you out.
 - A `SIM` card that asks for its `PIN` makes it wait for you.
 - It makes kuhy's clock ring, so you need not check that.
+- It lets the Fossify app read the names of your friends.
 - It makes HeliBoard the keyboard and looks if the keys show up.
 - It takes the assistant job from Google when you say `y` to that.
 - A phone that still fails a check makes the tool stop.
@@ -106,7 +107,7 @@ kuhy's phone took no part in the tests on 2026-12-24.
 - The `uad_lists.json` list of the `UAD-ng` tool gives no app here its worst mark.
   It does not know `Now Playing`.
 - `pm enable` brought back the phone with its top bar and settings off.
-- One app takes 2 minutes with its restart.
+- One app takes 65 seconds with its restart.
 - `adb` can lose a command when a program on the PC stops its server.
   So the tool sends it again when it gets no end mark.
 - The Google calendar app gets your dates for the other apps.

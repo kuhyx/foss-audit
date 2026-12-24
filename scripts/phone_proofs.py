@@ -6,6 +6,7 @@ import re
 import time
 from typing import TYPE_CHECKING
 
+from scripts.phone_adb import until
 from scripts.phone_off import say
 
 if TYPE_CHECKING:
@@ -14,6 +15,7 @@ if TYPE_CHECKING:
     from scripts.phone_adb import Phone
 
 KEYS, CLOCK, CALENDAR = "helium314.keyboard", "com.kuhy.clock", "com.kuhy.google_calendar_client"
+PEOPLE = "org.fossify.contacts"
 GOOGLE = "com.google.android.googlequicksearchbox"
 TIMER = (
     f"am start -a android.intent.action.SET_TIMER -p {CLOCK} --ei android.intent.extra.alarm.LENGTH 5"
@@ -34,15 +36,6 @@ def tap(phone: Phone, label: str) -> bool:
             x1, y1, x2, y2 = map(int, re.findall(r"\d+", node.split('bounds="')[1])[:4])
             phone.sh(f"input tap {(x1 + x2) // 2} {(y1 + y2) // 2}")
             return True
-    return False
-
-
-def until(what: Callable[[], bool], seconds: float) -> bool:
-    end = time.monotonic() + seconds
-    while time.monotonic() < end:
-        if what():
-            return True
-        time.sleep(3)
     return False
 
 
@@ -80,12 +73,19 @@ def keyboard_shows(phone: Phone) -> bool:
     return False
 
 
+def contacts_readable(phone: Phone) -> bool:
+    """Fossify Contacts may read and change the contacts; without that it shows an empty list."""
+    if PEOPLE not in phone.packages("-e"):
+        return False
+    for right in ("READ_CONTACTS", "WRITE_CONTACTS"):
+        phone.sh(f"pm grant {PEOPLE} android.permission.{right}")
+    return "READ_CONTACTS: granted=true" in phone.sh(f"dumpsys package {PEOPLE}")
+
+
 PROOFS: dict[str, Callable[[Phone], bool]] = {
     "com.google.android.deskclock": clock_rings,
     "com.google.android.inputmethod.latin": keyboard_shows,
-    "com.google.android.contacts": lambda phone: (
-        "READ_CONTACTS: granted=true" in phone.sh("dumpsys package org.fossify.contacts")
-    ),
+    "com.google.android.contacts": contacts_readable,
     "com.google.android.calendar": lambda phone: CALENDAR in phone.packages("-e"),
 }
 

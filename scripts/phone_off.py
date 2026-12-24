@@ -30,7 +30,6 @@ ROLES = ("DIALER", "SMS", "ASSISTANT", "BROWSER", "HOME", "CALL_SCREENING", "CAL
 SAVE_SECONDS = 20  # Android saves the switched-off state late: a reboot straight away lost it 4 times of 4
 BOOT_SECONDS = 420
 ASK_AGAIN = 60.0
-LOCK_SCREEN_SECONDS = 25  # it comes later than sys.boot_completed
 # What com.android.phone and SystemUI have and none of the 14 apps rehearsed on the emulator has.
 CORE = re.compile(r"flags=\[[^\]]* PERSISTENT |SharedUserSetting\{\S+ android\.")
 VITAL = {
@@ -96,6 +95,7 @@ def ill(phone: Phone) -> list[str]:
     bad += [f"no {name}" for name, intent in VITAL.items() if not phone.answering(intent)]
     if phone.sh("settings get secure default_input_method").split("/")[0] not in phone.keyboards():
         bad.append("no keyboard")
+    phone.fine = not bad
     return bad
 
 
@@ -114,17 +114,16 @@ def restart(phone: Phone) -> bool:
         elif boot and boot != old and done == "1":
             if unlocked == "true":
                 return True
-            if not told:
-                time.sleep(LOCK_SCREEN_SECONDS if phone.code else 0)
-                if not phone.unlock():
-                    say("The phone is up. Unlock it now.")
+            if not told and not phone.unlock():
+                say("The phone is up. Unlock it now.")
             told = True
-        time.sleep(3)
+        time.sleep(1)
     return False
 
 
 def switch_on(phone: Phone, package: str) -> bool:
     """Keeps trying: a phone in a crash loop answers only now and then."""
+    phone.fine = False
     for _ in range(100):
         if "new state: enabled" in phone.now(f"pm enable {package}"):
             return True
@@ -134,12 +133,14 @@ def switch_on(phone: Phone, package: str) -> bool:
 
 def trouble(phone: Phone, package: str) -> list[str]:
     """Switch it off, restart, look: what went wrong."""
+    phone.fine = False
     phone.sh(f"pm disable-user --user 0 {package}")
+    begin = time.monotonic()
     if package not in phone.packages("-d"):
         return ["Android refused to switch it off"]
     if bad := ill(phone):
         return bad
-    time.sleep(SAVE_SECONDS)
+    time.sleep(max(0, SAVE_SECONDS - (time.monotonic() - begin)))
     if not restart(phone):
         return ["the phone did not come back in time"]
     return ill(phone) or ([] if package in phone.packages("-d") else ["it was on again after the restart"])
@@ -172,7 +173,8 @@ def try_off(phone: Phone, app: dict[str, str], owner_agrees: bool) -> int:
         say("It is already off, or not on this phone.")
         return 0
     try:
-        why = blockers(phone, app) + [f"before this app: {bad}" for bad in ill(phone)]
+        why = blockers(phone, app)
+        why += [] if phone.fine else [f"before this app: {bad}" for bad in ill(phone)]
     except NoAnswerError as lost:
         say(f"Nothing was changed: the phone stopped answering at: {lost}", sys.stderr)
         return 2

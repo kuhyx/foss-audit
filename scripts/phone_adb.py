@@ -7,9 +7,24 @@ import re
 import shlex
 import subprocess
 import time
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from collections.abc import Callable
 
 FOCUSER = "com.kuhy.focus_owner"
 END = "phone_off-end"
+STATUS_BAR = "com.android.systemui/.SystemUIService"
+LOCK_SCREEN_SECONDS = 40
+
+
+def until(what: Callable[[], bool], seconds: float, pause: float = 3) -> bool:
+    end = time.monotonic() + seconds
+    while time.monotonic() < end:
+        if what():
+            return True
+        time.sleep(pause)
+    return False
 
 
 class NoAnswerError(Exception):
@@ -21,6 +36,7 @@ class Phone:
 
     code = ""  # what unlocks it, when the owner typed it in
     sims = ""  # how its SIM cards looked while it was unlocked
+    fine = False  # the last look found nothing broken, and no app was switched since
 
     def __init__(self, serial: str | None) -> None:
         self.adb = ["adb", *(["-s", serial] if serial else [])]
@@ -71,17 +87,17 @@ class Phone:
         """
         if not self.code or not self.sims or re.search("PIN|PUK", self.sims):
             return False
-        for _ in range(12):
-            if self.now("getprop gsm.sim.state") == self.sims:
-                break
-            time.sleep(5)
-        else:
+        if not until(lambda: self.now("getprop gsm.sim.state") == self.sims, 60, 1):
             return False
-        self.now("input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard")
-        time.sleep(3)
+        until(self.wants_code, LOCK_SCREEN_SECONDS, 1)
+        time.sleep(1)  # it slides in
         self.secret(f"input text {shlex.quote(self.code.replace(' ', '%s'))}; input keyevent ENTER")
-        time.sleep(12)
-        return self.now("getprop sys.user.0.ce_available") == "true"
+        return until(lambda: self.now("getprop sys.user.0.ce_available") == "true", 20, 1)
+
+    def wants_code(self) -> bool:
+        """Call up the field for the code. The lock screen can come later than sys.boot_completed."""
+        self.now("input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard")
+        return "=true" in self.now(f"dumpsys activity service {STATUS_BAR} | grep mBouncerShowing=")
 
     def packages(self, flag: str = "") -> set[str]:
         return {

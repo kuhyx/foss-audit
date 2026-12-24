@@ -1,11 +1,11 @@
 """scripts/phone_off_all.py: all questions first, then every app, and a stop when the phone suffers."""
 
 import fcntl
-import itertools
 
 import pytest
 
 from scripts import phone_adb, phone_off, phone_off_all
+from scripts.phone_proofs import PEOPLE, contacts_readable
 from tests.test_phone_off import MAPS, FakePhone
 
 TIPS, GOOGLE = "com.google.android.apps.tips", "com.google.android.googlequicksearchbox"
@@ -25,14 +25,25 @@ class Typed(FakePhone):
             return "true"
         return super().sh(command, tries)
 
+    def now(self, command):
+        return "mBouncerShowing=true" if "mBouncerShowing" in command else super().now(command)
+
     def secret(self, command):
         self.secrets.append(command)
         return "Lock credential verified successfully" if "2468" in command else ""
 
 
 @pytest.fixture
-def run(monkeypatch, tmp_path):
-    monkeypatch.setattr(phone_adb.time, "sleep", lambda _: None)
+def clock(monkeypatch):
+    """Time that only passes in a sleep."""
+    now = [0.0]
+    monkeypatch.setattr(phone_adb.time, "monotonic", lambda: now[0])
+    monkeypatch.setattr(phone_adb.time, "sleep", lambda seconds: now.__setitem__(0, now[0] + seconds))
+    return now
+
+
+@pytest.fixture
+def run(monkeypatch, tmp_path, clock):
     monkeypatch.setattr(phone_off_all, "STATE", tmp_path)
     monkeypatch.setattr(phone_off_all, "lease", lambda *_: True)
 
@@ -72,6 +83,13 @@ def test_without_a_backup_no_app_is_touched(run, monkeypatch):
     assert (phone.on, phone.boots) == ({TIPS}, 0)
 
 
+@pytest.mark.parametrize("there", [True, False])
+def test_the_other_contacts_app_gets_the_contacts(there):
+    phone = Typed([PEOPLE] if there else [], about="READ_CONTACTS: granted=true")
+    assert contacts_readable(phone) == there
+    assert any(line.startswith(f"pm grant {PEOPLE}") for line in phone.log) == there
+
+
 @pytest.mark.parametrize(("codes", "ready"), [([75, 75, 0], True), ([75, 48], False)])
 def test_the_focuser_build_waits_for_its_turn(monkeypatch, codes, ready):
     left, looks = iter(codes), iter([False, True])
@@ -93,18 +111,28 @@ def test_only_the_right_code_is_kept(run, code, kept):
     ("before", "after", "typed"),
     [("LOADED", "LOADED", 1), ("LOADED", "PIN_REQUIRED", 0), ("PIN_REQUIRED", "PIN_REQUIRED", 0)],
 )
-def test_the_code_is_never_typed_where_the_sim_card_asks_for_its_pin(monkeypatch, before, after, typed):
-    monkeypatch.setattr(phone_adb.time, "sleep", lambda _: None)
+def test_the_code_is_never_typed_where_the_sim_card_asks_for_its_pin(clock, before, after, typed):
     phone = Typed([], sim=after)
     phone.code, phone.sims = "2468", before
     assert (phone.unlock(), len(phone.secrets)) == (bool(typed), typed)
 
 
-def test_a_restart_types_the_code_once(monkeypatch):
-    clock, tries = itertools.count(0, 30), []
-    monkeypatch.setattr(phone_off.time, "sleep", lambda _: None)
-    monkeypatch.setattr(phone_off.time, "monotonic", lambda: next(clock))
-    phone = Typed([])
+def test_the_code_waits_for_its_field(clock):
+    phone, looks = Typed([]), iter([False, False, True])
+    phone.code, phone.sims, phone.wants_code = "2468", "LOADED", lambda: phone.secrets == [] and next(looks)
+    assert phone.unlock()
+    assert (len(phone.secrets), list(looks)) == (1, [])
+
+
+def test_a_checked_phone_is_not_checked_twice_and_the_save_wait_overlaps(run, clock):
+    phone = Typed([TIPS, MAPS])
+    assert run(phone) == 0
+    looks = sum(line.startswith("pidof") for line in phone.log)
+    assert (looks, clock[0] < 150) == (2 * (1 + 2 * 2), True)  # one before all, two for each app
+
+
+def test_a_restart_types_the_code_once(clock):
+    tries, phone = [], Typed([])
     phone.unlock = lambda: tries.append(1)
     still_locked = lambda command: "" if "svc" in command else "new\n1\nfalse"  # noqa: E731
     phone.now = still_locked
