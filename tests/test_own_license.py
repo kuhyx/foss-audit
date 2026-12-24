@@ -72,6 +72,19 @@ def test_checkout_for_url_and_origin(tmp_path: Path) -> None:
     assert own_license.origin_of(tmp_path / "nothing-tracks-this") is None
 
 
+def test_license_for_url_reads_the_subdirectory_first(tmp_path: Path) -> None:
+    repo = make_repo(tmp_path / "src/utils", remote="https://github.com/kuhyx/utils.git")
+    (repo / "ts_config").mkdir()
+    (repo / "ts_config/LICENSE").write_text("Apache License\nVersion 2.0, January 2004\n")
+    tarball = "https://codeload.github.com/kuhyx/utils/tar.gz/b164bf9"
+    assert own_license.license_for_url(tarball) == "MIT"
+    assert own_license.license_for_url(f"{tarball}#path:/ts_config") == "Apache-2.0"
+    # A path that is gone or leaves the repo falls back to the repo's own license.
+    assert own_license.license_for_url(f"{tarball}#path:/gone") == "MIT"
+    assert own_license.license_for_url(f"{tarball}#path:/../..") == "MIT"
+    assert own_license.license_for_url("https://codeload.github.com/other/utils/tar.gz/1") == ""
+
+
 def test_own_aur_package_reads_checkout_license(tmp_path: Path) -> None:
     make_repo(tmp_path / "src/todo", remote="https://github.com/kuhyx/todo-app.git")
     make_repo(tmp_path / "src/nolic", remote="https://github.com/kuhyx/nolic", license_text=None)

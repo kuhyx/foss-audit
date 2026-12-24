@@ -120,3 +120,39 @@ def test_a_copy_on_disk_beats_a_sparse_checkout(tmp_path: Path, repo: Path) -> N
     copy.parent.mkdir()
     copy.write_text("#!/bin/sh\nedited after install\n")
     assert own_license.origin_of(copy) == live
+
+
+def test_a_live_repo_beats_the_archive(tmp_path: Path, repo: Path) -> None:
+    # hosts-file-monitor.sh moved from the unlicensed archive to an MIT repo; both still track it.
+    archive = make_repo(tmp_path / "src/archive", license_text=None)
+    subprocess.run(["git", "init", "-q", str(archive)], check=True)
+    old = track(archive, "scripts/monitor.sh", "#!/bin/sh\nold\n")
+    live = track(repo, "bin/monitor.sh", "#!/bin/sh\nnew\n")
+    copy = tmp_path / "bin/monitor.sh"
+    copy.parent.mkdir()
+    copy.write_text("#!/bin/sh\nedited after install\n")
+    assert own_license.origin_of(copy) == live
+    # The archive still counts when it is the only one that has the script.
+    live.unlink()
+    subprocess.run(["git", "-C", str(repo), "rm", "-q", "--cached", "bin/monitor.sh"], check=True)
+    own_license.tracked_by_name.cache_clear()
+    assert own_license.origin_of(copy) == old
+
+
+def test_a_binary_is_traced_to_a_compiled_source(tmp_path: Path, repo: Path) -> None:
+    script = track(repo, "a/server.py", "print('dev server')\n")
+    go = track(repo, "b/server.go", "package main\n")
+    dart = track(repo, "bin/server.dart", "void main() {}\n")
+    elf = b"\x7fELF" + b"\0" * 60
+    built = tmp_path / "lib/server"
+    built.parent.mkdir()
+    built.write_bytes(elf)
+    assert own_license.origin_of(built) == go
+    # `dart build cli` puts bin/<name>.dart at <out>/bundle/bin/<name>.
+    bundled = tmp_path / "lib/pf-server/bundle/bin/server"
+    bundled.parent.mkdir(parents=True)
+    bundled.write_bytes(elf)
+    assert own_license.origin_of(bundled) == dart
+    built.write_text("#!/usr/bin/env python\n")
+    assert own_license.origin_of(built) == script
+    assert not own_license._is_elf(tmp_path / "gone")

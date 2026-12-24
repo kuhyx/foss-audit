@@ -40,6 +40,8 @@ PROJECT_DEPTH = 5
 HTTP_CACHE = HOME / ".cache/foss-audit/http"
 FETCH_TIMEOUT_S = 15
 SEVERITY: dict[Verdict, int] = {"foss": 0, "foss-partial": 1, "nonfree": 2}
+# How the reason of a free package with a non-free dependency starts.
+DEPENDS_ON = "depends on non-free "
 # A meta-package's license_from names this many of its dependencies.
 MAX_NAMED = 5
 Judged = tuple[Verdict, str]
@@ -225,6 +227,23 @@ def inherit_from_deps(arts: list[CachedArtifact]) -> None:
                 cv.license, cv.license_from, cv.inherited = _from_deps(art.name, cv, own)
 
 
+def clear_free_deps(items: list[Item]) -> None:
+    """Drop dependencies that turned out free from each `depends on non-free ...` reason (in place).
+
+    The scanners judge a dependency by its own files. A curated verdict can free it later
+    (uglify-js 2.2.5 names no license, its repo does), and then nothing taints its users.
+    """
+    closed = {(i.source, i.name) for i in items if i.verdict == "nonfree"}
+    for item in items:
+        if item.verdict != "foss-partial" or not item.reason.startswith(DEPENDS_ON):
+            continue
+        named = item.reason.removeprefix(DEPENDS_ON).split(", ")
+        left = [d for d in named if (item.source, d) in closed]
+        item.reason = DEPENDS_ON + ", ".join(left) if left else ""
+        if not left:
+            item.verdict = "foss"
+
+
 def to_items(
     source: Source,
     artifacts: Iterable[CachedArtifact],
@@ -246,5 +265,5 @@ def to_items(
         bad = sorted(d for d in newest.deps if d in nonfree and d != art.name)
         if item.verdict == "foss" and bad:
             item.verdict = "foss-partial"
-            item.reason = "depends on non-free " + ", ".join(bad)
+            item.reason = DEPENDS_ON + ", ".join(bad)
     return list(items.values())

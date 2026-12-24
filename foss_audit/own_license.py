@@ -23,6 +23,8 @@ HOME = Path.home()
 # Where kuhy's checkouts live; ~/.claude is itself a kuhyx repo.
 REPO_ROOTS = (HOME / "src",)
 EXTRA_REPOS = (HOME / ".claude",)
+# Old repos kept for their history: a live repo's copy of a script beats the one in here.
+ARCHIVES = ("archive", "archive-private")
 OWN_MARKER = "github.com/kuhyx/"
 REPO_SLUG = re.compile(r"github\.com[/:]kuhyx/([\w.-]+?)(?:\.git)?(?=[/#?\s]|$)", re.MULTILINE)
 # Content-hash tracing only hashes tracked files in this size window: tiny
@@ -30,6 +32,7 @@ REPO_SLUG = re.compile(r"github\.com[/:]kuhyx/([\w.-]+?)(?:\.git)?(?=[/#?\s]|$)"
 MIN_HASHED_BYTES = 64
 MAX_HASHED_BYTES = 1 << 20
 SOURCE_EXT = re.compile(r"\.(sh|bash|py|dart|go|rs|c|cc|cpp|js|ts)$")
+COMPILED_EXT = re.compile(r"\.(dart|go|rs|c|cc|cpp)$")
 LICENSE_FILE = re.compile(r"(?i)^(licen[cs]e|copying)([.-].*)?$")
 # Distinctive phrase of each common license text. The phrase that appears
 # EARLIEST wins: a file's own license comes first, the licenses of bundled parts
@@ -161,6 +164,19 @@ def checkout_for_url(url: str) -> Path | None:
     return None
 
 
+def license_for_url(url: str) -> str:
+    """The license of a github.com/kuhyx/<repo> tarball, from its local checkout; "" for any other URL.
+
+    pnpm pins a package in a subdirectory as `...tar.gz/<sha>#path:kuhy_credit/web`.
+    """
+    repo = checkout_for_url(url)
+    if repo is None:
+        return ""
+    sub = (repo / url.partition("#path:")[2].strip("/")).resolve()
+    inside = sub.is_dir() and sub.is_relative_to(repo.resolve())
+    return declared_license(sub if inside else repo, repo)
+
+
 def script_key(name: str) -> str:
     """Install names drop the extension and swap _ for - (keepass_consolidate.sh
     is installed as keepass-consolidate; book_guard_desktop is compiled from
@@ -243,6 +259,30 @@ def _copy_of(script: Path, size: int, want: str) -> Path | None:
     return next((c for c in tracked_by_size().get(size, ()) if _digest(c) == want), None)
 
 
+def _archived(path: Path) -> bool:
+    return any(path.is_relative_to(root / name) for root in REPO_ROOTS for name in ARCHIVES)
+
+
+def _is_elf(path: Path) -> bool:
+    try:
+        with path.open("rb") as fh:
+            return fh.read(4) == b"\x7fELF"
+    except OSError:
+        return False
+
+
+def _unlikely_source(built: Path, source: Path) -> int:
+    """How badly a source file fits a compiled binary: 0 for the exact match, 2 for a script.
+
+    `dart build cli` turns bin/<name>.dart into <out>/bundle/bin/<name>, so that layout
+    names the source: personal-finance's pf-server links to a program called just "server",
+    built from bin/server.dart and not from another repo's server.go or server.py.
+    """
+    if built.parts[-3:-1] == ("bundle", "bin") and source.parts[-2:] == ("bin", f"{built.name}.dart"):
+        return 0
+    return 1 if COMPILED_EXT.search(source.name) else 2
+
+
 def origin_of(script: Path) -> Path | None:
     """The tracked repo file a loose script was copied (or a binary built) from.
 
@@ -253,8 +293,14 @@ def origin_of(script: Path) -> Path | None:
     # A copy in the work tree first: ~/src/archive is a sparse checkout whose
     # tracked diskmap/main.go is not on disk, so its LICENSE cannot be read either,
     # while the live ~/src/diskmap/main.go sits next to its LICENSE.
+    # A live repo before the archive: system-maintenance/bin/hosts-file-monitor.sh (MIT) is
+    # what gets installed, archive/scripts/... is the unlicensed copy it was moved from.
+    elf = _is_elf(script)
     candidates = tuple(
-        sorted(tracked_by_name().get(script_key(script.name), ()), key=lambda c: not c.exists())
+        sorted(
+            tracked_by_name().get(script_key(script.name), ()),
+            key=lambda c: (not c.exists(), _unlikely_source(script, c) if elf else 0, _archived(c)),
+        )
     )
     size = _size(script)
     sized = [c for c in candidates if _size(c) == size]

@@ -5,6 +5,8 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
+from conftest import make_repo
+
 from foss_audit.scan_project_deps_locks import (
     Declared,
     declared_in,
@@ -206,3 +208,30 @@ def test_declared_in_dispatch_and_unreadable(tmp_path: Path) -> None:
     assert len(declared_in(pnpm)) == 2
     assert declared_in(npm) == []
     assert declared_in(tmp_path / "requirements.txt") == []
+
+
+def test_pnpm_tarball_key_takes_its_version_line_and_kuhys_license(tmp_path: Path) -> None:
+    make_repo(tmp_path / "src/utils", remote="https://github.com/kuhyx/utils.git")
+    own = "'@kuhyx/ts-config@https://codeload.github.com/kuhyx/utils/tar.gz/b164#path:/ts_config"
+    lock = f"""lockfileVersion: '9.0'
+packages:
+  {own}':
+    resolution: {{path: /ts_config, tarball: https://codeload.github.com/kuhyx/utils/tar.gz/b164}}
+    version: 0.1.3
+    engines: {{node: '>=24'}}
+  left-pad@https://codeload.github.com/other/left-pad/tar.gz/1:
+    resolution: {{tarball: https://codeload.github.com/other/left-pad/tar.gz/1}}
+    version: 1.3.0
+  zod@4.1.0:
+    resolution: {{integrity: sha512-x}}
+snapshots:
+  {own}(eslint@10.16.0)':
+    dependencies:
+      zod: 4.1.0
+  zod@4.1.0: {{}}
+"""
+    assert pnpm_lock(lock) == [
+        Declared("npm", "@kuhyx/ts-config", "0.1.3", "MIT"),
+        Declared("npm", "left-pad", "1.3.0", ""),
+        Declared("npm", "zod", "4.1.0"),
+    ]

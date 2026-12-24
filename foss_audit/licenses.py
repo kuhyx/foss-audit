@@ -37,7 +37,11 @@ FREE_PAT = re.compile(
     r"|Unicode|icu|glew|lib32-glew|GC|docbook|Ispell|SCOWL|soxr|qhull|pooch|libmng|libavif"
     r"|libcdr|JasPer|Info-ZIP|leancrypto|Less|LGPL-exception|GPL-|zlib|OFL|AOMPL|Google-Patent"
     r"|PathScale|cfitsio|XSD2|RNG2|Batch|OCB1|MPICH|Adobe-Display-PostScript|DEC-3-Clause"
-    r"|HPND|xkeyboard-config|Arev-Fonts|ICS|LLVM-exception|TOST-1\.0)|EDL-?(v?1\.0)?$)",
+    r"|HPND|xkeyboard-config|Arev-Fonts|ICS|LLVM-exception|TOST-1\.0|KDE-Accepted-L?GPL|UltraPermissive$)"
+    # Arch's ruby gems say "RUBY" (Ruby License, always next to BSD-2-Clause); libqtxdg names Qt's
+    # LGPL exception (an extra permission); Spencer-94 is Henry Spencer's permissive regex licence;
+    # Interbase-1.0 is MPL-1.1 with the names changed (Firebird, in Debian main).
+    r"|EDL-?(v?1\.0)?$|RUBY$|Qt-LGPL-exception|Spencer-94$|Interbase-1\.0$)",
 )
 OPERATORS = frozenset({"OR", "AND", "WITH"})
 # Free-form words packagers put in the field ("GPL3 or any later version",
@@ -63,7 +67,11 @@ FREE_TEXT = re.compile(
     # Eclipse Distribution License 1.0 (Jakarta Activation/JAXB poms say "EDL 1.0"):
     # eclipse.org/org/documents/edl-v10.php gives its SPDX id as BSD-3-Clause,
     # OSI-approved "by means of the New BSD License".
-    r"|EDL)\b"
+    r"|EDL"
+    # conda's SPDX ids: curl (MIT/X style), blessing (SQLite, public domain), OLDAP-2.8 (OpenLDAP,
+    # OSI-approved), bzip2-1.0.8 (same BSD-style text as 1.0.6). SIP: riverbank's PSF-like licence.
+    r"|OLDAP-2\.8|bzip2-1\.0\.8)\b"
+    r"|^(?:curl|blessing|SIP)$"
     r"|License agreement for matplotlib|SciPy Develope",
     re.IGNORECASE,
 )

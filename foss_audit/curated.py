@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import Any
 
 from foss_audit import curated_files
+from foss_audit.cache_common import clear_free_deps
 from foss_audit.model import NEEDS_ALTERNATIVE, Alternative, Item
 
 CURATED_PATH = curated_files.CURATED_DIR
@@ -125,7 +126,10 @@ def apply(items: list[Item], curated: Curated) -> list[Item]:
     for item in items:
         hit = curated.verdict_for(item.name)
         # Never let a curated glob override kuhy's own code: its verdict comes
-        # from his LICENSE files.
+        # from his LICENSE files. A loose script no repo of his tracks is only
+        # guessed to be his: a curated entry knows better (/usr/local/bin/yt-dlp).
+        if hit and item.own and item.loose and not item.license.strip():
+            item.own = False
         if hit and not item.own:
             item.verdict, item.reason = hit[0], hit[1]
             # An optional third string names a license the files do not
@@ -134,6 +138,8 @@ def apply(items: list[Item], curated: Curated) -> list[Item]:
                 item.license = f"{item.license} {hit[2]}".strip()
             if isinstance(hit[-1], dict):
                 fill_gaps(item, hit[-1])
+    clear_free_deps(items)
+    for item in items:
         if item.own or item.verdict not in NEEDS_ALTERNATIVE:
             continue
         entries[item.id], alt = curated.alternative_entry(item)

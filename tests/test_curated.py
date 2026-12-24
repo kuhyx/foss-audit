@@ -167,3 +167,27 @@ def test_real_file_steam_tools_carry_the_native_proton_proofs() -> None:
     assert steamcmd is not None and "not needed" in steamcmd["effortReason"]
     steam = real.verdict_for("steam")
     assert steam is not None and "VAC" in steam[1]
+
+
+def test_curated_entry_beats_the_guess_that_a_loose_script_is_kuhys() -> None:
+    curated = Curated(verdicts={"yt-dlp": ["foss", "The Unlicense", "Unlicense"]}, alternatives={})
+    guess = Item(name="yt-dlp", source="unowned", verdict="nonfree", own=True, loose=True)
+    traced = Item(name="yt-dlp", source="local-bin", verdict="foss", license="MIT", own=True, loose=True)
+    apply([guess, traced], curated)
+    assert (guess.verdict, guess.license, guess.own) == ("foss", "Unlicense", False)
+    assert (traced.license, traced.own) == ("MIT", True)
+
+
+def test_a_dependency_freed_by_a_curated_verdict_frees_its_users() -> None:
+    curated = Curated(verdicts={"uglify-js": ["foss", "BSD-2-Clause"]}, alternatives={})
+
+    def item(name: str, verdict: str, reason: str = "", source: str = "npm-cache") -> Item:
+        return Item(name=name, source=source, verdict=verdict, license="MIT", reason=reason)
+
+    jade = item("jade", "foss-partial", "depends on non-free uglify-js")
+    both = item("both", "foss-partial", "depends on non-free buffers, uglify-js")
+    other = item("7zip", "foss-partial", "the RAR decoder is not free")
+    apply([item("uglify-js", "nonfree"), item("buffers", "nonfree"), jade, both, other], curated)
+    assert (jade.verdict, jade.reason) == ("foss", "")
+    assert (both.verdict, both.reason) == ("foss-partial", "depends on non-free buffers")
+    assert (other.verdict, other.reason) == ("foss-partial", "the RAR decoder is not free")

@@ -1,0 +1,142 @@
+{
+  "verdicts": {
+    "jre8-openjdk*": [
+      "foss",
+      "OpenJDK 8: GPL-2.0 with the Classpath exception (/usr/share/licenses/jre8-openjdk/LICENSE); 'LicenseRef-Java' is only Arch's label (checked 2026-12-24)",
+      "GPL-2.0-only WITH Classpath-exception-2.0"
+    ],
+    "libdmtx": [
+      "foss",
+      "Two-clause BSD text in /usr/share/licenses/libdmtx/LICENSE; Arch only labels it LicenseRef-libdmtx (checked 2026-12-24)",
+      "BSD-2-Clause"
+    ],
+    "libva-utils": [
+      "foss",
+      "MIT text in /usr/share/licenses/libva-utils/COPYING; Arch only says 'custom' (checked 2026-12-24)",
+      "MIT"
+    ],
+    "xorg-xdriinfo": [
+      "foss",
+      "MIT/X11 text in /usr/share/licenses/xorg-xdriinfo/COPYING; Arch only says 'custom' (checked 2026-12-24)",
+      "MIT"
+    ],
+    "xorg-xgamma": [
+      "foss",
+      "MIT/X11 text in /usr/share/licenses/xorg-xgamma/COPYING; Arch only says 'custom' (checked 2026-12-24)",
+      "MIT"
+    ],
+    "ttf-hack": [
+      "foss",
+      "MIT for Hack, Bitstream Vera License for the glyphs it grew from (/usr/share/licenses/ttf-hack/LICENSE); both free font licences (checked 2026-12-24)",
+      "MIT AND Bitstream-Vera"
+    ],
+    "hplip": [
+      "foss",
+      "COPYING gives GPL-2.0, MIT and BSD parts, and the package has no libImageProcessor blob. The closed plugin is another package, hplip-plugin (checked 2026-12-24)"
+    ],
+    "electron32-bin*": [
+      "foss",
+      "Electron is MIT, Chromium's notices are in LICENSES.chromium.html (/usr/share/licenses/electron32-bin); the build is upstream's own release (checked 2026-12-24)"
+    ],
+    "npm": [
+      "foss",
+      "Artistic-2.0: package.json and LICENSE of github.com/npm/cli ('Licensed on the terms of The Artistic License 2.0') (checked 2026-12-24)",
+      {
+        "homepage": "https://github.com/npm/cli"
+      }
+    ],
+    "npx": [
+      "foss",
+      "Part of npm (npm/bin/npx-cli.js), Artistic-2.0: LICENSE of github.com/npm/cli (checked 2026-12-24)",
+      {
+        "homepage": "https://github.com/npm/cli"
+      }
+    ],
+    "yt-dlp": [
+      "foss",
+      "The Unlicense: LICENSE of github.com/yt-dlp/yt-dlp (checked 2026-12-24)",
+      {
+        "homepage": "https://github.com/yt-dlp/yt-dlp",
+        "license": "Unlicense"
+      }
+    ],
+    "betterdiscordctl": [
+      "foss",
+      "MIT: LICENSE.md of github.com/bb010g/betterdiscordctl. It only patches BetterDiscord into Discord, which is closed (checked 2026-12-24)",
+      "MIT",
+      {
+        "homepage": "https://github.com/bb010g/betterdiscordctl"
+      }
+    ],
+    "BetterDiscord-Linux.AppImage": [
+      "foss",
+      "BetterDiscord's installer, MIT: LICENSE of github.com/BetterDiscord/Installer. It is only useful with Discord, which is closed (checked 2026-12-24)",
+      "MIT",
+      {
+        "homepage": "https://github.com/BetterDiscord/Installer"
+      }
+    ],
+    "gamemode-git": [
+      "foss",
+      "BSD-3-Clause: LICENSE.txt of github.com/FeralInteractive/gamemode; the PKGBUILD spells it 'BSD 3-Clause License (Revised)' (checked 2026-12-24)",
+      {
+        "homepage": "https://github.com/FeralInteractive/gamemode"
+      }
+    ],
+    "DBeaver": [
+      "foss",
+      "DBeaver Community, Apache-2.0: LICENSE.md of github.com/dbeaver/dbeaver. The launcher is dead: its program is gone from ~/dbeaver (checked 2026-12-24)",
+      "Apache-2.0",
+      {
+        "homepage": "https://github.com/dbeaver/dbeaver"
+      }
+    ],
+    "Qt Creator": [
+      "foss",
+      "GPL-3.0 with The Qt Company's exception: LICENSES/LICENSE.GPL3-EXCEPT of github.com/qt-creator/qt-creator. The launcher is dead: its program is gone from ~/Qt (checked 2026-12-24)",
+      "GPL-3.0-only WITH Qt-GPL-exception-1.0",
+      {
+        "homepage": "https://github.com/qt-creator/qt-creator"
+      }
+    ],
+    "hidsharpcore": [
+      "foss",
+      "Apache-2.0: LICENSE of github.com/OpenTabletDriver/HIDSharpCore; the nuspec names no licence (checked 2026-12-24)",
+      "Apache-2.0",
+      {
+        "homepage": "https://github.com/OpenTabletDriver/HIDSharpCore"
+      }
+    ],
+    "org.tensorflow:tensorflow-lite-metadata": [
+      "foss",
+      "Apache-2.0: LICENSE of github.com/tensorflow/tflite-support, which builds it; the pom names no licence (checked 2026-12-24)",
+      "Apache-2.0",
+      {
+        "homepage": "https://github.com/tensorflow/tflite-support"
+      }
+    ],
+    "spawn-command": [
+      "foss",
+      "MIT text in LICENSE of github.com/mmalecki/spawn-command; package.json names no licence (checked 2026-12-24)",
+      "MIT",
+      {
+        "homepage": "https://github.com/mmalecki/spawn-command"
+      }
+    ],
+    "uglify-js": [
+      "foss",
+      "BSD-2-Clause: LICENSE of github.com/mishoo/UglifyJS. Only the old 2.2.5 tarball leaves the licence out of package.json (checked 2026-12-24)",
+      {
+        "homepage": "https://github.com/mishoo/UglifyJS"
+      }
+    ],
+    "node-bignumber": [
+      "foss",
+      "Tom Wu's jsbn licence (MIT text): LICENSE of github.com/JoeDoyle23/node-bignumber; package.json names no licence (checked 2026-12-24)",
+      "MIT",
+      {
+        "homepage": "https://github.com/JoeDoyle23/node-bignumber"
+      }
+    ]
+  }
+}

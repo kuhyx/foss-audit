@@ -19,6 +19,7 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
+from foss_audit.own_license import license_for_url
 from foss_audit.scan_cache_pip_meta import norm
 
 PYPI, NPM, CARGO = "pypi", "npm", "cargo"
@@ -27,6 +28,9 @@ REQUIREMENTS = re.compile(r"^requirements.*\.txt$")
 PIN = re.compile(r"^\s*([A-Za-z0-9][A-Za-z0-9._-]*)\s*(?:\[[^\]]*\])?\s*===?\s*([^\s;#,]+)")
 # `  'name@1.0.0(peer@2)':`, `  /name@1.0.0:` or `  "@scope/name@1.0.0":` under `packages:`.
 PNPM_KEY = re.compile(r"""^  ['"]?/?((?:@[^/@\s'"]+/)?[^@\s'"/(]+)@([^\s'"(:]+)""")
+PNPM_VERSION = re.compile(r"""^    version: ['"]?([^\s'"]+)""")
+# The same key for a tarball: `  '@kuhyx/ts-config@https://codeload.github.com/...#path:/ts_config(peer@2)':`.
+PNPM_URL_KEY = re.compile(r"""^  ['"]?/?((?:@[^/@\s'"]+/)?[^@\s'"/(]+)@(https?://[^\s'"()]+)""")
 PLATFORM = ("os", "cpu", "libc")
 # A PEP 508 marker that only holds on another OS.
 OTHER_OS = re.compile(r"""(sys_platform|platform_system|os_name)\s*==\s*['"](?!linux|Linux|posix)""")
@@ -156,18 +160,27 @@ def pnpm_lock(text: str) -> list[Declared]:
     """`packages:` keys of the last YAML document, minus platform-only and optional ones.
 
     A key's indented block is checked for `os:`/`cpu:`/`libc:` (in `packages:`)
-    and `optional: true` (in `snapshots:`)."""
+    and `optional: true` (in `snapshots:`). A tarball key holds a URL, not a version:
+    its `version:` line has it, and kuhy's own tarballs get the license of their checkout."""
     lines = text.splitlines()
     starts = [i for i, line in enumerate(lines) if line.rstrip() == "---"]
     lines = lines[starts[-1] + 1 :] if starts else lines
     found: dict[Declared, bool] = {}
     section = ""
     current: Declared | None = None
+    tarball: tuple[str, str] | None = None
     for line in lines:
         if line and not line[0].isspace():
             section, current = line.strip(), None
+        elif section in ("packages:", "snapshots:") and (m := PNPM_URL_KEY.match(line)):
+            # Counted once its version is read below; its snapshot repeats it without one.
+            current, tarball = None, (m[1], m[2]) if section == "packages:" else None
+        elif tarball is not None and (v := PNPM_VERSION.match(line)):
+            current = Declared(NPM, tarball[0], v[1], license_for_url(tarball[1]))
+            found.setdefault(current, True)
+            tarball = None
         elif section in ("packages:", "snapshots:") and (m := PNPM_KEY.match(line)):
-            current = Declared(NPM, m[1], m[2])
+            current, tarball = Declared(NPM, m[1], m[2]), None
             found.setdefault(current, section == "packages:")
         elif current is not None and line.startswith("    "):
             key, _, value = line.strip().partition(":")

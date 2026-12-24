@@ -34,6 +34,14 @@ from foss_audit.licenses import classify_spdx, classify_text, tokens
         # Arch spells The Unlicense in caps; npm's "UNLICENSED" means no licence at all.
         ("kernel-modules-hook", "UNLICENSE", "foss"),
         ("npm-style", "UNLICENSED", "nonfree"),
+        ("ruby-csv", "BSD-2-Clause OR RUBY", "foss"),
+        ("ruby-only", "RUBY", "foss"),
+        ("union", "LicenseRef-KDE-Accepted-LGPL", "foss"),
+        ("libqtxdg", "LGPL-2.1-only WITH Qt-LGPL-exception-1.1", "foss"),
+        ("man-pages", "Spencer-94 AND LicenseRef-UltraPermissive", "foss"),
+        ("libfbclient", "Interbase-1.0", "foss"),
+        # Only the exact names: a longer one is another licence.
+        ("not-ruby", "RUBYMINE", "nonfree"),
     ],
 )
 def test_classify_spdx(name: str, expr: str, verdict: str) -> None:
@@ -69,6 +77,14 @@ def test_tokens_drop_operators_and_filler() -> None:
         ("UNKNOWN", "nonfree"),
         ("None", "nonfree"),
         ("Some bespoke text", "nonfree"),
+        ("curl", "foss"),
+        ("blessing", "foss"),
+        ("SIP", "foss"),
+        ("OLDAP-2.8", "foss"),
+        ("bzip2-1.0.8", "foss"),
+        # A word in a sentence is not the licence of that name.
+        ("Download it with curl", "nonfree"),
+        ("A SIP phone, terms on request", "nonfree"),
         ("SIL Open Font License, Version 1.1", "foss"),
         ("icons licensed under CC BY 4.0", "foss"),
         ("art licensed under CC BY-NC 4.0, all rights reserved", "nonfree"),

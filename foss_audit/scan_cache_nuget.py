@@ -37,6 +37,9 @@ KNOWN_URLS = {
     # SkiaSharp / HarfBuzzSharp: github.com/mono/SkiaSharp/blob/master/LICENSE.md.
     "go.microsoft.com/fwlink/?linkid=868514": "MIT",
     "github.com/dotnet/corefx/blob/master/license.txt": "MIT",
+    # Mono.Posix.NETStandard: redirects to github.com/mono/mono/blob/main/LICENSE, "the runtime
+    # and its class libraries are licensed under the terms of the MIT license".
+    "go.microsoft.com/fwlink/?linkid=869050": "MIT",
     # The page is now a JS shell; the text it serves is The Bouncy Castle License (MIT).
     "bouncycastle.org/csharp/licence.html": "MIT",
 }
