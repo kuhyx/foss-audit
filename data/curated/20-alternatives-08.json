@@ -154,7 +154,7 @@
     },
     "android-sdk": {
       "names": [
-        "foss-android-sdk: scripts/foss_android_sdk.sh + foss_android_ndk.sh (fit good, effort M; Robolectric android-all platforms 34-37 + OpenJDK java.*, lzhiyong build-tools 36.0.0, Arch cmake/adb, NDK 28.2 = Arch clang + AOSP bionic sysroot + LLVM libc++/compiler-rt for arm64-v8a, armeabi-v7a, x86_64, x86 (no riscv64); apksigner built from AOSP apksig; android-all has hidden APIs; verified: todo release APK on a Pixel 6a, and on the laptop 2026-12-24 foss-audit (API 36) and todo (API 37, native jni) release APKs built with Google's SDK hidden, and both start on the Pixel 6a, Android 17)",
+        "foss-android-sdk: scripts/foss_android_sdk.sh + foss_android_ndk.sh (fit good, effort M; Robolectric android-all platforms 34-37 + OpenJDK java.*, lzhiyong build-tools 36.0.0, Arch cmake/adb, NDK 28.2 = Arch clang + AOSP bionic sysroot + LLVM libc++/compiler-rt for arm64-v8a, armeabi-v7a, x86_64, x86 (no riscv64); apksigner built from AOSP apksig; android-all has hidden APIs; verified: todo release APK on a Pixel 6a, and on the laptop 2026-12-24 foss-audit (API 36) and todo (API 37, native jni) release APKs built with Google's SDK hidden, and both start on the Pixel 6a, Android 17; installed 2026-12-24 in ~/sdk/foss-android-sdk, both apps built again from there)",
         "lzhiyong/android-sdk-tools: AOSP-built aapt2/aapt/zipalign/aidl/dexdump (Apache-2.0; fit partial, effort L; via android.aapt2FromMavenOverride, latest 37.0.0 of 2026-12-01; platforms/NDK still Google's)",
         "AOSP source build, m sdk sdk_repo (Apache-2.0; fit good, effort XL; ~400 GB checkout and hours per release)",
         "Debian android-sdk-meta rebuilds (Apache-2.0; fit none, effort L; frozen at platform 23 / build-tools 29, Flutter needs compileSdk 35+)",
@@ -170,7 +170,7 @@
       ],
       "fit": "good",
       "effort": "M",
-      "effortReason": "About an hour of downloads and compiling per PC, 1 GB on disk: platforms 34-37 and all four NDK ABIs, because the jni plugin compiles every ABI even in an arm64-only build; each new API level is a manual step; no emulator",
+      "effortReason": "About an hour of downloads and compiling on the first PC, 1 GB on disk (foss_android_ndk.sh copy-from takes a finished NDK over in seconds): platforms 34-37 and all four NDK ABIs, because the jni plugin compiles every ABI even in an arm64-only build; each new API level is a manual step; no emulator",
       "lockIn": "Play Store targetSdk rules track Google's SDK releases; F-Droid's AGPL sdkmanager only fetches the same Google binaries"
     },
     "com.google.android.gms:play-services-measurement*": {

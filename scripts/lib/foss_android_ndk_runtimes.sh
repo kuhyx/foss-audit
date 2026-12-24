@@ -8,6 +8,12 @@
 # Expects from the caller: CACHE, LLVM_SRC, RESOURCE_DIR, SYSROOT, NDK_ABI,
 # TRIPLE, TARGET, PROCESSOR, RT_ARCH, API_MIN, API_MAX and a `die` function.
 
+# The release's sigstore attestation proves the tarball came from llvm's CI.
+llvm_attested() {
+	[[ -s $1 && -s ${1}.jsonl ]] &&
+		gh attestation verify "$1" --bundle "${1}.jsonl" --repo llvm/llvm-project >/dev/null
+}
+
 runtime_failed() {
 	grep -B2 -A6 -m3 -E 'FAILED|error:|CMake Error' "${1}.log" >&2 || tail -20 "${1}.log" >&2
 	die "runtime build failed; full log: ${1}.log"

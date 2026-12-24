@@ -7,6 +7,7 @@
 #
 #   foss_android_ndk.sh fetch | unpack-llvm | sysroot | builtins | unwind | toolchain
 #     | libcxx-configure | libcxx-build <part> <parts> | libcxx-install
+#   foss_android_ndk.sh copy-from <sdk>     take the NDK a trial SDK already has
 #
 # Each phase stays under a minute; run them in that order. NDK_ABI picks the
 # ABI (arm64-v8a, armeabi-v7a, x86_64, x86); fetch, unpack-llvm and toolchain
@@ -90,11 +91,12 @@ cmd_fetch() {
 	aosp_dir platform/ndk "$NDK_REF" meta ndk/meta
 	local tarball="llvm-project-${LLVM_VER}.src.tar.xz"
 	local release="https://github.com/llvm/llvm-project/releases/download/llvmorg-${LLVM_VER}"
-	curl -fsSL -o "${CACHE}/${tarball}" "${release}/${tarball}"
-	# The release's sigstore attestation proves the tarball came from llvm's CI.
-	curl -fsSL -o "${CACHE}/${tarball}.jsonl" "${release}/${tarball}.jsonl"
-	gh attestation verify "${CACHE}/${tarball}" --bundle "${CACHE}/${tarball}.jsonl" \
-		--repo llvm/llvm-project >/dev/null || die "attestation check failed for $tarball"
+	# A cached tarball that still verifies saves the 170 MB download.
+	if ! llvm_attested "${CACHE}/${tarball}" 2>/dev/null; then
+		curl -fsSL -o "${CACHE}/${tarball}" "${release}/${tarball}"
+		curl -fsSL -o "${CACHE}/${tarball}.jsonl" "${release}/${tarball}.jsonl"
+		llvm_attested "${CACHE}/${tarball}" || die "attestation check failed for $tarball"
+	fi
 	printf 'AOSP %s (bionic, logging, libnativehelper, soong)\nAOSP platform/ndk %s\nllvm-project %s\n' \
 		"$AOSP_REF" "$NDK_REF" "$LLVM_VER" >"${SRC}/SOURCES"
 }
@@ -185,11 +187,31 @@ cmd_sysroot() {
 
 # clang wrappers, not symlinks: clang derives its resource dir from the real
 # binary's path and would never look in this NDK for the Android runtimes.
+# They find the NDK from their own path, so the folder can be copied or moved.
 write_wrapper() {
 	local name="$1" target="$2"
-	printf '#!/bin/sh\n# FOSS NDK: system %s with this NDK'"'"'s resource dir, sysroot and lld.\nexec %s -resource-dir "%s" --sysroot="%s" -fuse-ld=lld -Wno-unused-command-line-argument "$@"\n' \
-		"$target" "$target" "$RESOURCE_DIR" "$SYSROOT" >"${TC}/bin/${name}"
+	cat >"${TC}/bin/${name}" <<-EOF
+		#!/bin/sh
+		# FOSS NDK: system ${target} with this NDK's resource dir, sysroot and lld.
+		root="\$(CDPATH='' cd "\${0%/*}/.." && pwd)"
+		exec ${target} -resource-dir "\${root}/lib/clang/${LLVM_MAJOR}" --sysroot="\${root}/sysroot" -fuse-ld=lld -Wno-unused-command-line-argument "\$@"
+	EOF
 	chmod +x "${TC}/bin/${name}"
+}
+
+# Seconds instead of about 20 minutes: nothing but the wrappers ever held the
+# folder's path. Refuses an NDK built with another clang than today's.
+cmd_copy_from() {
+	local from="${1:?FOSS SDK folder with a finished NDK}/ndk/${NDK_VER}" abi
+	grep -qF "system LLVM ${LLVM_VER}," "${from}/source.properties" || die "$from was not built with LLVM ${LLVM_VER}"
+	for abi in aarch64-linux-android arm-linux-androideabi x86_64-linux-android i686-linux-android; do
+		[[ -s "${from}/${TC#"${NDK}/"}/sysroot/usr/lib/${abi}/libc++_shared.so" ]] || die "$from has no runtimes for $abi"
+	done
+	[[ ! -e $NDK ]] || die "$NDK is there already"
+	mkdir -p "${NDK%/*}"
+	cp -a "$from" "$NDK"
+	write_wrapper clang /usr/bin/clang
+	write_wrapper clang++ /usr/bin/clang++
 }
 
 cmd_toolchain() {
@@ -223,5 +245,6 @@ toolchain) cmd_toolchain ;;
 libcxx-configure) cmd_libcxx_configure ;;
 libcxx-build) cmd_libcxx_build "${@:2}" ;;
 libcxx-install) cmd_libcxx_install ;;
-*) die "usage: $0 fetch | unpack-llvm | sysroot | builtins | unwind | toolchain | libcxx-{configure,build,install}" ;;
+copy-from) cmd_copy_from "${@:2}" ;;
+*) die "usage: $0 fetch | unpack-llvm | sysroot | builtins | unwind | toolchain | libcxx-{configure,build,install} | copy-from <sdk>" ;;
 esac

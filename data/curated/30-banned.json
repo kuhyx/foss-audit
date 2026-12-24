@@ -2,6 +2,12 @@
   "banned": {
     "_comment": "One list for every enforcement layer (pip/uv/pipx/poetry/pacman shims, the Claude Bash hook, the pacman hook, the scan). A match is refused unless ~/.config/foss-audit/approvals.log has a line for that exact name from the last hour (written only by `python -m foss_audit.banned approve NAME` in a real terminal). Add rules only with `python -m foss_audit.banned ban GLOB --reason TEXT`; names compare lower-case with - _ . treated alike.",
     "patterns": [
+      {"glob": "android-ndk-*", "reason": "Google's Android SDK License is non-free; replaced by foss-android-sdk, scripts/foss_android_sdk.sh and foss_android_ndk.sh (kuhy, 2026-12-24)"},
+      {"glob": "android-ndk", "reason": "Google's Android SDK License is non-free; replaced by foss-android-sdk, scripts/foss_android_sdk.sh and foss_android_ndk.sh (kuhy, 2026-12-24)"},
+      {"glob": "android-platform-*", "reason": "Google's Android SDK License is non-free; replaced by foss-android-sdk, scripts/foss_android_sdk.sh and foss_android_ndk.sh (kuhy, 2026-12-24)"},
+      {"glob": "android-platform", "reason": "Google's Android SDK License is non-free; replaced by foss-android-sdk, scripts/foss_android_sdk.sh and foss_android_ndk.sh (kuhy, 2026-12-24)"},
+      {"glob": "android-sdk-*", "reason": "Google's Android SDK License is non-free; replaced by foss-android-sdk, scripts/foss_android_sdk.sh and foss_android_ndk.sh (kuhy, 2026-12-24)"},
+      {"glob": "android-sdk", "reason": "Google's Android SDK License is non-free; replaced by foss-android-sdk, scripts/foss_android_sdk.sh and foss_android_ndk.sh (kuhy, 2026-12-24)"},
       {"glob": "7zip", "reason": "RAR decoder is under the non-free unRAR restriction; replaced by packaging/7zip-norar (kuhy, 2026-12-24)"},
       {"glob": "anydesk-bin", "reason": "proprietary; replaced by RustDesk (kuhy, 2026-12-24)"},
       {"glob": "clion", "reason": "proprietary; replaced by KDevelop or Code - OSS (kuhy, 2026-12-24)"},
