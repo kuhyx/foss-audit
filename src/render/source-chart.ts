@@ -129,7 +129,7 @@ function chartRow(row: SourceRow, rowIndex: number, frame: Frame): HTMLElement {
     const drawn = Math.max(1, segment.width - (isLast ? 0 : SEGMENT_GAP));
     bars.append(segmentPath({ drawn, isLast, row, rowIndex, segment }, frame));
   }
-  const label = html("button", { class: "chart-label", type: "button" }, row.source);
+  const label = html("button", { class: "chart-label bare", type: "button" }, row.source);
   label.addEventListener("click", () => {
     frame.onDrill(row.source, null);
   });

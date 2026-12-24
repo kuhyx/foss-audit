@@ -85,86 +85,6 @@ kbd {
   white-space: nowrap;
 }
 
-/* Text on a semantic fill always uses --on-fill (tokens.css explains why). */
-.badge {
-  display: inline-block;
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-sm);
-  color: var(--on-fill);
-  font-size: var(--text-label);
-  font-weight: 600;
-  white-space: nowrap;
-}
-
-.badge-success {
-  background: var(--success);
-}
-
-/* "own" marker: keeps the slot the retired Own-code verdict used. */
-.badge-own {
-  background: var(--cat-6);
-}
-
-.badge-warning {
-  background: var(--warning);
-}
-
-/* ---------- buttons ---------- */
-
-.btn {
-  padding: var(--space-1) var(--space-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface-2);
-  color: var(--text);
-  font: inherit;
-  font-size: var(--text-label);
-  white-space: nowrap;
-  cursor: pointer;
-  transition: background var(--duration-fast) var(--ease-standard);
-}
-
-.btn:hover:not(:disabled) {
-  border-color: var(--text-muted);
-}
-
-.btn:disabled {
-  color: var(--text-muted);
-  cursor: default;
-}
-
-.btn-primary {
-  border-color: var(--accent);
-  background: var(--accent);
-  color: var(--on-fill);
-  font-weight: 600;
-}
-
-.btn-primary:disabled {
-  border-color: var(--border);
-  background: var(--surface-2);
-}
-
-/* A button that reads as an inline link (headline, easy-win names). */
-.link {
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--accent);
-  font: inherit;
-  font-weight: 600;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  cursor: pointer;
-}
-
-.card {
-  padding: var(--space-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface-1);
-}
-
 .app-msg {
   display: grid;
   gap: var(--space-2);
@@ -176,41 +96,16 @@ kbd {
 
 /* ---------- help overlay ---------- */
 
-/* The scrim is derived from --bg rather than a new rgba literal. */
-.scrim {
-  position: fixed;
-  inset: 0;
-  z-index: 10;
-  display: grid;
-  place-items: center;
-  background: color-mix(in srgb, var(--bg) 85%, transparent);
-}
-
-/* The modal <dialog> is the scrim: full-viewport, no UA box. */
-dialog.scrim {
-  width: auto;
-  max-width: none;
-  height: auto;
-  max-height: none;
-  margin: 0;
+/* The shared dialog, sized to the sheet; the sheet's own padding, so a click beside it closes. */
+.help-dialog {
+  width: min(32rem, calc(100vw - var(--space-5)));
   padding: 0;
-  border: 0;
-  color: inherit;
-}
-
-dialog.scrim::backdrop {
-  background: transparent;
 }
 
 .help {
   display: grid;
   gap: var(--space-3);
-  width: min(32rem, calc(100vw - var(--space-5)));
   padding: var(--space-4);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-lg);
-  background: var(--surface-2);
-  box-shadow: var(--shadow-2);
 }
 
 .help dl {
@@ -230,6 +125,6 @@ dialog.scrim::backdrop {
   margin: 0;
 }
 
-.help .btn {
+.help button {
   justify-self: end;
 }

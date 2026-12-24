@@ -15,22 +15,8 @@ function visibleRunning(progress: Progress): readonly RunningSource[] {
   return progress.running.filter(({ done, total }) => done > 0 || total !== null);
 }
 
-function bar(progress: Progress): HTMLElement {
-  const { sourcesDone, sourcesTotal } = progress;
-  const fill = html("span");
-  fill.style.width = `${sourcesTotal > 0 ? Math.min(100, (sourcesDone / sourcesTotal) * 100) : 0}%`;
-  return html(
-    "div",
-    {
-      "aria-label": "Sources scanned",
-      "aria-valuemax": sourcesTotal,
-      "aria-valuemin": 0,
-      "aria-valuenow": sourcesDone,
-      class: "scan-bar",
-      role: "progressbar",
-    },
-    fill,
-  );
+function bar({ sourcesDone, sourcesTotal }: Progress): HTMLElement {
+  return html("progress", { "aria-label": "Sources scanned", class: "scan-bar", max: sourcesTotal, value: sourcesDone });
 }
 
 function loadingView(progress: Progress): HTMLElement {

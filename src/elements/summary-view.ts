@@ -36,7 +36,7 @@ function heroPercent(part: number, whole: number): string {
 // The verdict marks of `verdicts`, then the number; the old sentence is the spoken name.
 function drillButton(count: number, spoken: string, verdicts: readonly Verdict[]): HTMLButtonElement {
   const marks = html("span", { "aria-hidden": "true" }, ...verdicts.map((verdict) => verdictMark(verdict)));
-  const button = html("button", { "aria-label": spoken, class: "link", type: "button" }, marks, " ", numberFormat.format(count));
+  const button = html("button", { "aria-label": spoken, class: "btn-quiet btn-small", type: "button" }, marks, " ", numberFormat.format(count));
   button.addEventListener("click", () => {
     drill(verdicts, []);
   });
@@ -75,7 +75,7 @@ function headline(items: readonly Item[]): HTMLElement {
 function tile(verdict: Verdict, count: number, total: number): HTMLElement {
   const button = html(
     "button",
-    { "aria-description": VERDICT_HINTS[verdict], class: "tile", "data-verdict": verdict, type: "button" },
+    { "aria-description": VERDICT_HINTS[verdict], class: "card tile", "data-verdict": verdict, type: "button" },
     html("span", { class: "tile-label" }, verdictMark(verdict)),
     html("span", { class: "tile-value", "data-testid": `count-${verdict}` }, numberFormat.format(count)),
     html("span", { class: "tile-pct" }, percent(count, total)),

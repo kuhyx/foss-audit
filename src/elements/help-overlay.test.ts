@@ -7,7 +7,7 @@ import { mount, resetDocument, showScan, stubDialog } from "../test/elements.ts"
 import { paintedWords } from "../test/table-setup.ts";
 
 function scrim(): HTMLDialogElement | null {
-  return document.querySelector("dialog.scrim");
+  return document.querySelector("dialog.help-dialog");
 }
 
 beforeEach(() => {
@@ -25,7 +25,7 @@ describe("help-overlay", () => {
     mount("help-overlay");
     store.set({ helpOpen: true });
     expect(scrim()).toHaveAttribute("open");
-    expect(document.querySelector(".scrim > .help")).not.toBeNull();
+    expect(document.querySelector(".help-dialog > .help")).not.toBeNull();
     expect(screen.getByRole("dialog", { name: "Keyboard shortcuts" })).toBe(scrim());
     expect(screen.getByRole("img", { name: "focus search" })).toHaveTextContent("⌕");
     expect(screen.getByLabelText("PgUp PgDn")).toHaveTextContent("⇞ ⇟");

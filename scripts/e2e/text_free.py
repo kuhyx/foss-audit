@@ -128,7 +128,7 @@ def run(probe: Probe, base: str) -> None:
     b.wait("document.querySelector('.selection-bar') !== null", "the selection bar")
     probe.check("selection")
     b.key("?")
-    b.wait("document.querySelector('dialog.scrim') !== null", "the help sheet")
+    b.wait("document.querySelector('dialog.help-dialog') !== null", "the help sheet")
     probe.check("help")
     probe.load(
         f"{base}/?view=wins", "document.querySelector('easy-wins .win, easy-wins .table-empty') !== null"

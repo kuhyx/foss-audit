@@ -81,7 +81,8 @@ function segmented(facet: Facet, label: string, options: Options): HTMLElement {
   const buttons = options.map(([value, text]) =>
     html("button", { "aria-label": text, "aria-pressed": "false", class: "seg", "data-facet": facet, "data-value": value, type: "button" }, icon(text)),
   );
-  return html("div", { "aria-label": label, class: "segmented", role: "group" }, html("span", { class: "facet-label" }, icon(label)), ...buttons);
+  const set = html("div", { "aria-label": label, class: "segmented", role: "group" }, ...buttons);
+  return html("div", { class: "facet" }, html("span", { class: "facet-label" }, icon(label)), set);
 }
 
 function pressed(root: ParentNode, selector: string, isOn: (button: HTMLElement) => boolean): void {
@@ -93,8 +94,8 @@ function build(items: readonly Item[]): Bar {
   const present = [...countBy(items, (item) => item.source)].toSorted(([a], [b]) => SOURCES.indexOf(a) - SOURCES.indexOf(b));
   const count = document.createTextNode("");
   const total = document.createTextNode("");
-  const reset = html("button", { "aria-label": "Reset filters", class: "btn", "data-reset": true, title: "Reset", type: "button" }, icon("Reset filters"));
-  const toggle = html("button", { "aria-expanded": "false", "aria-label": "Filters", class: "btn filter-toggle", title: "Filters", type: "button" }, icon("Filters"));
+  const reset = html("button", { "aria-label": "Reset filters", class: "icon-btn", "data-reset": true, title: "Reset", type: "button" }, icon("Reset filters"));
+  const toggle = html("button", { "aria-expanded": "false", "aria-label": "Filters", class: "icon-btn filter-toggle", title: "Filters", type: "button" }, icon("Filters"));
   const result = html("p", { "aria-live": "polite", class: "result-count" }, html("strong", {}, count), " ", html("span", { "aria-hidden": "true", class: "muted" }, "/ "), html("span", { class: "muted" }, total));
   const row = html("div", { class: "facet-row" }, toggle, ...FACETS.map(([facet, label, options]) => segmented(facet, label, options)), result, reset);
   const root = html(

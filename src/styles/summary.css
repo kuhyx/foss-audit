@@ -46,20 +46,6 @@
 .tile {
   display: grid;
   gap: var(--space-1);
-  width: 100%;
-  padding: var(--space-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-md);
-  background: var(--surface-1);
-  color: var(--text);
-  font: inherit;
-  text-align: left;
-  cursor: pointer;
-  transition: border-color var(--duration-fast) var(--ease-standard);
-}
-
-.tile:hover {
-  border-color: var(--text-muted);
 }
 
 .tile-label {
@@ -121,6 +107,7 @@
   display: contents;
 }
 
+/* one-look: the chart's own axis label (a source name), not a control of the set. */
 .chart-label {
   overflow: hidden;
   padding: 0;

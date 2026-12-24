@@ -1,7 +1,7 @@
 {
   "name": "foss-audit",
   "license": "MIT",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "type": "module",
   "description": "Local explorer for every program installed on this Arch PC: is it FOSS, and what is the FOSS alternative if not.",
@@ -21,7 +21,7 @@
   "dependencies": {
     "@kuhyx/kuhy-credit": "github:kuhyx/utils#kuhy-credit-v0.3.0&path:/kuhy_credit/web",
     "@kuhyx/ts-core": "github:kuhyx/utils#ts_core-v0.2.0&path:/ts_core",
-    "@kuhyx/web-ui": "github:kuhyx/utils#web_ui-v0.5.0&path:/web_ui",
+    "@kuhyx/web-ui": "github:kuhyx/utils#web_ui-v0.6.4&path:/web_ui",
     "astro": "7.5.3",
     "zod": "4.6.7"
   },

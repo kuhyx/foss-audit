@@ -40,7 +40,7 @@ const BADGES: readonly (readonly ["dangling" | "loose" | "own", string])[] = [
 function nameCell(item: Item): (Node | string)[] {
   const cell: (Node | string)[] = [item.name];
   for (const [flag, spoken] of BADGES) {
-    if (item[flag]) cell.push(" ", named(flag, spoken, "badge badge-own"));
+    if (item[flag]) cell.push(" ", named(flag, spoken, "pill is-info"));
   }
   return cell;
 }
@@ -133,7 +133,7 @@ export function buildHeader(headerCheckbox: HTMLInputElement): HTMLElement {
     const symbol = html("span", { "aria-hidden": "true", class: "icon" }, GLYPH[HEADER_GLYPHS[column.id] ?? "name"]);
     const button = html(
       "button",
-      { "aria-label": column.header, class: "th-button", "data-column": column.id, title: column.tip, type: "button" },
+      { "aria-label": column.header, class: "th-button bare", "data-column": column.id, title: column.tip, type: "button" },
       symbol,
       mark,
     );

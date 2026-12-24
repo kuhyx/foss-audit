@@ -10,7 +10,7 @@
   background: var(--surface-1);
 }
 
-/* A non-modal <dialog> in the flex row: drop the UA overlay box. */
+/* one-look: a side column that is a <dialog> for its meaning, not a popup: it has no dialog box. */
 dialog.panel {
   position: static;
   width: auto;
@@ -19,7 +19,11 @@ dialog.panel {
   max-height: none;
   margin: 0;
   padding: 0;
+  overflow: visible;
   border-width: 0 0 0 1px;
+  border-style: solid;
+  border-color: var(--border);
+  border-radius: 0;
   color: inherit;
 }
 
@@ -134,10 +138,6 @@ dialog.panel {
   gap: var(--space-2);
   align-content: start;
   padding: var(--space-3);
-}
-
-.win[aria-current="true"] {
-  border-color: var(--accent);
 }
 
 .win-head {

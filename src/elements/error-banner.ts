@@ -24,10 +24,10 @@ export class ErrorBanner extends StoreElement {
       this.teardown();
       return;
     }
-    const dismiss = html("button", { "aria-label": "Dismiss", class: "btn", title: "Dismiss", type: "button" }, GLYPH.close);
+    const dismiss = html("button", { "aria-label": "Dismiss", class: "icon-btn", title: "Dismiss", type: "button" }, GLYPH.close);
     dismiss.addEventListener("click", dismissBanner);
     const list = html("ul", {}, ...messages.map((message) => item(message)));
-    this.replaceChildren(html("div", { class: "banner", role: "alert" }, list, dismiss));
+    this.replaceChildren(html("div", { class: "banner is-warning", role: "alert" }, list, dismiss));
   }
 }
 

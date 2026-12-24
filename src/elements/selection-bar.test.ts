@@ -42,10 +42,10 @@ describe("selection-bar", () => {
     const bar = mount("selection-bar");
     setRowsChecked([CHROME.id, BASH.id], true);
     expect(find(bar, ".selection-count").textContent).toBe('2');
-    expect(find(bar, ".selection-bar > .link").getAttribute('aria-label')).toBe('Clear');
-    expect(find(bar, ".selection-bar > .link").getAttribute("title")).toBe("Clear");
+    expect(find(bar, ".selection-bar > .icon-btn").getAttribute('aria-label')).toBe('Clear');
+    expect(find(bar, ".selection-bar > .icon-btn").getAttribute("title")).toBe("Clear");
     expect(find(bar, "section").getAttribute("aria-label")).toBe("Selection");
-    click(find(bar, ".selection-bar > .link"));
+    click(find(bar, ".selection-bar > .icon-btn"));
     expect(bar.childElementCount).toBe(0);
   });
 

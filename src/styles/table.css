@@ -83,15 +83,11 @@
   padding-left: var(--space-4);
 }
 
-.check {
-  margin: 0;
-  cursor: pointer;
-}
-
 .td:nth-child(2) {
   font-weight: 600;
 }
 
+/* one-look: a column head that sorts, drawn as the head of the table, not as a button. */
 .th-button {
   display: flex;
   gap: var(--space-1);
@@ -155,14 +151,6 @@
   font-weight: 600;
 }
 
-/* Armed for its confirm click: the next click runs the removal. */
-.run-remove.armed {
-  border-color: var(--warning);
-  background: var(--warning);
-  color: var(--on-fill);
-  font-weight: 600;
-}
-
 .removal-status {
   display: flex;
   flex-wrap: wrap;
@@ -175,7 +163,6 @@
 
 .removal-status > .scan-bar {
   flex: 0 0 8rem;
-  height: var(--space-2);
 }
 
 .removal-count,

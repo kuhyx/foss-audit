@@ -52,8 +52,7 @@ describe("removal-status", () => {
     store.set({ removal: { job: RUNNING, kind: "job" } });
     expect(find(status, ".removal-count").textContent).toBe("🗑 1/4");
     expect(find(status, ".removal-count").getAttribute("aria-label")).toBe("1 of 4 items done");
-    expect(find(status, "[role=progressbar]").getAttribute("aria-valuenow")).toBe("1");
-    expect(find(status, ".scan-bar > span").style.width).toBe("25%");
+    expect(find(status, "progress.scan-bar")).toHaveProperty("value", 1);
     expect(find(status, ".removal-current").textContent).toBe("pacman:a");
     expect(status.querySelector("button")).toBeNull();
     expect(paintedWords(status).filter((word) => !["pacman"].includes(word))).toEqual([]);

@@ -98,7 +98,7 @@ function alternativeSection(item: Item, totals: RankTotals): HTMLElement {
       : html(
           "p",
           { "aria-label": "Already installed", class: "installed-line" },
-          html("span", { class: "badge badge-success" }, icon("📦")),
+          html("span", { class: "pill is-success" }, icon("📦")),
           " ",
           [...new Set(alt.installed)].join(", "),
         );
@@ -172,7 +172,7 @@ export class DetailPanel extends StoreElement {
 
   #render(item: Item, totals: RankTotals): void {
     this.teardown();
-    const close = html("button", { "aria-label": "Close details (Esc)", class: "btn", title: "Close", type: "button" }, icon("✕"));
+    const close = html("button", { "aria-label": "Close details (Esc)", class: "icon-btn", title: "Close", type: "button" }, icon("✕"));
     close.addEventListener("click", closeItem);
     const heading = html("h3", { "aria-label": "Remove", id: "remove-heading" }, icon("🗑"));
     const remove = html("section", { "aria-labelledby": "remove-heading", class: "panel-section" }, heading);

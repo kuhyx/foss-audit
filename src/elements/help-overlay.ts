@@ -1,5 +1,5 @@
 /**
- * The `?` shortcut sheet: a modal `<dialog>` that is itself the scrim, so a
+ * The `?` shortcut sheet: a modal `<dialog>` with the shared look, so a
  * click on it outside `.help` closes it. Esc is keyboard.ts's.
  */
 import type { AppState } from "../client/store.ts";
@@ -21,7 +21,7 @@ const PICTURES: Readonly<Record<string, readonly [string, string]>> = {
 };
 
 function sheet(): HTMLElement {
-  const close = html("button", { "aria-label": "Close", autofocus: true, class: "btn", title: "Close", type: "button" }, "✕");
+  const close = html("button", { "aria-label": "Close", autofocus: true, class: "icon-btn", title: "Close", type: "button" }, "✕");
   close.addEventListener("click", closeHelp);
   const rows = SHORTCUTS.map(([key, what]) => {
     const [cap, action] = PICTURES[key] ?? [key, "•"];
@@ -50,7 +50,7 @@ export class HelpOverlay extends StoreElement {
   #dialog: HTMLDialogElement | null = null;
 
   #open(): void {
-    const dialog = html("dialog", { "aria-label": "Keyboard shortcuts", class: "scrim" }, sheet());
+    const dialog = html("dialog", { "aria-label": "Keyboard shortcuts", class: "help-dialog" }, sheet());
     dialog.addEventListener("click", (event) => {
       if (event.target === dialog) closeHelp();
     });

@@ -43,7 +43,7 @@ function removeCell(fetched: RemoveFetch, id: string): HTMLElement {
 
 function card(item: Item): HTMLElement {
   const alt = item.alternative;
-  const name = html("button", { class: "link win-name", type: "button" }, item.name);
+  const name = html("button", { class: "btn-quiet win-name", type: "button" }, item.name);
   name.addEventListener("click", () => {
     openItem(item.id);
   });
@@ -58,7 +58,7 @@ function card(item: Item): HTMLElement {
   const installed = html(
     "p",
     { class: "win-alt" },
-    html("span", { "aria-label": "Already installed", class: "badge badge-success" }, "📦"),
+    html("span", { "aria-label": "Already installed", class: "pill is-success" }, "📦"),
     " ",
     alt?.installed.join(", "),
   );
@@ -75,7 +75,7 @@ function card(item: Item): HTMLElement {
           " ",
           item.requiredBy.join(", "),
         );
-  return html("li", { class: "win card", "data-id": item.id }, head, installed, untracked, needed);
+  return html("li", { class: "card win", "data-id": item.id }, head, installed, untracked, needed);
 }
 
 function emptyState(): HTMLElement {
@@ -103,6 +103,7 @@ export class EasyWins extends StoreElement {
       // eslint-disable-next-line unicorn/prefer-toggle-attribute
       if (selected !== null && element.dataset.id === selected) element.setAttribute("aria-current", "true");
       else element.removeAttribute("aria-current");
+      element.classList.toggle("is-on", element.hasAttribute("aria-current"));
     }
   }
 

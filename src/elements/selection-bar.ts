@@ -64,6 +64,7 @@ export class SelectionBar extends StoreElement {
       isArmed ? `Confirm: remove ${count} selected items now` : `Remove ${count} selected items now: runs their remove commands on this machine`,
     );
     bar.run.classList.toggle("armed", isArmed);
+    bar.run.classList.toggle("btn-danger", isArmed);
     bar.run.disabled = isRunning(state);
   }
 
@@ -82,7 +83,7 @@ export class SelectionBar extends StoreElement {
 
   #build(): Bar {
     const count = document.createTextNode("");
-    const clear = html("button", { "aria-label": "Clear", class: "link", title: "Clear", type: "button" }, "✕");
+    const clear = html("button", { "aria-label": "Clear", class: "icon-btn", title: "Clear", type: "button" }, "✕");
     clear.addEventListener("click", () => {
       clearSelection();
     });

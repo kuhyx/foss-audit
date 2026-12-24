@@ -21,8 +21,9 @@ function refreshing(generatedAt = "2026-10-11T14:00:00Z"): void {
   store.set({ scan: { kind: "ready", refreshError: null, refreshing: true, scan: makeScan({ generatedAt }) } });
 }
 
-function fill(): HTMLElement | null {
-  return screen.getByRole("progressbar").querySelector("span");
+function fraction(): number {
+  const bar = screen.getByRole<HTMLProgressElement>("progressbar");
+  return bar.value / bar.max;
 }
 
 beforeEach(() => {
@@ -37,8 +38,8 @@ describe("scan-progress variant=loading", () => {
   it("shows the bar, the step N/M, the item count and each running source", () => {
     loading(makeProgress({ itemsFound: 9120, running: RUNNING, sourcesDone: 14 }));
     const bar = screen.getByRole("progressbar", { name: "Sources scanned" });
-    expect(bar).toHaveAttribute("aria-valuenow", "14");
-    expect(bar).toHaveAttribute("aria-valuemax", "26");
+    expect(bar).toHaveAttribute("value", "14");
+    expect(bar).toHaveAttribute("max", "26");
     expect(document.querySelector(".scan-live-loading")).not.toBeNull();
     expect(screen.getByText("14/26")).toBeInTheDocument();
     expect(screen.getByLabelText("9120 items")).toHaveTextContent("Σ 9120");
@@ -83,12 +84,12 @@ describe("scan-progress variant=loading", () => {
   });
 
   it.each([
-    [13, 26, "50%"],
-    [0, 0, "0%"],
-    [30, 26, "100%"],
-  ])("fills the bar for %i of %i sources to %s", (sourcesDone, sourcesTotal, width) => {
+    [13, 26, 0.5],
+    [0, 0, 0],
+    [30, 26, 1],
+  ])("fills the bar for %i of %i sources to %d", (sourcesDone, sourcesTotal, filled) => {
     loading(makeProgress({ sourcesDone, sourcesTotal }));
-    expect(fill()).toHaveStyle({ width });
+    expect(fraction()).toBe(filled);
   });
 });
 

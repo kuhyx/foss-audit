@@ -15,24 +15,11 @@ import { html } from "../render/dom.ts";
 import { GLYPH } from "../render/glyph.ts";
 
 function bar(job: RemovalJob): HTMLElement {
-  const fill = html("span");
-  fill.style.width = `${job.total > 0 ? Math.min(100, (job.done / job.total) * 100) : 0}%`;
-  return html(
-    "div",
-    {
-      "aria-label": "Items removed",
-      "aria-valuemax": job.total,
-      "aria-valuemin": 0,
-      "aria-valuenow": job.done,
-      class: "scan-bar",
-      role: "progressbar",
-    },
-    fill,
-  );
+  return html("progress", { "aria-label": "Items removed", class: "scan-bar", max: job.total, value: job.done });
 }
 
 function dismissButton(): HTMLButtonElement {
-  const button = html("button", { "aria-label": "Dismiss", class: "link", title: "Dismiss", type: "button" }, GLYPH.close);
+  const button = html("button", { "aria-label": "Dismiss", class: "icon-btn", title: "Dismiss", type: "button" }, GLYPH.close);
   button.addEventListener("click", () => {
     dismissRemoval();
   });
