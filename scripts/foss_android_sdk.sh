@@ -27,6 +27,8 @@ HERE="$(cd "$(dirname "$0")" && pwd)"
 readonly HERE
 # shellcheck source=scripts/lib/foss_android_apksigner.sh
 source "${HERE}/lib/foss_android_apksigner.sh"
+# shellcheck source=scripts/lib/foss_android_covered.sh
+source "${HERE}/lib/foss_android_covered.sh"
 # API level -> android-all release (its version starts with the Android
 # release: 14 = API 34). Apps and plugins each pick a compileSdk.
 declare -rA ANDROID_ALL=([34]=14-robolectric-10818077 [35]=15-robolectric-13954326
@@ -217,31 +219,11 @@ cmd_gradle() {
 	# An injected ABI makes AGP mark the APK testOnly, which adb install refuses.
 	local -a extra=(--no-daemon)
 	[[ " $* " != *" -Pandroid.injected.build.abi="* ]] || extra+=(-Pandroid.injected.testOnly=false)
-	export ANDROID_HOME="$GOOGLE_SDK" ANDROID_SDK_ROOT="$GOOGLE_SDK"
+	local sdk="$GOOGLE_SDK"
+	[[ -d $sdk ]] || sdk="$FOSS_SDK"
+	export ANDROID_HOME="$sdk" ANDROID_SDK_ROOT="$sdk"
 	covered "$FOSS_SDK" "${dir}/gradlew" -p "$dir" --console=plain -Dorg.gradle.jvmargs=-Xmx3G \
 		"${extra[@]}" "$task" "$@"
-}
-
-# Run a command with <cover> bind-mounted over Google's SDK, in a user+mount
-# namespace. Root in the outer namespace may mount; the nested one maps back
-# to our uid so the JVM finds $HOME (getpwuid) instead of /root.
-covered() {
-	local cover="$1"
-	shift
-	# shellcheck disable=SC2016 # $0, $1 and $@ belong to the inner sh
-	unshare --user --map-root-user --mount \
-		sh -c 'mount --bind "$0" "$1" && shift && exec "$@"' "$cover" "$GOOGLE_SDK" \
-		unshare --user --map-user="$(id -u)" --map-group="$(id -g)" "$@"
-}
-
-# An EMPTY directory over Google's SDK: proves a configured build reads only
-# $FOSS_SDK, since any leftover reference to Google's path finds nothing.
-cmd_hidden() {
-	local empty rc=0
-	empty="$(mktemp -d)"
-	covered "$empty" "$@" || rc=$?
-	rmdir "$empty"
-	return "$rc"
 }
 
 case "${1:-}" in
