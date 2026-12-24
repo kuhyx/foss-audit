@@ -6,6 +6,7 @@
 - deploy: `scripts/deploy.sh`
 - lint: n/a: dropped (kuhy, 2026-11-27)
 - test: `pnpm run test`
+- nightly: `scripts/nightly.sh`
 - test-changed: `scripts/test_changed.sh`
 - coverage: n/a: dropped (kuhy, 2026-11-27)
 - coverage-gaps: n/a: dropped (kuhy, 2026-11-27)
