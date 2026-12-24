@@ -135,6 +135,14 @@ void main() {
     expect(find.byTooltip('Clear'), findsNothing);
   });
 
+  testWidgets('chips that share no row leave the list empty', (tester) async {
+    await open(tester);
+    await press(tester, chip('FOSS (partial)'));
+    await press(tester, chip('Own apps: shown'));
+    expect(rows(tester), isEmpty);
+    expect(find.bySemanticsLabel('Nothing here'), findsOneWidget);
+  });
+
   testWidgets('chips filter, count and reset', (tester) async {
     await open(tester);
     expect(find.descendant(of: chip('FOSS (partial)'), matching: find.text('2')), findsOneWidget);
