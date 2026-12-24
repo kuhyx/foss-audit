@@ -26,6 +26,8 @@ def home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setattr(scan_python, "UV_TOOLS", tmp_path / "uv")
     monkeypatch.setattr(scan_python, "CONDA_ROOTS", (tmp_path / "conda", tmp_path / "missing"))
     monkeypatch.setattr(scan_python, "SYSTEM_LIB", tmp_path / "usr-lib")
+    (tmp_path / "python3").symlink_to(tmp_path / "python3.14")
+    monkeypatch.setattr(scan_python, "SYSTEM_PYTHON", tmp_path / "python3")
     return tmp_path
 
 
@@ -56,6 +58,17 @@ def test_pip_user_license_sources_and_own(home: Path) -> None:
     assert not by["vendored"].own
     assert by["remote"].verdict == "foss"
     assert by["expr"].removeCommand == "pip uninstall --break-system-packages expr"
+
+
+def test_pip_user_dist_of_an_older_python_is_removed_from_its_own_folder(home: Path) -> None:
+    """pip on 3.14 said "sklearn is not installed" for the stub left in python3.11's folder."""
+    for python, name in (("python3.11", "sklearn"), ("python3.14", "black")):
+        dist(home / ".local/lib" / python / "site-packages", name, "License: MIT")
+    assert {i.name: i.removeCommand for i in scan_python.scan_pip_user()} == {
+        "sklearn": "PYTHONPATH=~/.local/lib/python3.11/site-packages "
+        "pip uninstall --break-system-packages sklearn",
+        "black": "pip uninstall --break-system-packages black",
+    }
 
 
 def test_pip_user_items_name_the_installed_dists_that_need_them(home: Path) -> None:

@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from conftest import make_repo
 
-from foss_audit import scan_misc
+from foss_audit import scan_misc, scan_python
 from foss_audit.remove_cmd import module_name, shell_path
 
 ELF = b"\x7fELF" + b"\0" * 12
@@ -18,6 +18,7 @@ CLAUDE_TERMS = b"// a Beta product per Anthropic's Commercial Terms of Service."
 def home(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setattr(scan_misc, "HOME", tmp_path)
     monkeypatch.setattr(scan_misc, "TOOL_ROOTS", (tmp_path / ".local/share/pipx",))
+    monkeypatch.setattr(scan_python, "SYSTEM_PYTHON", tmp_path / "python3.14")
     return tmp_path
 
 
@@ -47,9 +48,14 @@ def test_every_local_bin_entry_has_its_owners_remove_command(
 ) -> None:
     bin_dir = home / ".local/bin"
     # pip --user entry point: the distribution's uninstall, not the script's name.
-    meta = write(home / "site/bandit-1.0.dist-info/METADATA", "Name: bandit\nLicense-Expression: MIT\n")
-    write(bin_dir / "bandit-baseline", "#!/usr/bin/python\n")
-    monkeypatch.setattr(scan_misc, "script_owners", lambda: {str(bin_dir / "bandit-baseline"): meta})
+    lib = home / ".local/lib"
+    site = "site-packages/bandit-1.0.dist-info/METADATA"
+    owners = {}
+    for script, python in (("bandit-baseline", "python3.14"), ("bandit-old", "python3.11")):
+        write(bin_dir / script, "#!/usr/bin/python\n")
+        meta = write(lib / python / site, "Name: bandit\nLicense-Expression: MIT\n")
+        owners[str(bin_dir / script)] = meta
+    monkeypatch.setattr(scan_misc, "script_owners", lambda: owners)
     # Loose files and a directory: rm the exact path, quoted.
     write(bin_dir / "butler", ELF)
     write(bin_dir / "my script", "#!/bin/sh\n")
@@ -81,6 +87,10 @@ def test_every_local_bin_entry_has_its_owners_remove_command(
     assert by["bandit-baseline"] == (
         "pip uninstall --break-system-packages bandit",
         "entry point of pip-user package bandit",
+    )
+    # From an older python's folder: pip only finds the dist with that folder on PYTHONPATH.
+    assert by["bandit-old"][0] == (
+        "PYTHONPATH=~/.local/lib/python3.11/site-packages pip uninstall --break-system-packages bandit"
     )
     assert by["butler"] == ("rm ~/.local/bin/butler", "")
     assert by["my script"] == ("rm ~/'.local/bin/my script'", "")

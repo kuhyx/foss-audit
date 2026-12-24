@@ -16,7 +16,7 @@ from foss_audit.cited_terms import CITED_TERMS, is_elf
 from foss_audit.model import Item
 from foss_audit.pnpm_shim import package_dir, shim_target
 from foss_audit.remove_cmd import module_name, removing, shell_path
-from foss_audit.scan_python import PIP_USER_REMOVE, read_metadata
+from foss_audit.scan_python import pip_user_remove, read_metadata
 
 CITED_LICENSES = frozenset(ref for _, ref in CITED_TERMS)
 
@@ -61,6 +61,7 @@ def bin_remove(item: Item, path: Path, meta: Path | None, home: Path) -> Item:
     """`item` for ~/.local/bin entry `path`; `meta` is its pip --user dist's METADATA."""
     if meta is not None:
         dist = read_metadata(meta)[0]
-        return removing(item, PIP_USER_REMOVE.format(name=dist), f"entry point of pip-user package {dist}")
+        pip = pip_user_remove(meta.parent.parent, home).format(name=dist)
+        return removing(item, pip, f"entry point of pip-user package {dist}")
     command = link_command(item, path, home) if path.is_symlink() else file_command(path, home)
     return removing(item, *command)

@@ -29,9 +29,19 @@ UV_TOOLS = HOME / ".local/share/uv/tools"
 CONDA_ROOTS = (Path("/opt/miniconda3"), HOME / "miniconda3", HOME / "micromamba")
 # Shared with the ~/.local/bin entry points a pip --user dist installs.
 PIP_USER_REMOVE = "pip uninstall --break-system-packages {name}"
+# The python that `pip` runs on; its --user folder is the only one pip looks in by itself.
+SYSTEM_PYTHON = Path("/usr/bin/python3")
 # The system python's own packages: one of them may need a --user dist too.
 SYSTEM_LIB = Path("/usr/lib")
 REQ_NAME = re.compile(r"\s*([A-Za-z0-9][A-Za-z0-9._-]*)")
+
+
+def pip_user_remove(site: Path, home: Path) -> str:
+    """PIP_USER_REMOVE for a dist in `site`. A folder left by an older python (~/.local/lib/python3.11
+    while pip runs on 3.14) goes on PYTHONPATH, else pip says "not installed" and removes nothing."""
+    if site.parent.name == SYSTEM_PYTHON.resolve().name:
+        return PIP_USER_REMOVE
+    return f"PYTHONPATH={shell_path(site, home)} {PIP_USER_REMOVE}"
 
 
 def _norm(name: str) -> str:
@@ -192,7 +202,8 @@ def scan_pip_user() -> list[Item]:
     items: list[Item] = []
     for site in user_sites():
         items += [
-            _dist_item(m, "pip-user", PIP_USER_REMOVE) for m in sorted(site.glob("*.dist-info/METADATA"))
+            _dist_item(m, "pip-user", pip_user_remove(site, HOME))
+            for m in sorted(site.glob("*.dist-info/METADATA"))
         ]
     needs = needed_by([*user_sites(), *sorted(SYSTEM_LIB.glob("python3*/site-packages"))])
     for item in items:

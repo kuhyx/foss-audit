@@ -33,7 +33,8 @@ def run(commands: dict[str, str | None], fake: Fake, ids: list[str] | None = Non
 def test_unattended_answers_every_prompt_once():
     assert unattended("sudo pacman -Rns a b") == "sudo pacman -Rns --noconfirm a b"
     assert (
-        unattended("pip uninstall --break-system-packages x") == "pip uninstall -y --break-system-packages x"
+        unattended("PYTHONPATH=~/a pip uninstall --break-system-packages x")
+        == "PYTHONPATH=~/a pip uninstall -y --break-system-packages x"
     )
     assert unattended("(cd ~/src/a && uv pip uninstall x)") == "(cd ~/src/a && uv pip uninstall x)"
     assert unattended("micromamba remove -p ~/env x") == "micromamba remove -y -p ~/env x"

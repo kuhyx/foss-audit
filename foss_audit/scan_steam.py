@@ -145,7 +145,7 @@ def placeholder(fields: dict[str, str]) -> bool:
 
 
 def client_version(root: Path) -> str | None:
-    """The newest build among the client's package manifests (steamrt64 and the legacy ubuntu12), else None."""
+    """The newest build among the client's package manifests (steamrt64, legacy ubuntu12), else None."""
     found = (
         CLIENT_VERSION.search(_read(f)) for f in sorted((root / "package").glob("steam_client_*.manifest"))
     )
