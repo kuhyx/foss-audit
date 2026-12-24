@@ -12,7 +12,8 @@
     },
     "linux-firmware-amd": {
       "names": [
-        "Nothing to replace: no loaded module uses these files here. ccp lists amd_sev_fam19h_*.sbin but kvm_amd reports sev=N and the CPU has no sev flag; amdtee, amdxdna, amd_pmf and snd_sof_amd are not loaded (checked 2026-12-05)"
+        "Nothing to replace: no loaded module uses these files here. ccp lists amd_sev_fam19h_*.sbin but kvm_amd reports sev=N and the CPU has no sev flag; amdtee, amdxdna, amd_pmf and snd_sof_amd are not loaded (checked 2026-12-05)",
+        "On the laptop: no device in it uses these files, so nothing is needed (checked 2026-12-24)"
       ],
       "candidates": [],
       "fit": "drop-in",
@@ -30,7 +31,8 @@
         "4. Intel iGPUs and Arc (i915 / xe + Mesa): 42 to 59 files (GuC/HuC/DMC); older iGPUs need little or none, Arc requires GuC",
         "5. NVIDIA GTX 900/1000 (nouveau): picture without firmware; acceleration needs small signed NVIDIA blobs, and the card stays at slow boot clocks",
         "6. AMD Radeon, 2012 onwards, incl. the 610M iGPU and an RX 9070 XT (amdgpu + Mesa): 725 files in this package, required even for a picture. Best balance for gaming: fully free drivers, this firmware the only cost",
-        "7. NVIDIA RTX 20/30/40/50, incl. the 3090 (nouveau + NVK): one large GSP blob from linux-firmware-nvidia, required; it runs much of the driver on the card"
+        "7. NVIDIA RTX 20/30/40/50, incl. the 3090 (nouveau + NVK): one large GSP blob from linux-firmware-nvidia, required; it runs much of the driver on the card",
+        "On the laptop: no device in it uses these files, so nothing is needed (checked 2026-12-24)"
       ],
       "candidates": [],
       "fit": "partial",
@@ -41,7 +43,8 @@
     "linux-firmware-nvidia": {
       "names": [
         "Nothing on the RX 9070 XT route: amdgpu never loads it, so it leaves with nvidia-utils (linux-firmware-amdgpu becomes mandatory instead)",
-        "The proprietary NVIDIA driver (nvidia-open-dkms + nvidia-utils): needs no package from here because nvidia-utils ships its own GSP blob, so it is no freer"
+        "The proprietary NVIDIA driver (nvidia-open-dkms + nvidia-utils): needs no package from here because nvidia-utils ships its own GSP blob, so it is no freer",
+        "On the laptop: no device in it uses these files, so nothing is needed (checked 2026-12-24)"
       ],
       "candidates": [],
       "fit": "partial",
@@ -52,7 +55,8 @@
     "linux-firmware-realtek": {
       "names": [
         "Nothing (r8169 without the patch): r8169 loads rtl_nic/rtl8125b-2.fw only if present; rtl_request_firmware() returns void and r8169_apply_firmware() skips a missing file (torvalds/linux drivers/net/ethernet/realtek/r8169_main.c, GPL-2.0-only, checked 2026-12-05)",
-        "Intel I210 (1GbE, igb) or I226 (2.5GbE, igc) PCIe card: both in-kernel drivers are GPL v2 and declare no firmware files (modinfo -F firmware is empty); the card keeps its own closed firmware in NVM, so the OS loads no blob"
+        "Intel I210 (1GbE, igb) or I226 (2.5GbE, igc) PCIe card: both in-kernel drivers are GPL v2 and declare no firmware files (modinfo -F firmware is empty); the card keeps its own closed firmware in NVM, so the OS loads no blob",
+        "On the laptop: no device in it uses these files, so nothing is needed (checked 2026-12-24)"
       ],
       "candidates": [],
       "fit": "good",

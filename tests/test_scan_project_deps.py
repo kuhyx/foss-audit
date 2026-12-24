@@ -196,7 +196,7 @@ def test_pinned_only_npm_and_cargo_versions_take_their_registrys_licence(
     answers = {
         "https://registry.npmjs.org/@babel/compat-data/7.23.5": {"license": "MIT"},
         "https://registry.npmjs.org/old/1.0.0": {"licenses": [{"type": "MIT"}, {"type": "Apache-2.0"}]},
-        "https://registry.npmjs.org/bare/2.0.0": {"name": "bare"},
+        "https://registry.npmjs.org/bare/2.0.0": {"name": "bare", "homepage": "https://bare.example"},
         "https://crates.io/api/v1/crates/bevy/0.12.0": {"version": {"license": "MIT OR Apache-2.0"}},
     }
     asked: list[str] = []
@@ -230,3 +230,11 @@ def test_pinned_only_npm_and_cargo_versions_take_their_registrys_licence(
     assert items["bare"].verdict == "nonfree" and "bare/2.0.0 (no license)" in items["bare"].reason
     assert items["gone"].verdict == "nonfree" and "lookup failed: HTTP Error 404" in items["gone"].reason
     assert items["licensed"].verdict == "foss"
+    assert {n: i.url for n, i in items.items()} == {
+        "@babel/compat-data": "https://www.npmjs.com/package/@babel/compat-data",
+        "old": "https://www.npmjs.com/package/old",
+        "bare": "https://bare.example",
+        "bevy": "https://crates.io/crates/bevy",
+        "gone": None,
+        "licensed": None,
+    }

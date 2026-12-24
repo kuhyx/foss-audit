@@ -53,8 +53,8 @@
         "librewolf"
       ],
       "fit": "drop-in",
-      "effort": null,
-      "effortReason": "",
+      "effort": "S",
+      "effortReason": "Same engine; bookmarks and passwords move by export and import (checked 2026-12-24)",
       "lockIn": "Chrome adds only branding, codecs, Widevine and Google Sync"
     },
     "discord": {

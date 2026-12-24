@@ -1,0 +1,322 @@
+{
+  "alternatives": {
+    "unrar": {
+      "names": [
+        "unarchiver 1.10.8 (LGPL-2.1): unar and lsar",
+        "libarchive 3.8 (BSD-2-Clause): bsdtar"
+      ],
+      "candidates": [
+        "unarchiver",
+        "libarchive"
+      ],
+      "fit": "good",
+      "effort": "S",
+      "effortReason": "Both are on the laptop already; Okular and MComix only list unrar as optional, Double Commander has it set by path (checked 2026-12-24)",
+      "lockIn": "RAR is a proprietary format; some new RAR5 archives may fail"
+    },
+    "sklearn": {
+      "names": [
+        "scikit-learn 1.10.0 (BSD-3-Clause)"
+      ],
+      "candidates": [
+        "scikit-learn",
+        "python-scikit-learn"
+      ],
+      "fit": "drop-in",
+      "effort": "S",
+      "effortReason": "sklearn on PyPI is an empty deprecated stub that says to use scikit-learn (checked 2026-12-24)",
+      "lockIn": "None"
+    },
+    "ibm": {
+      "names": [
+        "HiGHS 1.16.1 (MIT)",
+        "SCIP 10.1 (Apache-2.0)",
+        "CBC 2.10.13 (EPL-2.0)"
+      ],
+      "candidates": [
+        "highs",
+        "scip",
+        "coin-or-cbc"
+      ],
+      "fit": "good",
+      "effort": "S",
+      "effortReason": "Reads the same LP and MPS files; OPL models need a port to PuLP or Pyomo (checked 2026-12-24)",
+      "lockIn": "CPLEX is faster on large hard MIPs; the community edition is size-limited",
+      "onlySource": "opt"
+    },
+    "Microsoft.NET": {
+      "names": [
+        "wine-mono 11.3 (GPL, LGPL, MPL)"
+      ],
+      "candidates": [
+        "wine-mono"
+      ],
+      "fit": "good",
+      "effort": "S",
+      "effortReason": "A new Wine prefix uses wine-mono by itself; this one has .NET 4.8 installed in 2022 (checked 2026-12-24)",
+      "lockIn": "Some programs need the real .NET Framework"
+    },
+    "Qt Maintenance Tool": {
+      "names": [
+        "Arch's own qt6 packages (LGPL-3.0) and Qt Creator (GPL-3.0)",
+        "aqtinstall 3.3.0 (MIT)"
+      ],
+      "candidates": [
+        "qt6-base"
+      ],
+      "fit": "drop-in",
+      "effort": "S",
+      "effortReason": "The tool is gone, only its menu entry is left (checked 2026-12-24)",
+      "lockIn": "A Qt account"
+    },
+    "Illustrator*": {
+      "names": [
+        "Inkscape 1.4.4 (GPL)",
+        "Penpot (MPL-2.0)"
+      ],
+      "candidates": [
+        "inkscape"
+      ],
+      "fit": "partial",
+      "effort": "S",
+      "effortReason": "The program is gone, only its menu entry is left (checked 2026-12-24)",
+      "lockIn": ".ai files open only when saved with PDF data"
+    },
+    "@apollographql/graphql-language-service*": {
+      "names": [
+        "graphql-language-service 6.0.3 (MIT)"
+      ],
+      "candidates": [
+        "graphql-language-service"
+      ],
+      "fit": "drop-in",
+      "effort": "S",
+      "effortReason": "The same services, kept in graphql/graphiql; only stale npm cache here (checked 2026-12-24)",
+      "lockIn": "None"
+    },
+    "@radrat*": {
+      "names": [
+        "Nothing: a tooling set of the company Radioactive Rat that no project here names",
+        "The tools it wraps: ESLint, Husky, NestJS (all MIT)"
+      ],
+      "candidates": [
+        "eslint",
+        "husky"
+      ],
+      "fit": "good",
+      "effort": "S",
+      "effortReason": "Only stale npm cache and one global CLI last used in 2022 (checked 2026-12-24)",
+      "lockIn": "No licence: all rights reserved"
+    },
+    "buffers": {
+      "names": [
+        "bl 7.0 (MIT)",
+        "Buffer.concat in Node.js (MIT)"
+      ],
+      "candidates": [
+        "bl"
+      ],
+      "fit": "good",
+      "effort": "S",
+      "effortReason": "Only stale npm cache here (checked 2026-12-24)",
+      "lockIn": "No licence in the package"
+    },
+    "child-process-extra": {
+      "names": [
+        "execa 10.2 (MIT)",
+        "cross-spawn 8.0 (MIT)"
+      ],
+      "candidates": [
+        "execa",
+        "cross-spawn"
+      ],
+      "fit": "good",
+      "effort": "S",
+      "effortReason": "Only stale npm cache here (checked 2026-12-24)",
+      "lockIn": "No licence in the package"
+    },
+    "json-server": {
+      "names": [
+        "json-server 1.0.0-beta.15 (MIT)"
+      ],
+      "candidates": [
+        "json-server@1.0.0-beta.15"
+      ],
+      "fit": "drop-in",
+      "effort": "S",
+      "effortReason": "Raise the pin in archive/ARAI/arai-frontend/package.json; the licence went back to MIT (checked 2026-12-24)",
+      "lockIn": "None"
+    },
+    "code-features": {
+      "names": [
+        "Open VSX (EPL-2.0) with Code - OSS or VSCodium (MIT)"
+      ],
+      "candidates": [
+        "code",
+        "vscodium-bin"
+      ],
+      "fit": "good",
+      "effort": "S",
+      "effortReason": "Only a build folder from 2022; it patched closed-marketplace features into Code (checked 2026-12-24)",
+      "lockIn": "Some Microsoft extensions run only in their VS Code"
+    },
+    "insync": {
+      "names": [
+        "rclone 1.76.1 (MIT): mounts and syncs Google Drive and OneDrive",
+        "dufs-cloud (kuhy's own), no Google"
+      ],
+      "candidates": [
+        "rclone",
+        "dufs-cloud"
+      ],
+      "fit": "good",
+      "effort": "S",
+      "effortReason": "rclone is on the laptop already; only a build folder is left of Insync (checked 2026-12-24)",
+      "lockIn": "The Drive itself is proprietary"
+    },
+    "jdk": {
+      "names": [
+        "OpenJDK 27 (GPL-2.0 with Classpath exception)"
+      ],
+      "candidates": [
+        "jdk-openjdk"
+      ],
+      "fit": "drop-in",
+      "effort": "S",
+      "effortReason": "OpenJDK is on the laptop already; only a build folder is left (checked 2026-12-24)",
+      "lockIn": "None"
+    },
+    "matlab": {
+      "names": [
+        "GNU Octave 11.3 (GPL-3.0-or-later)",
+        "Python with NumPy and SciPy (BSD-3-Clause)"
+      ],
+      "candidates": [
+        "octave",
+        "python-scipy"
+      ],
+      "fit": "partial",
+      "effort": "M",
+      "effortReason": "Only a build folder is left; plain .m scripts run in Octave (checked 2026-12-24)",
+      "lockIn": "Simulink and most toolboxes"
+    },
+    "ms-outlook-nativefier": {
+      "names": [
+        "Thunderbird 162 (MPL-2.0)",
+        "mail-client (kuhy's own): Gmail and Proton",
+        "Evolution 3.62 (LGPL)"
+      ],
+      "candidates": [
+        "thunderbird",
+        "evolution"
+      ],
+      "fit": "good",
+      "effort": "S",
+      "effortReason": "Thunderbird is on the laptop already; only a build folder is left (checked 2026-12-24)",
+      "lockIn": "The Outlook service is proprietary"
+    },
+    "osu": {
+      "names": [
+        "osu!lazer (code MIT, artwork and sounds CC-BY-NC-4.0): free to share, not for sale",
+        "opsu! (GPL-3.0), no commit since 2023-05"
+      ],
+      "candidates": [
+        "osu-lazer-bin",
+        "opsu"
+      ],
+      "fit": "partial",
+      "effort": "S",
+      "effortReason": "Only a build folder is left; it wrapped the closed osu! stable in Wine (checked 2026-12-24)",
+      "lockIn": "Beatmaps, ranking and multiplayer live on the ppy servers"
+    },
+    "ppy.osu.game.resources": {
+      "names": [
+        "Own skins and samples under CC0 (OpenGameArt, Freesound)",
+        "opsu! (GPL-3.0), no commit since 2023-05"
+      ],
+      "candidates": [
+        "opsu"
+      ],
+      "fit": "partial",
+      "effort": "S",
+      "effortReason": "Only an old NuGet cache copy from a 2022 build is left (checked 2026-12-24)",
+      "lockIn": "Artwork and sounds are CC-BY-NC-4.0: non-commercial only"
+    },
+    "microsoft.netcore.*": {
+      "names": [
+        "Current .NET (MIT, dotnet/runtime) has these libraries built in"
+      ],
+      "candidates": [
+        "dotnet-runtime"
+      ],
+      "fit": "drop-in",
+      "effort": "S",
+      "effortReason": "Old versions under the Microsoft .NET Library licence, from one restore in August 2022; no build here names them (checked 2026-12-24)",
+      "lockIn": "None",
+      "onlySource": "nuget-cache"
+    },
+    "microsoft.win32.primitives": {
+      "names": [
+        "Current .NET (MIT, dotnet/runtime) has these libraries built in"
+      ],
+      "candidates": [
+        "dotnet-runtime"
+      ],
+      "fit": "drop-in",
+      "effort": "S",
+      "effortReason": "Old versions under the Microsoft .NET Library licence, from one restore in August 2022; no build here names them (checked 2026-12-24)",
+      "lockIn": "None",
+      "onlySource": "nuget-cache"
+    },
+    "netstandard.library": {
+      "names": [
+        "Current .NET (MIT, dotnet/runtime) has these libraries built in"
+      ],
+      "candidates": [
+        "dotnet-runtime"
+      ],
+      "fit": "drop-in",
+      "effort": "S",
+      "effortReason": "Old versions under the Microsoft .NET Library licence, from one restore in August 2022; no build here names them (checked 2026-12-24)",
+      "lockIn": "None",
+      "onlySource": "nuget-cache"
+    },
+    "runtime.*": {
+      "names": [
+        "Current .NET (MIT, dotnet/runtime) has these libraries built in"
+      ],
+      "candidates": [
+        "dotnet-runtime"
+      ],
+      "fit": "drop-in",
+      "effort": "S",
+      "effortReason": "Old versions under the Microsoft .NET Library licence, from one restore in August 2022; no build here names them (checked 2026-12-24)",
+      "lockIn": "None",
+      "onlySource": "nuget-cache"
+    },
+    "system.*": {
+      "names": [
+        "Current .NET (MIT, dotnet/runtime) has these libraries built in"
+      ],
+      "candidates": [
+        "dotnet-runtime"
+      ],
+      "fit": "drop-in",
+      "effort": "S",
+      "effortReason": "Old versions under the Microsoft .NET Library licence, from one restore in August 2022; no build here names them (checked 2026-12-24)",
+      "lockIn": "None",
+      "onlySource": "nuget-cache"
+    },
+    "LegacyRuntime": {
+      "names": [
+        "Steam's own scout entry in the compatibility menu"
+      ],
+      "candidates": [],
+      "fit": "drop-in",
+      "effort": "S",
+      "effortReason": "A 187-byte script that only runs exec \"$@\" (checked 2026-12-24)",
+      "lockIn": "No author or licence in the folder",
+      "onlySource": "steam"
+    }
+  }
+}

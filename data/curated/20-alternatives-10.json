@@ -121,7 +121,7 @@
         "mindustry"
       ],
       "fit": "none",
-      "effort": null,
+      "effort": "XL",
       "effortReason": "Specific games are not replaceable; FOSS clones cover genres",
       "lockIn": "Per-title proprietary content",
       "onlySource": "steam"

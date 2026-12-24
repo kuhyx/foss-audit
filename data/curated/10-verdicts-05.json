@@ -1,0 +1,97 @@
+{
+  "verdicts": {
+    "sklearn": [
+      "nonfree",
+      "Empty deprecated stub on PyPI that only says to install scikit-learn; its metadata states no licence (checked 2026-12-24)",
+      {
+        "homepage": "https://pypi.org/project/sklearn/",
+        "license": "No licence stated (all rights reserved)"
+      }
+    ],
+    "LegacyRuntime": [
+      "nonfree",
+      "187-byte script that runs exec \"$@\" as \"Legacy runtime 1.0\"; the folder names no author or licence. The homepage is the runtime it passes games to (checked 2026-12-24)",
+      {
+        "homepage": "https://github.com/ValveSoftware/steam-runtime",
+        "license": "No licence stated (all rights reserved)",
+        "version": "1.0"
+      }
+    ],
+    "Microsoft.NET": [
+      "nonfree",
+      "The real .NET Framework 4.8, installed into the Wine prefix in 2022, not wine-mono (checked 2026-12-24)",
+      {
+        "homepage": "https://dotnet.microsoft.com/download/dotnet-framework",
+        "license": "Microsoft .NET Framework EULA",
+        "version": "4.8"
+      }
+    ],
+    "Qt Maintenance Tool": [
+      "nonfree",
+      "Menu entry only: ~/Qt/MaintenanceTool is gone, so there is no copy to read a licence from (checked 2026-12-24)",
+      {
+        "homepage": "https://www.qt.io/download",
+        "license": "Unknown (program is gone)",
+        "version": "menu entry only"
+      }
+    ],
+    "Illustrator CC*": [
+      "nonfree",
+      "Menu entry only: the Adobe program in ~/.WineApps is gone (checked 2026-12-24)",
+      {
+        "homepage": "https://www.adobe.com/products/illustrator.html",
+        "license": "Adobe General Terms of Use",
+        "version": "CC 2021"
+      }
+    ],
+    "buffers": [
+      "nonfree",
+      "No licence in package.json, LICENSE or README of the package (checked 2026-12-24)",
+      {
+        "homepage": "https://www.npmjs.com/package/buffers",
+        "license": "No licence stated (all rights reserved)"
+      }
+    ],
+    "child-process-extra": [
+      "nonfree",
+      "No licence in package.json, LICENSE or README of the package (checked 2026-12-24)",
+      {
+        "homepage": "https://www.npmjs.com/package/child-process-extra",
+        "license": "No licence stated (all rights reserved)"
+      }
+    ],
+    "@apollographql/graphql-language-service*": [
+      "nonfree",
+      "No licence in the package, and its repository apollographql/graphql-language-service answers 404 (checked 2026-12-24)",
+      {
+        "homepage": "https://github.com/graphql/graphiql",
+        "license": "No licence stated (all rights reserved)"
+      }
+    ],
+    "@radrat/cli": [
+      "nonfree",
+      "No licence and no repository in the package (checked 2026-12-24)",
+      {
+        "homepage": "https://www.npmjs.com/package/@radrat/cli",
+        "license": "No licence stated (all rights reserved)"
+      }
+    ],
+    "@radrat-*": [
+      "nonfree",
+      "No licence and no repository in the package (checked 2026-12-24)",
+      {
+        "homepage": "https://www.npmjs.com/package/@radrat/cli",
+        "license": "No licence stated (all rights reserved)"
+      }
+    ],
+    "ibm": [
+      "nonfree",
+      "IBM ILOG CPLEX Studio Community 22.1.1 in /opt/ibm/ILOG; IBM licence in its license/English.txt (checked 2026-12-24)",
+      {
+        "homepage": "https://www.ibm.com/products/ilog-cplex-optimization-studio",
+        "license": "IBM International License Agreement for Non-Warranted Programs",
+        "version": "22.1.1"
+      }
+    ]
+  }
+}

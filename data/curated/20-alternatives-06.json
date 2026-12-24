@@ -195,19 +195,6 @@
       "effortReason": "",
       "lockIn": "Metric-compatible, not pixel-identical"
     },
-    "geoip-database": {
-      "names": [
-        "DB-IP Lite (mmdb)",
-        "iptoasn"
-      ],
-      "candidates": [
-        "dbip-lite-country-mmdb"
-      ],
-      "fit": "good",
-      "effort": "S",
-      "effortReason": "Country-level DB from RIR data; only python-geoip needs it",
-      "lockIn": "GeoLite2 EULA"
-    },
     "flashplayer-standalone*": {
       "names": [
         "Ruffle",

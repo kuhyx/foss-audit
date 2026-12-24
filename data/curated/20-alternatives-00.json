@@ -1,0 +1,309 @@
+{
+  "alternatives": {
+    "anydesk*": {
+      "names": [
+        "RustDesk 1.5.5 (AGPL-3.0, release 2026-12-08)",
+        "Remmina 1.4.44 (GPL-2.0-or-later): RDP, VNC and SSH, no relay of its own"
+      ],
+      "candidates": [
+        "rustdesk-bin",
+        "rustdesk",
+        "remmina"
+      ],
+      "fit": "good",
+      "effort": "S",
+      "effortReason": "RustDesk is on the laptop already; the other side needs it too (checked 2026-12-24)",
+      "lockIn": "Both ends must run the same program; AnyDesk IDs and address book do not carry over"
+    },
+    "clion*": {
+      "names": [
+        "KDevelop 26.12 (GPL-2.0-or-later)",
+        "Code - OSS (MIT) with clangd (Apache-2.0 WITH LLVM-exception)",
+        "Qt Creator 21.0.1 (GPL-3.0 with Qt exception)"
+      ],
+      "candidates": [
+        "kdevelop",
+        "code",
+        "qtcreator"
+      ],
+      "fit": "good",
+      "effort": "S",
+      "effortReason": "KDevelop and Code are on the laptop already; all three open CMake projects (checked 2026-12-24)",
+      "lockIn": "JetBrains refactorings and .idea run configurations do not carry over"
+    },
+    "hplip-plugin": {
+      "names": [
+        "hplip alone (GPL-2.0, MIT, BSD): its models.dat says plugin=0 for the DeskJet 2700, the only printer on the laptop",
+        "Driverless IPP with CUPS (Apache-2.0)"
+      ],
+      "candidates": [
+        "hplip"
+      ],
+      "fit": "drop-in",
+      "effort": "S",
+      "effortReason": "Nothing to do: hpuld serves HP Laser models and the plugin old LaserJets and scanners, none of them here (checked 2026-12-24)",
+      "lockIn": "None for this printer"
+    },
+    "hpuld": {
+      "names": [
+        "hplip alone (GPL-2.0, MIT, BSD): its models.dat says plugin=0 for the DeskJet 2700, the only printer on the laptop",
+        "Driverless IPP with CUPS (Apache-2.0)"
+      ],
+      "candidates": [
+        "hplip"
+      ],
+      "fit": "drop-in",
+      "effort": "S",
+      "effortReason": "Nothing to do: hpuld serves HP Laser models and the plugin old LaserJets and scanners, none of them here (checked 2026-12-24)",
+      "lockIn": "None for this printer"
+    },
+    "minecraft-launcher": {
+      "names": [
+        "Prism Launcher 12.0 (GPL-3.0-only): same game and account",
+        "Luanti 5.18.1 (LGPL-2.1-or-later): a free voxel game, other content"
+      ],
+      "candidates": [
+        "prismlauncher",
+        "prismlauncher-git",
+        "luanti"
+      ],
+      "fit": "drop-in",
+      "effort": "S",
+      "effortReason": "Prism is on the laptop already; worlds are copied as folders (checked 2026-12-24)",
+      "lockIn": "The game itself stays proprietary and needs a Microsoft account"
+    },
+    "oracle-sqldeveloper*": {
+      "names": [
+        "DBeaver Community 26.3 (Apache-2.0)",
+        "DbGate 7.4.0 (GPL-3.0)"
+      ],
+      "candidates": [
+        "dbeaver",
+        "dbgate-bin"
+      ],
+      "fit": "good",
+      "effort": "S",
+      "effortReason": "DBeaver is on the laptop already and talks to Oracle (checked 2026-12-24)",
+      "lockIn": "Oracle JDBC driver is proprietary; no PL/SQL debugger"
+    },
+    "postman*": {
+      "names": [
+        "Bruno 4.4.0 (MIT): offline, collections are text files, imports Postman exports",
+        "Hoppscotch 2026.11 (MIT)",
+        "Insomnia 13.5 (Apache-2.0)"
+      ],
+      "candidates": [
+        "bruno-bin",
+        "bruno",
+        "hoppscotch-bin",
+        "insomnia",
+        "insomnia-bin"
+      ],
+      "fit": "good",
+      "effort": "S",
+      "effortReason": "Export collections as JSON, import them (checked 2026-12-24)",
+      "lockIn": "Cloud workspaces, monitors and mock servers stay with Postman"
+    },
+    "spotify": {
+      "names": [
+        "tunedeck (MIT, kuhy's own): YouTube Music and podcasts",
+        "ncspot 1.5.1 (BSD-2-Clause): Spotify itself, needs Premium",
+        "Strawberry 1.2.31 (GPL-3.0) for own music files"
+      ],
+      "candidates": [
+        "tunedeck",
+        "ncspot",
+        "strawberry"
+      ],
+      "fit": "partial",
+      "effort": "S",
+      "effortReason": "Playlists have to be rebuilt outside Spotify (checked 2026-12-24)",
+      "lockIn": "Catalogue and playlists live on the Spotify service"
+    },
+    "teams": {
+      "names": [
+        "teams-for-linux 2.36.0 (GPL-3.0): wraps the Teams web app",
+        "Teams web in Chromium, no install",
+        "Element (AGPL-3.0) or Jitsi Meet (Apache-2.0) when the other side can move"
+      ],
+      "candidates": [
+        "teams-for-linux-bin",
+        "teams-for-linux",
+        "element-desktop",
+        "jitsi-meet-desktop-bin"
+      ],
+      "fit": "good",
+      "effort": "S",
+      "effortReason": "Sign in again; Microsoft retired this native Linux client (checked 2026-12-24)",
+      "lockIn": "Meetings stay on the proprietary Teams service"
+    },
+    "thorium-browser*": {
+      "names": [
+        "Chromium 159 (BSD-3-Clause)",
+        "LibreWolf (MPL-2.0)",
+        "ungoogled-chromium 159 (BSD-3-Clause)"
+      ],
+      "candidates": [
+        "chromium",
+        "librewolf",
+        "ungoogled-chromium-bin"
+      ],
+      "fit": "drop-in",
+      "effort": "S",
+      "effortReason": "Chromium is on the laptop already; habit-stack and sufler accept it; profile data moves by export and import (checked 2026-12-24)",
+      "lockIn": "Widevine: DRM video does not play"
+    },
+    "unityhub*": {
+      "names": [
+        "Godot 4.8 (MIT)",
+        "Stride (MIT)",
+        "Bevy (MIT or Apache-2.0)"
+      ],
+      "candidates": [
+        "godot",
+        "godot-mono"
+      ],
+      "fit": "partial",
+      "effort": "M",
+      "effortReason": "Godot is on the laptop already; a Unity project has to be ported (checked 2026-12-24)",
+      "lockIn": "C# engine API, scenes and Asset Store assets"
+    },
+    "discord-canary*": {
+      "names": [
+        "Vesktop 1.7.3 (GPL-3.0)",
+        "Dorion 7.1.0 (GPL-3.0)",
+        "Abaddon (GPL-3.0)"
+      ],
+      "candidates": [
+        "vesktop-bin",
+        "vesktop",
+        "dorion-bin",
+        "abaddon"
+      ],
+      "fit": "good",
+      "effort": "S",
+      "effortReason": "Vesktop is on the laptop already; same account (checked 2026-12-24)",
+      "lockIn": "The Discord service is proprietary; third-party clients break its terms"
+    },
+    "geoip-database": {
+      "names": [
+        "qBittorrent 5.3 (GPL-2.0-or-later) instead of Deluge: only Deluge needs this database, through python-geoip",
+        "DB-IP Lite country mmdb (CC-BY-4.0)",
+        "iptoasn (PDDL-1.0)"
+      ],
+      "candidates": [
+        "qbittorrent",
+        "dbip-lite-country-mmdb"
+      ],
+      "fit": "good",
+      "effort": "S",
+      "effortReason": "qBittorrent is on the laptop already; the other two are not in the legacy .dat format python-geoip reads (checked 2026-12-24)",
+      "lockIn": "GeoLite2 EULA"
+    },
+    "intel-ucode": {
+      "names": [
+        "Nothing: the CPU runs only microcode Intel has signed",
+        "Boards with open firmware still load the same microcode"
+      ],
+      "candidates": [],
+      "fit": "none",
+      "effort": "XL",
+      "effortReason": "Without it the laptop falls back from revision 0xf0 to the 0xd4 in its BIOS and loses security fixes (checked 2026-12-24)",
+      "lockIn": "Signed by Intel; same on every x86 CPU"
+    },
+    "linux-firmware-intel": {
+      "names": [
+        "An ath9k Wi-Fi card (it needs no closed firmware) would free Wi-Fi, but HP limits which cards this BIOS accepts"
+      ],
+      "candidates": [],
+      "fit": "none",
+      "effort": "XL",
+      "effortReason": "The laptop loads it for Wi-Fi 8260, its Bluetooth and the i915 display power controller (checked 2026-12-24)",
+      "lockIn": "Signed by Intel"
+    },
+    "linux-firmware-atheros": {
+      "names": [
+        "Nothing to replace on the laptop: no device in it uses these files (Intel graphics, Wi-Fi, Bluetooth and Ethernet). The PC is not checked"
+      ],
+      "candidates": [],
+      "fit": "drop-in",
+      "effort": "S",
+      "effortReason": "Mark linux-firmware-intel explicit, then the linux-firmware metapackage and the rest can go (checked 2026-12-24)",
+      "lockIn": "Closed for the hardware that needs it, such as USB Wi-Fi or Bluetooth dongles"
+    },
+    "linux-firmware-broadcom": {
+      "names": [
+        "Nothing to replace on the laptop: no device in it uses these files (Intel graphics, Wi-Fi, Bluetooth and Ethernet). The PC is not checked"
+      ],
+      "candidates": [],
+      "fit": "drop-in",
+      "effort": "S",
+      "effortReason": "Mark linux-firmware-intel explicit, then the linux-firmware metapackage and the rest can go (checked 2026-12-24)",
+      "lockIn": "Closed for the hardware that needs it, such as USB Wi-Fi or Bluetooth dongles"
+    },
+    "linux-firmware-cirrus": {
+      "names": [
+        "Nothing to replace on the laptop: no device in it uses these files (Intel graphics, Wi-Fi, Bluetooth and Ethernet). The PC is not checked"
+      ],
+      "candidates": [],
+      "fit": "drop-in",
+      "effort": "S",
+      "effortReason": "Mark linux-firmware-intel explicit, then the linux-firmware metapackage and the rest can go (checked 2026-12-24)",
+      "lockIn": "Closed for the hardware that needs it, such as USB Wi-Fi or Bluetooth dongles"
+    },
+    "linux-firmware-mediatek": {
+      "names": [
+        "Nothing to replace on the laptop: no device in it uses these files (Intel graphics, Wi-Fi, Bluetooth and Ethernet). The PC is not checked"
+      ],
+      "candidates": [],
+      "fit": "drop-in",
+      "effort": "S",
+      "effortReason": "Mark linux-firmware-intel explicit, then the linux-firmware metapackage and the rest can go (checked 2026-12-24)",
+      "lockIn": "Closed for the hardware that needs it, such as USB Wi-Fi or Bluetooth dongles"
+    },
+    "linux-firmware-other": {
+      "names": [
+        "Nothing to replace on the laptop: no device in it uses these files (Intel graphics, Wi-Fi, Bluetooth and Ethernet). The PC is not checked"
+      ],
+      "candidates": [],
+      "fit": "drop-in",
+      "effort": "S",
+      "effortReason": "Mark linux-firmware-intel explicit, then the linux-firmware metapackage and the rest can go (checked 2026-12-24)",
+      "lockIn": "Closed for the hardware that needs it, such as USB Wi-Fi or Bluetooth dongles"
+    },
+    "linux-firmware-radeon": {
+      "names": [
+        "Nothing to replace on the laptop: no device in it uses these files (Intel graphics, Wi-Fi, Bluetooth and Ethernet). The PC is not checked"
+      ],
+      "candidates": [],
+      "fit": "drop-in",
+      "effort": "S",
+      "effortReason": "Mark linux-firmware-intel explicit, then the linux-firmware metapackage and the rest can go (checked 2026-12-24)",
+      "lockIn": "Closed for the hardware that needs it, such as USB Wi-Fi or Bluetooth dongles"
+    },
+    "linux-firmware-ti": {
+      "names": [
+        "Nothing to replace on the laptop: no device in it uses these files (Intel graphics, Wi-Fi, Bluetooth and Ethernet). The PC is not checked"
+      ],
+      "candidates": [],
+      "fit": "drop-in",
+      "effort": "S",
+      "effortReason": "Mark linux-firmware-intel explicit, then the linux-firmware metapackage and the rest can go (checked 2026-12-24)",
+      "lockIn": "Closed for the hardware that needs it, such as USB Wi-Fi or Bluetooth dongles"
+    },
+    "ttf-ubuntu-font-family": {
+      "names": [
+        "Inter 4.1 (OFL-1.1)",
+        "Noto Sans (OFL-1.1)"
+      ],
+      "candidates": [
+        "inter-font",
+        "noto-fonts"
+      ],
+      "fit": "good",
+      "effort": "S",
+      "effortReason": "Noto is on the laptop already; no desktop config names Ubuntu (checked 2026-12-24)",
+      "lockIn": "Different letter shapes; the Ubuntu Font Licence is not free by Debian's rules"
+    }
+  }
+}

@@ -7,6 +7,7 @@ nothing on disk to read. Before this it read as "no license (all rights reserved
 The npm registry's version document carries package.json's license fields, crates.io's
 `version.license`; each answer is kept on disk (cache_common.fetch_cached), so a version is
 fetched once. A failed or empty answer stays blank, with the URL and why in its reason.
+The same answer gives the homepage; a name the registry does not know gets none.
 PyPI pins have their own lookup (scan_cache_pip_net).
 """
 
@@ -20,7 +21,7 @@ from dataclasses import replace
 
 from foss_audit import cache_common
 from foss_audit.cache_common import CachedArtifact
-from foss_audit.scan_cache_npm_manifest import manifest_license
+from foss_audit.scan_cache_npm_manifest import manifest_license, project_url
 from foss_audit.scan_project_deps_locks import CARGO, NPM
 
 REGISTRY = {
@@ -32,22 +33,26 @@ WORKERS = 8
 fetch: Callable[[str], bytes] = cache_common.fetch_cached
 
 
-def registry_license(kind: str, name: str, version: str) -> tuple[str, str]:
-    """(license, where) the npm registry or crates.io states for one version; "" and why when none."""
+CRATE_PAGE = "https://crates.io/crates/"
+
+
+def registry_license(kind: str, name: str, version: str) -> tuple[str, str, str | None]:
+    """(license, where, homepage) of one version, from npm or crates.io; "" and why when no license."""
     url = REGISTRY[kind].format(name=urllib.parse.quote(name, safe="@/"), version=urllib.parse.quote(version))
     try:
         data = json.loads(fetch(url))
     except (OSError, ValueError) as exc:
-        return "", f"{url}: lookup failed: {exc}"
+        return "", f"{url}: lookup failed: {exc}", None
     if not isinstance(data, dict):
-        return "", f"{url}: not a JSON object"
+        return "", f"{url}: not a JSON object", None
     meta = data.get("version") if kind == CARGO else data
     lic = (
         (manifest_license(meta) if kind == NPM else str(meta.get("license") or ""))
         if isinstance(meta, dict)
         else ""
     )
-    return lic, url if lic else f"{url} (no license)"
+    page = project_url(data, name) if kind == NPM else CRATE_PAGE + name
+    return lic, url if lic else f"{url} (no license)", page
 
 
 def fill(blank: list[tuple[CachedArtifact, int]], kind: str, not_installed: str) -> None:
@@ -56,8 +61,9 @@ def fill(blank: list[tuple[CachedArtifact, int]], kind: str, not_installed: str)
     asked = [(kind, art.name, art.versions[i].version) for art, i in blank]
     with ThreadPoolExecutor(WORKERS) as pool:
         found = list(pool.map(lambda a: registry_license(*a), asked))
-    for (art, i), (lic, where) in zip(blank, found, strict=True):
+    for (art, i), (lic, where, page) in zip(blank, found, strict=True):
         pin = art.versions[i]
+        art.url = art.url or page
         art.versions[i] = replace(
             pin, license=lic, license_from=f"{pin.license_from.removesuffix(not_installed)}{where}"
         )

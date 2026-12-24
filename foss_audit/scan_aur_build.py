@@ -24,6 +24,8 @@ HOME = Path.home()
 LICENSE_START = re.compile(r"^[ \t]*license=", re.MULTILINE)
 PKGVER = re.compile(r"^[ \t]*pkgver=([^\s#$`]+)[ \t]*(?:#.*)?$", re.MULTILINE)
 
+URL = re.compile(r"""^[ \t]*url=(["']?)(\w+://[^\s"'$`]+)\1[ \t]*(?:#.*)?$""", re.MULTILINE)
+
 
 def license_words(pkgbuild: str) -> list[str] | None:
     """The words of the `license=` array or scalar; None when there is none or it does not parse."""
@@ -52,6 +54,12 @@ def version(pkgbuild: str) -> str | None:
     return found.group(1).strip("'\"") if found else None
 
 
+def homepage(pkgbuild: str) -> str | None:
+    """The literal `url=` value; None when it is computed (`$...`) or missing."""
+    found = URL.search(pkgbuild)
+    return found.group(2) if found else None
+
+
 def build_item(where: Path) -> Item | None:
     """The item for one build dir, or None when its PKGBUILD names only free licenses."""
     text = (where / "PKGBUILD").read_text(errors="replace")
@@ -69,6 +77,7 @@ def build_item(where: Path) -> Item | None:
         version=version(text),
         license=expr,
         reason=reason,
+        url=homepage(text),
         note=f"AUR build dir ~/{where.relative_to(HOME)}",
         removeCommand=rm_rf(where),
     )

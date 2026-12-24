@@ -64,9 +64,24 @@ def test_version(text: str, ver: str | None) -> None:
     assert scan_aur_build.version(text) == ver
 
 
+@pytest.mark.parametrize(
+    ("text", "url"),
+    [
+        ("url='https://a.example/x'\n", "https://a.example/x"),
+        ('url="https://b.example"  # home\n', "https://b.example"),
+        ("url=https://c.example\n", "https://c.example"),
+        ('url="https://github.com/$_name"\n', None),
+        ("_url='https://d.example'\n", None),
+        ("pkgname=x\n", None),
+    ],
+)
+def test_homepage(text: str, url: str | None) -> None:
+    assert scan_aur_build.homepage(text) == url
+
+
 def test_scan(aur: Path) -> None:
     pkgbuild(aur, "free-git", "license=('GPL-3.0-or-later' 'MIT')\n")
-    pkgbuild(aur, "teams", "pkgver=1.5\nlicense=('custom')\n")
+    pkgbuild(aur, "teams", "pkgver=1.5\nurl='https://teams.example'\nlicense=('custom')\n")
     pkgbuild(aur, "code-bin", "license=('custom: commercial')\n")
     pkgbuild(aur, "blank", "license=()\n")
     pkgbuild(aur, "broken", "license=('MIT\n")
@@ -77,6 +92,7 @@ def test_scan(aur: Path) -> None:
     assert all(i.source == "aur-build" and i.verdict == "nonfree" for i in items.values())
     teams = items["teams"]
     assert teams.version == "1.5"
+    assert teams.url == "https://teams.example"
     assert teams.license == "custom"
     assert teams.reason == "unrecognised license: custom"
     assert teams.to_json()["reason"] == "unrecognised license: custom; AUR build dir ~/sdk/aur/teams"
