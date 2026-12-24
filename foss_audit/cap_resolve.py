@@ -33,6 +33,7 @@ SHIM_DIR = Path.home() / ".local/share/foss-audit/shims"
 PYENV_SHIMS = Path(os.environ.get("PYENV_ROOT", Path.home() / ".pyenv")) / "shims"
 CRATE_CACHE = Path(os.environ.get("CARGO_HOME", Path.home() / ".cargo")) / "registry/cache"
 TIMEOUT_S = 120
+NESTED = "SHIM_RESOLVING"  # set for every resolver run: a check started inside one must not resolve again
 CRATES = "https://crates.io/api/v1/crates"
 CRATE_FILES = "https://static.crates.io/crates"
 AGENT = {"User-Agent": "foss-audit item cap (https://github.com/kuhy/foss-audit)"}
@@ -57,10 +58,23 @@ def real_tool(name: str) -> str | None:
 
 
 def run(argv: list[str], cwd: str | Path | None = None, stdin: str = "") -> str | None:
-    """stdout of a resolver run, None when it fails."""
+    """stdout of a resolver run, None when it fails.
+
+    None too inside another resolver run: a wrapper led our own tool call back to the shim, and going on
+    would loop until the RAM is full. The cap then refuses, so nothing gets past the check this way."""
+    if os.environ.get(NESTED):
+        return None
+    env = {**os.environ, NESTED: "1"}
     try:
         done = subprocess.run(
-            argv, cwd=cwd, input=stdin, capture_output=True, text=True, timeout=TIMEOUT_S, check=False
+            argv,
+            cwd=cwd,
+            env=env,
+            input=stdin,
+            capture_output=True,
+            text=True,
+            timeout=TIMEOUT_S,
+            check=False,
         )
     except OSError, subprocess.SubprocessError:
         return None

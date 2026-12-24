@@ -66,6 +66,13 @@ def test_real_tool_skips_the_build_queue_shims(tmp_path: Path, monkeypatch: pyte
     assert cap_resolve.real_tool("npm") == str(real / "npm")
 
 
+def test_a_resolver_inside_a_resolver_run_gives_up(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.delenv(cap_resolve.NESTED, raising=False)
+    assert cap_resolve.run(["sh", "-c", f"echo ${cap_resolve.NESTED}"]) == "1\n"
+    monkeypatch.setenv(cap_resolve.NESTED, "1")
+    assert cap_resolve.run(["echo", "x"]) is None
+
+
 def test_run_gives_stdout_only_on_success(monkeypatch: pytest.MonkeyPatch) -> None:
     assert cap_resolve.run(["sh", "-c", "cat; echo x"], stdin="in ") == "in x\n"
     assert cap_resolve.run(["sh", "-c", "echo x; exit 3"]) is None
