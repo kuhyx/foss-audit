@@ -49,9 +49,11 @@ scripts/phone_off.py on PACKAGE
 - Focuser keeps three lists: one for day, one for night and one for lockdown.
 - Focuser starts a lockdown when kuhy sleeps too long on a work day.
 - All three lists hold the Fossify apps for calls and texts.
-- The lockdown list does not hold kuhy's own phone app and clock.
-- No list holds HeliBoard, so Focuser hides it all the time.
-- Then you have no keyboard.
+- They hold HeliBoard and kuhy's own clock too, since 2026-12-24.
+- An old Focuser on the phone still hides HeliBoard, so you have no keyboard.
+- So you put the new Focuser on the phone first.
+  `~/src/phone-focus-mode/scripts/deploy_owner.sh` does this.
+- The lockdown list does not hold kuhy's own phone app.
 - So the tool wants an app that all three lists hold.
 - It wants this for calls, texts, names, the clock and the keyboard.
 - It reads the lists from the phone.
