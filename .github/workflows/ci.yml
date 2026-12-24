@@ -55,7 +55,7 @@ jobs:
         working-directory: app
     steps:
       - uses: actions/checkout@v4
-      - uses: kuhyx/utils/flutter-setup@flutter-setup-v1
+      - uses: kuhyx/utils/flutter-setup@flutter-setup-v2
         with:
           flutter-version: 3.50.4
           working-directory: app
