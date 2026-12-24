@@ -13,6 +13,8 @@
 # apksigner compiled from AOSP's apksig;
 # cmake, platform-tools = Arch's cmake/ninja and android-tools. The NDK
 # comes from foss_android_ndk.sh.
+# $FOSS_TOOLS = the build-tools/ folder of an unpacked lzhiyong release, so a
+# trial can run in a scratch folder: FOSS_SDK=<dir> FOSS_TOOLS=<dir> assemble.
 # Needs: curl, sha1sum, unzip, jmod/jar (OpenJDK), unshare (util-linux).
 set -euo pipefail
 
@@ -20,7 +22,7 @@ readonly FOSS_SDK="${FOSS_SDK:-$HOME/sdk/foss-android-sdk}"
 readonly GOOGLE_SDK="${GOOGLE_SDK:-$HOME/sdk/Android/Sdk}"
 readonly CACHE="${XDG_CACHE_HOME:-$HOME/.cache}/foss-android-sdk"
 readonly JDK="${JDK:-/usr/lib/jvm/java-21-openjdk}"
-readonly TOOLS="$HOME/.local/share/android-sdk-tools/build-tools"
+readonly TOOLS="${FOSS_TOOLS:-$HOME/.local/share/android-sdk-tools/build-tools}"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 readonly HERE
 # shellcheck source=scripts/lib/foss_android_apksigner.sh

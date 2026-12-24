@@ -11,6 +11,8 @@
 # Each phase stays under a minute; run them in that order. NDK_ABI picks the
 # ABI (arm64-v8a, armeabi-v7a, x86_64, x86); fetch, unpack-llvm and toolchain
 # are shared, the rest run once per ABI. riscv64 is not built.
+# Build all four: the jni plugin (in most of kuhy's Flutter apps) compiles
+# every ABI even with --target-platform=android-arm64.
 # Needs: curl, tar, gh, python3, clang, lld, llvm, cmake, ninja.
 set -euo pipefail
 
