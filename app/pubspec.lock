@@ -86,7 +86,7 @@ packages:
     description:
       path: design_system
       ref: "design_system-v0.5.3"
-      resolved-ref: fd7c25c598f861d56e94a2aa5c877b4f994c2fb6
+      resolved-ref: 93994789ce9ce6752df47f817b8d71093346844c
       url: "https://github.com/kuhyx/utils"
     source: git
     version: "0.5.3"
