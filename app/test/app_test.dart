@@ -185,6 +185,12 @@ void main() {
     await tab(tester, Icons.bar_chart);
     await press(tester, find.text('Google Play'));
     expect(rows(tester), ['Closed Chat', 'Ads Game']);
+    // The chips of the set are wider, so the source one starts off the end of the strip.
+    await tester.scrollUntilVisible(
+      chip('Source: Google Play'),
+      100,
+      scrollable: find.descendant(of: find.byType(FilterBar), matching: find.byType(Scrollable)).first,
+    );
     await press(tester, chip('Source: Google Play'));
     expect(rows(tester).first, 'Camera');
   });

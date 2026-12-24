@@ -68,79 +68,64 @@ class AuditRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final muted = theme.textTheme.bodySmall?.copyWith(color: theme.colorScheme.onSurfaceVariant);
     final alternative = item.alternative;
-    return Semantics(
+    // A picked row is filled with the accent, so its marks take the ink that goes on it.
+    final ink = selected ? Theme.of(context).colorScheme.onPrimary : null;
+    return ListTile(
       selected: selected,
-      child: Material(
-        color: selected ? theme.colorScheme.primaryContainer : Colors.transparent,
-        child: InkWell(
-          onTap: onTap,
-          onLongPress: onLongPress,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 10),
-            child: Row(
-              spacing: 12,
-              children: [
-                if (selected)
-                  const SizedBox.square(dimension: 40, child: Icon(Icons.check_circle))
-                else
-                  AppIcon(controller: controller, id: item.id),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    spacing: 2,
-                    children: [
-                      Text(item.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: theme.textTheme.titleSmall),
-                      Text(
-                        item.license.isEmpty ? item.reason : item.license,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: muted,
-                      ),
-                      if (item.hasCandidates) _candidates(theme),
-                    ],
-                  ),
-                ),
-                Column(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  spacing: 6,
-                  children: [
-                    Row(
-                      spacing: 6,
-                      children: [
-                        if (item.own) const Mark(Icons.person, 'Own app'),
-                        if (item.toReplace && alternative == null)
-                          Mark(Icons.warning_amber, 'Not researched yet', color: context.statusColors.warning),
-                        VerdictMark(item.verdict),
-                      ],
-                    ),
-                    if (alternative != null) ...[Bars.fit(alternative.fit), Bars.effort(alternative.effort)],
-                  ],
-                ),
-              ],
-            ),
+      onTap: onTap,
+      onLongPress: onLongPress,
+      leading: selected
+          ? const SizedBox.square(dimension: 40, child: Icon(Icons.check_circle))
+          : AppIcon(controller: controller, id: item.id),
+      title: Text(item.name, maxLines: 1, overflow: TextOverflow.ellipsis),
+      subtitle: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        spacing: 2,
+        children: [
+          Text(item.license.isEmpty ? item.reason : item.license, maxLines: 1, overflow: TextOverflow.ellipsis),
+          if (item.hasCandidates) _candidates(ink),
+        ],
+      ),
+      // 20 + 14 + 14 with two gaps of 4: the 56 px a row gives its trailing part.
+      trailing: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.end,
+        spacing: AppSpacing.xs,
+        children: [
+          Row(
+            mainAxisSize: MainAxisSize.min,
+            spacing: 6,
+            children: [
+              if (item.own) Mark(Icons.person, 'Own app', color: ink),
+              if (item.toReplace && alternative == null)
+                Mark(Icons.warning_amber, 'Not researched yet', color: ink ?? context.statusColors.warning),
+              VerdictMark(item.verdict, color: ink),
+            ],
           ),
-        ),
+          if (alternative != null) ...[
+            Bars.fit(alternative.fit, color: ink),
+            Bars.effort(alternative.effort, color: ink),
+          ],
+        ],
       ),
     );
   }
 
-  Widget _candidates(ThemeData theme) => Row(
+  Widget _candidates(Color? ink) => Row(
     spacing: AppSpacing.xs,
     children: [
       Mark(
         item.hasInstalledCandidate ? Icons.task_alt : Icons.eco,
         item.hasInstalledCandidate ? 'Alternative installed' : 'Alternatives',
         size: 14,
+        color: ink,
       ),
       Expanded(
         child: Text(
           item.alternative!.candidates.map((candidate) => candidate.name).join(', '),
           maxLines: 1,
           overflow: TextOverflow.ellipsis,
-          style: theme.textTheme.bodySmall,
         ),
       ),
     ],

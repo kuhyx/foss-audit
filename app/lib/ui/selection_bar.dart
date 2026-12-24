@@ -17,7 +17,6 @@ class SelectionBar extends StatelessWidget implements PreferredSizeWidget {
     final canCopy = promptable(items).isNotEmpty;
     final canUninstall = items.any((item) => !item.app.system);
     return AppBar(
-      backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
       leading: IconButton(tooltip: 'Clear', onPressed: controller.clearSelection, icon: const Icon(Icons.close)),
       title: Text('${items.length}'),
       actions: [

@@ -1,7 +1,7 @@
 name: foss_audit
 description: "Lists the phone's apps as free, partly free or not free, with free replacements and how hard an own one would be."
 publish_to: 'none'
-version: 1.0.0+1
+version: 1.0.1+2
 
 environment:
   sdk: ^3.13.7
@@ -12,7 +12,7 @@ dependencies:
   design_system:
     git:
       url: https://github.com/kuhyx/utils
-      ref: design_system-v0.5.3
+      ref: design_system-v0.6.5
       path: design_system
   flutter:
     sdk: flutter

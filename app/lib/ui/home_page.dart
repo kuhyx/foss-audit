@@ -64,20 +64,14 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     ),
   );
 
-  Widget _count(int count, IconData icon) => Badge.count(
-    count: count,
-    maxCount: 9999,
-    isLabelVisible: c.items != null,
-    backgroundColor: Theme.of(context).colorScheme.surfaceContainerHighest,
-    textColor: Theme.of(context).colorScheme.onSurface,
-    child: Icon(icon),
-  );
+  Widget _count(int count, IconData icon) =>
+      Badge.count(count: count, maxCount: 9999, isLabelVisible: c.items != null, child: Icon(icon));
 
   PreferredSizeWidget _searchBar() => AppBar(
     title: c.view == AuditView.list ? SearchField(controller: c) : null,
     actions: [IconButton(tooltip: 'Rescan', onPressed: c.scanning ? null : c.scan, icon: const Icon(Icons.refresh))],
     bottom: c.scanning && c.items != null
-        ? const PreferredSize(preferredSize: Size.fromHeight(2), child: LinearProgressIndicator(minHeight: 2))
+        ? const PreferredSize(preferredSize: Size.fromHeight(4), child: LinearProgressIndicator())
         : null,
   );
 

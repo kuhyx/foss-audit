@@ -47,22 +47,18 @@ class SummaryView extends StatelessWidget {
         VerdictBar(counts: counts, height: 20),
         const SizedBox(height: AppSpacing.lg),
         for (final MapEntry(:key, :value) in bySize)
-          InkWell(
+          ListTile(
+            contentPadding: EdgeInsets.zero,
             onTap: () => controller.drill(source: key),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 10),
-              child: Column(
-                spacing: 6,
-                children: [
-                  Row(
-                    children: [
-                      Expanded(child: Text(key, maxLines: 1, overflow: TextOverflow.ellipsis)),
-                      Text('${value.length}'),
-                    ],
-                  ),
-                  VerdictBar(counts: countVerdicts(value)),
-                ],
-              ),
+            title: Row(
+              children: [
+                Expanded(child: Text(key, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                Text('${value.length}'),
+              ],
+            ),
+            subtitle: Padding(
+              padding: const EdgeInsets.only(top: 6),
+              child: VerdictBar(counts: countVerdicts(value)),
             ),
           ),
       ],
@@ -81,22 +77,16 @@ class _Tile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final text = Theme.of(context).textTheme;
-    return Card(
-      margin: EdgeInsets.zero,
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
-          child: Column(
-            spacing: AppSpacing.xs,
-            children: [
-              VerdictMark(verdict, size: 28),
-              Text('$count', style: text.headlineMedium),
-              Text(share, style: text.bodySmall),
-            ],
-          ),
-        ),
+    return AppCard(
+      onTap: onTap,
+      padding: const EdgeInsets.symmetric(vertical: AppSpacing.md),
+      child: Column(
+        spacing: AppSpacing.xs,
+        children: [
+          VerdictMark(verdict, size: 28),
+          Text('$count', style: text.headlineMedium),
+          Text(share, style: text.bodySmall),
+        ],
       ),
     );
   }

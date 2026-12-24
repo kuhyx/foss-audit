@@ -20,14 +20,17 @@ const verdictIcons = {
 };
 
 class VerdictMark extends StatelessWidget {
-  const VerdictMark(this.verdict, {this.size = 20, super.key});
+  const VerdictMark(this.verdict, {this.size = 20, this.color, super.key});
 
   final Verdict verdict;
   final double size;
 
+  /// Replaces the verdict's own colour where that would not be read (on the accent fill).
+  final Color? color;
+
   @override
   Widget build(BuildContext context) =>
-      Icon(verdictIcons[verdict], color: verdictColors[verdict], size: size, semanticLabel: verdict.label);
+      Icon(verdictIcons[verdict], color: color ?? verdictColors[verdict], size: size, semanticLabel: verdict.label);
 }
 
 /// A muted icon with a spoken name.
@@ -46,31 +49,48 @@ class Mark extends StatelessWidget {
 
 /// [filled] of [total] little bars behind an icon.
 class Bars extends StatelessWidget {
-  const Bars({required this.icon, required this.filled, required this.total, required this.spoken, super.key});
+  const Bars({
+    required this.icon,
+    required this.filled,
+    required this.total,
+    required this.spoken,
+    this.color,
+    super.key,
+  });
 
   /// More bars = the alternative fits better.
-  Bars.fit(Fit fit, {Key? key})
-    : this(icon: Icons.track_changes, filled: fit.index, total: 3, spoken: 'Fit: ${fit.label}', key: key);
+  Bars.fit(Fit fit, {Color? color, Key? key})
+    : this(icon: Icons.track_changes, filled: fit.index, total: 3, spoken: 'Fit: ${fit.label}', color: color, key: key);
 
   /// More bars = more work to build an own one.
-  Bars.effort(Effort effort, {Key? key})
-    : this(icon: Icons.handyman, filled: effort.index + 1, total: 4, spoken: 'Effort: ${effort.label}', key: key);
+  Bars.effort(Effort effort, {Color? color, Key? key})
+    : this(
+        icon: Icons.handyman,
+        filled: effort.index + 1,
+        total: 4,
+        spoken: 'Effort: ${effort.label}',
+        color: color,
+        key: key,
+      );
 
   final IconData icon;
   final int filled;
   final int total;
   final String spoken;
+  final Color? color;
 
   @override
   Widget build(BuildContext context) {
     final scheme = Theme.of(context).colorScheme;
+    final ink = color ?? scheme.onSurface;
+    final muted = color ?? scheme.onSurfaceVariant;
     return Semantics(
       label: spoken,
       child: ExcludeSemantics(
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
-            Icon(icon, size: 14, color: scheme.onSurfaceVariant),
+            Icon(icon, size: 14, color: muted),
             const SizedBox(width: AppSpacing.xs),
             for (var i = 0; i < total; i++)
               Container(
@@ -78,8 +98,8 @@ class Bars extends StatelessWidget {
                 height: 12,
                 margin: const EdgeInsets.only(right: 2),
                 decoration: BoxDecoration(
-                  color: i < filled ? scheme.onSurface : null,
-                  border: Border.all(color: scheme.onSurfaceVariant),
+                  color: i < filled ? ink : null,
+                  border: Border.all(color: muted),
                   borderRadius: BorderRadius.circular(1),
                 ),
               ),

@@ -37,7 +37,6 @@ class _SearchFieldState extends State<SearchField> {
       autocorrect: false,
       textInputAction: TextInputAction.search,
       decoration: InputDecoration(
-        isDense: true,
         prefixIcon: const Icon(Icons.search),
         suffixIcon: c.filter.query.isEmpty
             ? null
@@ -80,7 +79,15 @@ class FilterBar extends StatelessWidget {
               spoken: verdict.label,
               selected: filter.verdicts.contains(verdict),
               onTap: () => set(filter.toggle(verdict)),
-              children: [VerdictMark(verdict, size: 16), Text('${counts[verdict] ?? 0}')],
+              children: [
+                // On the accent fill the verdict colour is not read: the shape still says which it is.
+                VerdictMark(
+                  verdict,
+                  size: 16,
+                  color: filter.verdicts.contains(verdict) ? Theme.of(context).colorScheme.onPrimary : null,
+                ),
+                Text('${counts[verdict] ?? 0}'),
+              ],
             ),
           GlyphChip(
             spoken: switch (filter.own) {
@@ -143,10 +150,10 @@ class FilterBar extends StatelessWidget {
   }
 
   Widget _strip(List<Widget> chips) => SizedBox(
-    height: 44,
+    height: 48,
     child: ListView.separated(
       scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
       itemCount: chips.length,
       separatorBuilder: (_, _) => const SizedBox(width: AppSpacing.sm),
       itemBuilder: (_, index) => chips[index],
@@ -154,7 +161,7 @@ class FilterBar extends StatelessWidget {
   );
 }
 
-/// An on/off pill of icons and numbers with a spoken name.
+/// An on/off chip of icons and numbers with a spoken name.
 class GlyphChip extends StatelessWidget {
   const GlyphChip({
     required this.spoken,
@@ -170,26 +177,23 @@ class GlyphChip extends StatelessWidget {
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Semantics(
-      label: spoken,
-      button: true,
+  Widget build(BuildContext context) => Semantics(
+    label: spoken,
+    button: true,
+    selected: selected,
+    excludeSemantics: true,
+    onTap: onTap,
+    child: FilterChip(
       selected: selected,
-      excludeSemantics: true,
-      onTap: onTap,
-      child: Material(
-        color: selected ? scheme.primaryContainer : scheme.surfaceContainerHighest,
-        shape: StadiumBorder(side: BorderSide(color: selected ? scheme.primary : Colors.transparent)),
-        clipBehavior: Clip.antiAlias,
-        child: InkWell(
-          onTap: onTap,
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14),
-            child: Row(mainAxisSize: MainAxisSize.min, spacing: 6, children: children),
-          ),
+      showCheckmark: false,
+      onSelected: (_) => onTap(),
+      // Icons in the label follow the label's ink, on and off.
+      label: Builder(
+        builder: (context) => IconTheme.merge(
+          data: IconThemeData(color: DefaultTextStyle.of(context).style.color),
+          child: Row(mainAxisSize: MainAxisSize.min, spacing: 6, children: children),
         ),
       ),
-    );
-  }
+    ),
+  );
 }

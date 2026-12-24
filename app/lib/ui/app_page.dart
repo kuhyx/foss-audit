@@ -95,7 +95,10 @@ class AppPage extends StatelessWidget {
   }
 
   Widget _line(Widget mark, String text, {String? link}) {
-    final row = Padding(
+    if (link != null) {
+      return ListTile(contentPadding: EdgeInsets.zero, leading: mark, title: Text(text), onTap: () => _open(link));
+    }
+    return Padding(
       padding: const EdgeInsets.symmetric(vertical: AppSpacing.sm),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -106,7 +109,6 @@ class AppPage extends StatelessWidget {
         ],
       ),
     );
-    return link == null ? row : InkWell(onTap: () => _open(link), child: row);
   }
 
   void _open(String url) => unawaited(controller.phone.openLink(url));
