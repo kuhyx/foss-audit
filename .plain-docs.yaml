@@ -10,6 +10,10 @@ names:
   dmenu: The dmenu tool lets you pick an app from a list.
   rofi: The rofi tool lets you pick an app from a list.
   systemd: Linux starts and stops each service with systemd.
+  Focuser: The Focuser app hides apps on kuhy's phone by day and by night.
+  Fossify: Fossify makes free apps for calls, texts and more.
+  HeliBoard: HeliBoard gives you keys on the screen to type with.
+  Etar: The Etar app shows your dates.
 terms:
   license:
     forms: [license, licenses]
@@ -37,3 +41,19 @@ terms:
     means: A shim wraps a tool and checks each call first.
   audit:
     means: An audit checks each item in a set by a rule.
+  emulator:
+    means: An emulator runs a fake phone on the PC.
+  restart:
+    forms: [restart, restarts]
+    means: A restart shuts the phone down and starts it again.
+  keyboard:
+    forms: [keyboard, keyboards]
+    means: A keyboard app lets you type on the phone.
+  lockdown:
+    means: A lockdown hides all but a few apps.
+  assistant:
+    means: The assistant app hears what you say and helps you.
+  settings:
+    means: The settings app holds each switch of the phone.
+  calendar:
+    means: A calendar app shows your dates.

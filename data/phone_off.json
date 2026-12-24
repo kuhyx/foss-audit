@@ -1,0 +1,31 @@
+{
+  "_": "The Google apps scripts/phone_off.py may switch off, least risky first. job: another app must answer this intent first. always: that app must stay visible in every Focuser mode. ask: what only kuhy can check (needs --done).",
+  "apps": [
+    {"package": "com.google.android.apps.tips", "name": "My Pixel"},
+    {"package": "com.google.android.apps.diagnosticstool", "name": "DiagnosticsTool"},
+    {"package": "com.google.android.accessibility.soundamplifier", "name": "Sound Amplifier"},
+    {"package": "com.google.android.apps.accessibility.voiceaccess", "name": "Voice Access"},
+    {"package": "com.google.audio.hearing.visualization.accessibility.scribe", "name": "Live Transcribe"},
+    {"package": "com.google.android.apps.pixel.nowplaying", "name": "Now Playing"},
+    {"package": "com.google.android.videos", "name": "Google TV"},
+    {"package": "com.google.android.apps.weather", "name": "Pixel Weather"},
+    {"package": "com.google.android.calculator", "name": "Calculator"},
+    {"package": "com.google.ambient.streaming", "name": "Cross-device settings"},
+    {"package": "com.google.android.projection.gearhead", "name": "Android Auto"},
+    {"package": "com.google.android.apps.recorder", "name": "Recorder", "ask": "Every recording you want is copied out of Google's Recorder."},
+    {"package": "com.google.android.apps.nbu.files", "name": "Files by Google", "ask": "Google's Safe folder is empty. No other app can open it."},
+    {"package": "com.google.android.apps.docs", "name": "Google Drive", "ask": "You need no file from Drive offline on the phone."},
+    {"package": "com.google.android.GoogleCamera", "name": "Pixel Camera", "job": "-a android.media.action.STILL_IMAGE_CAMERA"},
+    {"package": "com.google.android.apps.maps", "name": "Google Maps", "job": "-a android.intent.action.VIEW -d geo:1,1"},
+    {"package": "com.google.android.apps.photos", "name": "Google Photos", "job": "-a android.intent.action.VIEW -t image/jpeg -d content://media/external/images/media/1", "ask": "Google Photos shows its backup as complete, or you copied the pictures elsewhere."},
+    {"package": "com.google.android.calendar", "name": "Google Calendar", "job": "-a android.intent.action.INSERT -t vnd.android.cursor.dir/event", "ask": "The other calendar app gets a new event from Google by itself: this app does the sync for apps like Etar."},
+    {"package": "com.google.android.gm", "name": "Gmail", "job": "-a android.intent.action.SENDTO -d mailto:a@b.c", "ask": "The other mail app received a new mail."},
+    {"package": "com.google.android.googlequicksearchbox", "name": "Google", "ask": "You need no assistant, no Lens and no search bar on the home screen."},
+    {"package": "com.google.android.apps.safetyhub", "name": "Personal Safety", "ask": "You accept no car crash detection, and Oksigenia SOS sent a test alert."},
+    {"package": "com.google.android.contacts", "name": "Google Contacts", "job": "-a android.intent.action.INSERT -t vnd.android.cursor.dir/contact", "always": true, "ask": "The other contacts app shows your contacts."},
+    {"package": "com.google.android.deskclock", "name": "Google Clock", "job": "-a android.intent.action.SET_ALARM", "always": true, "ask": "An alarm of the other clock app rang on this phone."},
+    {"package": "com.google.android.apps.messaging", "name": "Google Messages", "job": "-a android.intent.action.SENDTO -d smsto:1", "always": true, "ask": "RCS chats are turned off in Google Messages, and the other app sent and received an SMS."},
+    {"package": "com.google.android.dialer", "name": "Google Phone", "job": "-a android.intent.action.DIAL -d tel:1", "always": true, "ask": "The other phone app made and took a call."},
+    {"package": "com.google.android.inputmethod.latin", "name": "Gboard", "always": true, "ask": "You typed with the other keyboard, also at home with Focuser on."}
+  ]
+}

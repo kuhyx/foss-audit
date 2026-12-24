@@ -16,6 +16,7 @@
 - one-shot scan: `.venv/bin/python -m foss_audit.scan --summary`
 - load time: `scripts/e2e/load_time.py warm 'http://127.0.0.1:5190/?view=table'` (median of 5 fresh-browser loads, API on a saved scan) or `cold <ui-url> <shot-dir> 2 8`
 - e2e: `scripts/e2e_selection.sh` (runs on the committed `fixtures/e2e_scan.json`, so it ignores what is installed; an explicit scan path works too; multi-select + full flow + no-visible-words guard `scripts/e2e/text_free.py`, headless Chromium, ~17 s; run `pnpm run build` first)
+- switch off a Google app on the unrooted phone: `scripts/phone_off.py [off|on PACKAGE] [--done]` (one at a time, restarts the phone, undoes itself; `DOCS-phone-off.md`)
 - phone app test: `cd app && flutter analyze && flutter test --coverage` (kuhy asked for 100% here: no `DA:<line>,0` in `app/coverage/lcov.info`)
 - phone app release: `~/src/app-store/scripts/store.sh release app --detach` (after the push; signs, builds, puts it on the AppStore shelf)
 - phone app build time: 33 s on a busy PC (60 s is the board's limit), with R8 and `lintVital` on: the Dart code compiles beside them (`app/android/flutter_worker.gradle`), build cache on; `~/.gradle/gradle.properties` wins over the project's, so JVM and daemon flags there do nothing
