@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import re
+import shlex
 import subprocess
 import time
 
@@ -16,6 +18,9 @@ class NoAnswerError(Exception):
 
 class Phone:
     """One device, reached with adb."""
+
+    code = ""  # what unlocks it, when the owner typed it in
+    sims = ""  # how its SIM cards looked while it was unlocked
 
     def __init__(self, serial: str | None) -> None:
         self.adb = ["adb", *(["-s", serial] if serial else [])]
@@ -45,6 +50,38 @@ class Phone:
             return self.sh(command, tries=1)
         except NoAnswerError:
             return ""
+
+    def secret(self, command: str) -> str:
+        """Run a command that holds the code: over stdin, so no process list on the PC shows it."""
+        call = [*self.adb, "shell"]
+        return subprocess.run(
+            call, input=f"{command}\n", capture_output=True, text=True, timeout=60, check=False
+        ).stdout
+
+    def right_code(self, code: str) -> bool:
+        return "verified successfully" in self.secret(f"locksettings verify --old {shlex.quote(code)}")
+
+    def locked(self) -> bool:
+        return "=true" in self.sh("dumpsys activity activities | grep mKeyguardShowing=")
+
+    def unlock(self) -> bool:
+        """Type the code, once: wrong tries lock the phone for longer and longer. A SIM card that waits for
+        its PIN shows its own screen first, and three wrong codes there block the card, so it must look as
+        it did when the phone was unlocked.
+        """
+        if not self.code or not self.sims or re.search("PIN|PUK", self.sims):
+            return False
+        for _ in range(12):
+            if self.now("getprop gsm.sim.state") == self.sims:
+                break
+            time.sleep(5)
+        else:
+            return False
+        self.now("input keyevent KEYCODE_WAKEUP; wm dismiss-keyguard")
+        time.sleep(3)
+        self.secret(f"input text {shlex.quote(self.code.replace(' ', '%s'))}; input keyevent ENTER")
+        time.sleep(12)
+        return self.now("getprop sys.user.0.ce_available") == "true"
 
     def packages(self, flag: str = "") -> set[str]:
         return {

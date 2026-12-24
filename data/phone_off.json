@@ -1,5 +1,5 @@
 {
-  "_": "The Google apps scripts/phone_off.py may switch off, least risky first. job: another app must answer this intent first. always: that app must stay visible in every Focuser mode. ask: what only kuhy can check (needs --done).",
+  "_": "The Google apps scripts/phone_off.py may switch off, least risky first. job: another app must answer this intent first. always: that app must stay visible in every Focuser mode. ask: what only kuhy can check (needs --done). note: what he should know afterwards.",
   "apps": [
     {"package": "com.google.android.apps.tips", "name": "My Pixel"},
     {"package": "com.google.android.apps.diagnosticstool", "name": "DiagnosticsTool"},
@@ -12,12 +12,12 @@
     {"package": "com.google.android.calculator", "name": "Calculator"},
     {"package": "com.google.ambient.streaming", "name": "Cross-device settings"},
     {"package": "com.google.android.projection.gearhead", "name": "Android Auto"},
-    {"package": "com.google.android.apps.recorder", "name": "Recorder", "ask": "Every recording you want is copied out of Google's Recorder."},
-    {"package": "com.google.android.apps.nbu.files", "name": "Files by Google", "ask": "Google's Safe folder is empty. No other app can open it."},
-    {"package": "com.google.android.apps.docs", "name": "Google Drive", "ask": "You need no file from Drive offline on the phone."},
+    {"package": "com.google.android.apps.recorder", "name": "Recorder", "note": "Your recordings stay inside it. `phone_off.py on` brings them back."},
+    {"package": "com.google.android.apps.nbu.files", "name": "Files by Google", "note": "Its Safe folder stays inside it. `phone_off.py on` brings it back."},
+    {"package": "com.google.android.apps.docs", "name": "Google Drive", "note": "Offline files stay inside it. `phone_off.py on` brings them back."},
     {"package": "com.google.android.GoogleCamera", "name": "Pixel Camera", "job": "-a android.media.action.STILL_IMAGE_CAMERA"},
     {"package": "com.google.android.apps.maps", "name": "Google Maps", "job": "-a android.intent.action.VIEW -d geo:1,1"},
-    {"package": "com.google.android.apps.photos", "name": "Google Photos", "job": "-a android.intent.action.VIEW -t image/jpeg -d content://media/external/images/media/1", "ask": "Google Photos shows its backup as complete, or you copied the pictures elsewhere."},
+    {"package": "com.google.android.apps.photos", "name": "Google Photos", "job": "-a android.intent.action.VIEW -t image/jpeg -d content://media/external/images/media/1", "note": "New pictures no longer go to Google. All pictures on the phone stay there."},
     {"package": "com.google.android.calendar", "name": "Google Calendar", "job": "-a android.intent.action.INSERT -t vnd.android.cursor.dir/event", "ask": "The other calendar app gets a new event from Google by itself: this app does the sync for apps like Etar."},
     {"package": "com.google.android.gm", "name": "Gmail", "job": "-a android.intent.action.SENDTO -d mailto:a@b.c", "ask": "The other mail app received a new mail."},
     {"package": "com.google.android.googlequicksearchbox", "name": "Google", "ask": "You need no assistant, no Lens and no search bar on the home screen."},

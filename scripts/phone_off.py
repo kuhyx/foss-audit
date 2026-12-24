@@ -30,6 +30,7 @@ ROLES = ("DIALER", "SMS", "ASSISTANT", "BROWSER", "HOME", "CALL_SCREENING", "CAL
 SAVE_SECONDS = 20  # Android saves the switched-off state late: a reboot straight away lost it 4 times of 4
 BOOT_SECONDS = 420
 ASK_AGAIN = 60.0
+LOCK_SCREEN_SECONDS = 25  # it comes later than sys.boot_completed
 # What com.android.phone and SystemUI have and none of the 14 apps rehearsed on the emulator has.
 CORE = re.compile(r"flags=\[[^\]]* PERSISTENT |SharedUserSetting\{\S+ android\.")
 VITAL = {
@@ -114,8 +115,10 @@ def restart(phone: Phone) -> bool:
             if unlocked == "true":
                 return True
             if not told:
-                say("The phone is up. Unlock it now.")
-                told = True
+                time.sleep(LOCK_SCREEN_SECONDS if phone.code else 0)
+                if not phone.unlock():
+                    say("The phone is up. Unlock it now.")
+            told = True
         time.sleep(3)
     return False
 
