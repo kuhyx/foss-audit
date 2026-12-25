@@ -62,7 +62,10 @@ export class CopyButton extends HTMLElement {
       return;
     }
     const title = this.getAttribute("label") ?? "Copy remove command";
-    const button = html("button", { "aria-label": title, class: "btn btn-small", title: "Copy", type: "button" }, this.getAttribute("button-text") ?? "⧉");
+    const words = this.getAttribute("button-text");
+    // A lone mark is an icon button; with words it is the small button.
+    const look = words === null ? "icon-btn" : "btn btn-small";
+    const button = html("button", { "aria-label": title, class: look, title: "Copy", type: "button" }, words ?? "⧉");
     button.addEventListener("click", (event) => {
       event.stopPropagation();
       void this.#copy();

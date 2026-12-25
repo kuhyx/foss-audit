@@ -18,7 +18,7 @@ export interface SourceChartOptions {
 }
 
 const BAR = 18;
-const ROW = 32;
+const ROW = 48;
 const RADIUS = 4;
 const LABEL_W = 112;
 const TOTAL_W = 64;

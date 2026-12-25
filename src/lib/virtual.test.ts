@@ -32,7 +32,7 @@ describe("scrollTopToReveal", () => {
   });
 
   it("scrolls down just enough to show the whole row", () => {
-    expect(scrollTopToReveal(30, 0, 800)).toBe(31 * ROW_HEIGHT - 760);
+    expect(scrollTopToReveal(30, 0, 800)).toBe(31 * ROW_HEIGHT - 752);
   });
 });
 

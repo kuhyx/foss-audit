@@ -178,7 +178,7 @@ describe("items-table", () => {
     const table = mount("items-table");
     const position = stubScrollTop(find(table, ".table-scroll"));
     openItem("pacman:pkg300");
-    expect(position.top).toBe(301 * 40 - 760);
+    expect(position.top).toBe(301 * 40 - 752);
     expect(find(table, '.tr.row[data-id="pacman:pkg300"]').getAttribute("aria-selected")).toBe("true");
   });
 
@@ -204,9 +204,9 @@ describe("items-table", () => {
     expect(position.top).toBe(0);
     Object.defineProperty(scroller, "clientHeight", { configurable: true, get: () => 800 });
     notify();
-    expect(position.top).toBe(301 * 40 - 760);
+    expect(position.top).toBe(301 * 40 - 752);
     notify();
-    expect(position.top).toBe(301 * 40 - 760);
+    expect(position.top).toBe(301 * 40 - 752);
   });
 
   it("reveals nothing when the observer fires with no pending reveal", () => {

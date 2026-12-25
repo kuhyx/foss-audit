@@ -50,7 +50,6 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         appBar: c.selected.isEmpty ? _searchBar() : SelectionBar(controller: c),
         body: _body(context),
         bottomNavigationBar: NavigationBar(
-          height: 56,
           labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
           selectedIndex: c.view.index,
           onDestinationSelected: (index) => c.view = AuditView.values[index],

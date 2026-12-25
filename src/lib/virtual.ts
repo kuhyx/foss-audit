@@ -1,5 +1,6 @@
-// Table window: a sticky header one row tall, then `count * ROW_HEIGHT` of body, mounted near the viewport only.
+// Table window: a sticky header `HEADER_HEIGHT` tall, then `count * ROW_HEIGHT` of body, mounted near the viewport only.
 export const ROW_HEIGHT = 40;
+export const HEADER_HEIGHT = 48;
 export const OVERSCAN = 12;
 
 export interface RowRange {
@@ -8,7 +9,7 @@ export interface RowRange {
 }
 
 function bodyViewport(viewportHeight: number): number {
-  return Math.max(0, viewportHeight - ROW_HEIGHT);
+  return Math.max(0, viewportHeight - HEADER_HEIGHT);
 }
 
 export function visibleRange(scrollTop: number, viewportHeight: number, count: number): RowRange {

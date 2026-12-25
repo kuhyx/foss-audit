@@ -1,7 +1,7 @@
 name: foss_audit
 description: "Lists the phone's apps as free, partly free or not free, with free replacements and how hard an own one would be."
 publish_to: 'none'
-version: 1.0.2+3
+version: 1.0.3+4
 
 environment:
   sdk: ^3.13.7
