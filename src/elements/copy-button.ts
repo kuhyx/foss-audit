@@ -72,7 +72,7 @@ export class CopyButton extends HTMLElement {
     });
     this.#statusElement = html("span", { "aria-label": STATUS_LABELS[this.#status], "aria-live": "polite", class: "copy-status" }, STATUS_TEXT[this.#status]);
     const isShowText = command !== null && this.getAttribute("show-text") !== "false";
-    const text = isShowText ? html("code", { class: "command" }, command) : null;
+    const text = isShowText ? html("code", { class: "command well" }, command) : null;
     this.replaceChildren(html("span", { class: "copy" }, text, button, this.#statusElement));
   }
 

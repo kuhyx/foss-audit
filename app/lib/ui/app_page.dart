@@ -120,11 +120,11 @@ class AppPage extends StatelessWidget {
       _rated(Bars.effort(alternative.effort), alternative.effort.label, alternative.why),
       _rated(Bars.fit(alternative.fit), '', alternative.lockIn),
       for (final candidate in alternative.candidates)
-        Card(
+        AppCard(
           margin: const EdgeInsets.only(top: AppSpacing.sm),
-          clipBehavior: Clip.antiAlias,
+          padding: EdgeInsets.zero,
+          onTap: () => _open(candidate.url),
           child: ListTile(
-            onTap: () => _open(candidate.url),
             leading: candidate.installed
                 ? Mark(Icons.task_alt, 'Installed', size: 24, color: context.statusColors.success)
                 : const Mark(Icons.eco, 'Alternative', size: 24),
@@ -142,7 +142,7 @@ class AppPage extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.start,
       spacing: 12,
       children: [
-        SizedBox(width: 48, child: bars),
+        SizedBox(width: 64, child: bars),
         Expanded(child: Text([label, text].where((part) => part.isNotEmpty).join('\n'))),
       ],
     ),

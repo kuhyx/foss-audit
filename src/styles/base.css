@@ -41,20 +41,9 @@ a {
   overflow-wrap: anywhere;
 }
 
-code,
-kbd {
+code {
   font-family: var(--font-mono);
   font-size: var(--text-label);
-}
-
-kbd {
-  display: inline-block;
-  min-width: 2em;
-  padding: 0 var(--space-1);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface-2);
-  text-align: center;
 }
 
 .muted {
@@ -63,19 +52,6 @@ kbd {
 
 .caption {
   font-size: var(--text-label);
-}
-
-.dot,
-.swatch {
-  display: inline-block;
-  flex: none;
-  width: 10px;
-  height: 10px;
-  border-radius: 50%;
-}
-
-.swatch {
-  border-radius: 2px;
 }
 
 .verdict {

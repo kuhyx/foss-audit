@@ -17,6 +17,7 @@ import { commandButton } from "../render/command.ts";
 import { html } from "../render/dom.ts";
 import { fitMark, glyph, GLYPH } from "../render/glyph.ts";
 import { verdictBadge } from "../render/verdict-badge.ts";
+import { warningPill } from "../render/warning-pill.ts";
 
 function fitRank(item: Item): number {
   return item.alternative === null ? FITS.length : FITS.indexOf(item.alternative.fit);
@@ -71,6 +72,7 @@ function card(item: Item): HTMLElement {
       : html(
           "p",
           { class: "warning-line" },
+          warningPill(),
           glyph(GLYPH.requiredBy, "Required by these; removing it is not a one-command job:"),
           " ",
           item.requiredBy.join(", "),

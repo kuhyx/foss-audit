@@ -56,11 +56,8 @@
   align-items: center;
 }
 
+/* A long command wraps inside its well. */
 .command {
-  padding: var(--space-1) var(--space-2);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--bg);
   overflow-wrap: anywhere;
 }
 

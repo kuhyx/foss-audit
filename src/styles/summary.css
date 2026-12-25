@@ -99,6 +99,7 @@
 
 .chart-rows {
   position: relative;
+  font-size: var(--text-label);
   display: grid;
   column-gap: var(--space-2);
 }
@@ -107,23 +108,15 @@
   display: contents;
 }
 
-/* one-look: the chart's own axis label (a source name), not a control of the set. */
 .chart-label {
   overflow: hidden;
-  padding: 0;
-  border: 0;
-  background: none;
-  color: var(--text);
-  font: inherit;
-  font-size: var(--text-label);
-  text-align: right;
   text-overflow: ellipsis;
   white-space: nowrap;
-  cursor: pointer;
 }
 
-.chart-label:hover {
-  text-decoration: underline;
+/* Beats the shared `.tap`, which starts its text at the left. */
+.chart-row .chart-label {
+  text-align: right;
 }
 
 .chart-total {
@@ -134,7 +127,6 @@
 }
 
 .segment {
-  cursor: pointer;
   outline: none;
 }
 
@@ -153,12 +145,6 @@
   z-index: 2;
   display: grid;
   gap: var(--space-1);
-  padding: var(--space-2) var(--space-3);
-  border: 1px solid var(--border);
-  border-radius: var(--radius-sm);
-  background: var(--surface-2);
-  box-shadow: var(--shadow-1);
-  font-size: var(--text-label);
   white-space: nowrap;
   pointer-events: none;
   /* Below the hovered bar, so it never covers the legend above the chart. */

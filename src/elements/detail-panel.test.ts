@@ -17,8 +17,8 @@ function open(item: Item, extra: readonly Item[] = []): HTMLElement {
   return mount("detail-panel");
 }
 
-function dialog(): HTMLDialogElement | null {
-  return document.querySelector("dialog.panel");
+function dialog(): HTMLElement | null {
+  return document.querySelector('.panel[role="dialog"]');
 }
 
 beforeEach(() => {
@@ -27,9 +27,9 @@ beforeEach(() => {
 });
 
 describe("detail-panel", () => {
-  it("is an open, non-modal <dialog> with every field, the alternative and the remove command", async () => {
+  it("is a non-modal dialog with every field, the alternative and the remove command", async () => {
     open(CHROME);
-    expect(dialog()).toHaveAttribute("open");
+    expect(dialog()).not.toHaveAttribute("aria-modal");
     expect(screen.getByRole("heading", { name: "google-chrome" })).toBeInTheDocument();
     expect(screen.getByRole("img", { name: "Non-free" })).toBeInTheDocument();
     expect(screen.getAllByText("custom:chrome")).toHaveLength(2);
@@ -237,13 +237,5 @@ describe("detail-panel", () => {
     expect(store.getState().url.selected).toBeNull();
     expect(globalThis.location.search).not.toContain("sel=");
     expect(element).toBeEmptyDOMElement();
-  });
-
-  it("turns the dialog's own cancel (Esc) into the close action", () => {
-    open(CHROME);
-    const cancel = new Event("cancel", { cancelable: true });
-    dialog()?.dispatchEvent(cancel);
-    expect(cancel.defaultPrevented).toBe(true);
-    expect(store.getState().url.selected).toBeNull();
   });
 });

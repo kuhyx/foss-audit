@@ -36,11 +36,9 @@
   white-space: pre-wrap;
 }
 
-/* one-look: the pasted text is a command's output, so it keeps the code face. */
 #paste textarea {
   box-sizing: border-box;
   width: 100%;
-  font-family: var(--font-mono);
 }
 
 #paste-status code {
@@ -73,8 +71,7 @@
     grid-column: auto;
   }
 
-  /* one-look: the side column covers a phone screen; it is not a popup. */
-  dialog.panel[open] {
+  .panel {
     position: fixed;
     z-index: 10;
     inset: 0;

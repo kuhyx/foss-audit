@@ -10,23 +10,6 @@
   background: var(--surface-1);
 }
 
-/* one-look: a side column that is a <dialog> for its meaning, not a popup: it has no dialog box. */
-dialog.panel {
-  position: static;
-  width: auto;
-  max-width: none;
-  height: auto;
-  max-height: none;
-  margin: 0;
-  padding: 0;
-  overflow: visible;
-  border-width: 0 0 0 1px;
-  border-style: solid;
-  border-color: var(--border);
-  border-radius: 0;
-  color: inherit;
-}
-
 .panel-head {
   display: flex;
   gap: var(--space-3);
@@ -98,17 +81,8 @@ dialog.panel {
   align-items: baseline;
 }
 
-/* A warning line: the ⚠ badge carries the state (silent: the line's own label is spoken). */
-.warning-line::before {
-  content: "⚠" / "";
-  display: inline-block;
+.warning-line > .pill {
   margin-right: var(--space-2);
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-sm);
-  background: var(--warning);
-  color: var(--on-fill);
-  font-size: var(--text-label);
-  font-weight: 600;
 }
 
 /* ---------- easy wins ---------- */

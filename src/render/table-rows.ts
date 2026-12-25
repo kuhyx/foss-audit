@@ -133,7 +133,7 @@ export function buildHeader(headerCheckbox: HTMLInputElement): HTMLElement {
     const symbol = html("span", { "aria-hidden": "true", class: "icon" }, GLYPH[HEADER_GLYPHS[column.id] ?? "name"]);
     const button = html(
       "button",
-      { "aria-label": column.header, class: "th-button bare", "data-column": column.id, title: column.tip, type: "button" },
+      { "aria-label": column.header, class: "th-button tap bare", "data-column": column.id, title: column.tip, type: "button" },
       symbol,
       mark,
     );
@@ -167,7 +167,7 @@ export function buildRow(item: Item, index: number, totals: RankTotals): HTMLEle
   const cells = COLUMNS.map((column) => html("div", { class: "td", role: "cell" }, ...cellContent(column, item, totals)));
   const row = html(
     "div",
-    { "aria-rowindex": index + 2, class: "tr row", "data-id": item.id, role: "row", tabindex: -1 },
+    { "aria-rowindex": index + 2, class: "tr row tap", "data-id": item.id, role: "row", tabindex: -1 },
     html("div", { class: "td td-check", role: "cell" }, check),
     ...cells,
   );

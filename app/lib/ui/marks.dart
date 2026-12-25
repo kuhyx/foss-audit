@@ -47,7 +47,7 @@ class Mark extends StatelessWidget {
       Icon(icon, size: size, color: color ?? Theme.of(context).colorScheme.onSurfaceVariant, semanticLabel: spoken);
 }
 
-/// [filled] of [total] little bars behind an icon.
+/// [filled] of [total] dots behind an icon.
 class Bars extends StatelessWidget {
   const Bars({
     required this.icon,
@@ -58,11 +58,11 @@ class Bars extends StatelessWidget {
     super.key,
   });
 
-  /// More bars = the alternative fits better.
+  /// More dots = the alternative fits better.
   Bars.fit(Fit fit, {Color? color, Key? key})
     : this(icon: Icons.track_changes, filled: fit.index, total: 3, spoken: 'Fit: ${fit.label}', color: color, key: key);
 
-  /// More bars = more work to build an own one.
+  /// More dots = more work to build an own one.
   Bars.effort(Effort effort, {Color? color, Key? key})
     : this(
         icon: Icons.handyman,
@@ -93,15 +93,9 @@ class Bars extends StatelessWidget {
             Icon(icon, size: 14, color: muted),
             const SizedBox(width: AppSpacing.xs),
             for (var i = 0; i < total; i++)
-              Container(
-                width: 5,
-                height: 12,
-                margin: const EdgeInsets.only(right: 2),
-                decoration: BoxDecoration(
-                  color: i < filled ? ink : null,
-                  border: Border.all(color: muted),
-                  borderRadius: BorderRadius.circular(1),
-                ),
+              Padding(
+                padding: const EdgeInsets.only(right: 2),
+                child: AppDot(color: i < filled ? ink : muted, hollow: i >= filled),
               ),
           ],
         ),
@@ -140,22 +134,19 @@ class VerdictBar extends StatelessWidget {
   final double height;
 
   @override
-  Widget build(BuildContext context) => ClipRRect(
-    borderRadius: BorderRadius.circular(AppRadius.sm / 2),
-    child: SizedBox(
-      height: height,
-      child: Row(
-        spacing: 2,
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (final verdict in Verdict.values)
-            if (counts[verdict] case final count?)
-              Expanded(
-                flex: count,
-                child: ColoredBox(color: verdictColors[verdict]!),
-              ),
-        ],
-      ),
+  Widget build(BuildContext context) => SizedBox(
+    height: height,
+    child: Row(
+      spacing: 2,
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        for (final verdict in Verdict.values)
+          if (counts[verdict] case final count?)
+            Expanded(
+              flex: count,
+              child: ColoredBox(color: verdictColors[verdict]!),
+            ),
+      ],
     ),
   );
 }

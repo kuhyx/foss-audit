@@ -1,6 +1,6 @@
 /**
  * Every field of the open item plus its alternative, on a non-modal
- * `<dialog>` beside the table. It opens without taking focus, so ↑↓ keep
+ * side column with the dialog role beside the table. It opens without taking focus, so ↑↓ keep
  * moving the table row. The remove command is copy-only; `requiredBy` is
  * prominent because a package others need is not a one-command removal.
  */
@@ -23,6 +23,7 @@ import { buildButton, commandButton } from "../render/command.ts";
 import { html } from "../render/dom.ts";
 import { effortMark, fitMark, glyph, GLYPH, named, rankMark, yesNoMark } from "../render/glyph.ts";
 import { verdictBadge } from "../render/verdict-badge.ts";
+import { warningPill } from "../render/warning-pill.ts";
 
 function icon(symbol: string): Child {
   return html("span", { "aria-hidden": "true", class: "icon" }, symbol);
@@ -137,7 +138,7 @@ function requiredSection(item: Item): HTMLElement {
     "req-heading",
     isCached ? "Used by" : "Required by",
     icon(GLYPH.requiredBy),
-    html("p", { "aria-label": spokenCount, class: "warning-line", role: "img" }, numberFormat.format(count)),
+    html("p", { "aria-label": spokenCount, class: "warning-line", role: "img" }, warningPill(), numberFormat.format(count)),
     html("ul", { class: "req-list" }, ...item.requiredBy.map((name) => html("li", {}, html("code", {}, name)))),
   );
 }
@@ -157,11 +158,11 @@ function removeBody(fetched: RemoveFetch, id: string): Node[] {
     return [html("p", { "aria-label": "Loading the remove command…", class: "muted", "data-testid": "remove-loading", role: "img" }, GLYPH.rescan)];
   }
   if (fetched.kind === "error") {
-    return [html("p", { "aria-label": `Could not load the remove command: ${fetched.message}`, class: "warning-line", role: "alert" }, GLYPH.remove)];
+    return [html("p", { "aria-label": `Could not load the remove command: ${fetched.message}`, class: "warning-line", role: "alert" }, warningPill(), GLYPH.remove)];
   }
   const info = fetched.infos.get(id);
   if (info === undefined) {
-    return [html("p", { "aria-label": "No remove command", class: "warning-line", role: "alert" }, GLYPH.empty)];
+    return [html("p", { "aria-label": "No remove command", class: "warning-line", role: "alert" }, warningPill(), GLYPH.empty)];
   }
   const button = commandButton(info.removeCommand);
   return info.removeVia === "" ? [button] : [button, html("p", { class: "muted", "data-testid": "remove-via" }, info.removeVia)];
@@ -186,12 +187,7 @@ export class DetailPanel extends StoreElement {
       promptSection(item),
     );
     const head = html("div", { class: "panel-head" }, html("h2", { id: "panel-title" }, item.name), close);
-    // `open` rather than show(): show() would move focus off the table row.
-    const dialog = html("dialog", { "aria-labelledby": "panel-title", class: "panel", open: true }, head, body);
-    dialog.addEventListener("cancel", (event) => {
-      event.preventDefault();
-      closeItem();
-    });
+    const dialog = html("div", { "aria-labelledby": "panel-title", class: "panel", role: "dialog" }, head, body);
     this.replaceChildren(dialog);
     this.#stopRemove = watchRemove([item.id], (fetched) => {
       remove.replaceChildren(heading, ...removeBody(fetched, item.id));

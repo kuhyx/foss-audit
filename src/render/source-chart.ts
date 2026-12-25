@@ -51,8 +51,8 @@ function svg<K extends keyof SVGElementTagNameMap>(
 }
 
 function swatch(verdict: Verdict): HTMLElement {
-  const element = html("span", { "aria-hidden": "true", class: "swatch" });
-  element.style.background = VERDICT_COLORS[verdict];
+  const element = html("span", { "aria-hidden": "true", class: "dot" });
+  element.style.setProperty("--tone", VERDICT_COLORS[verdict]);
   return element;
 }
 
@@ -88,7 +88,7 @@ function segmentPath(placed: Placed, frame: Frame): SVGPathElement {
   const count = `${numberFormat.format(segment.count)} of ${numberFormat.format(row.total)}`;
   const path = svg("path", {
     "aria-label": `${row.source}, ${VERDICT_LABELS[segment.verdict]}: ${count} (${percent(segment.count, row.total)})`,
-    class: "segment",
+    class: "segment tap",
     d: isLast ? roundedEndPath(segment.x, y, drawn, BAR, RADIUS) : `M${segment.x},${y} h${drawn} v${BAR} h${-drawn} Z`,
     fill: VERDICT_COLORS[segment.verdict],
     role: "button",
@@ -129,7 +129,7 @@ function chartRow(row: SourceRow, rowIndex: number, frame: Frame): HTMLElement {
     const drawn = Math.max(1, segment.width - (isLast ? 0 : SEGMENT_GAP));
     bars.append(segmentPath({ drawn, isLast, row, rowIndex, segment }, frame));
   }
-  const label = html("button", { class: "chart-label bare", type: "button" }, row.source);
+  const label = html("button", { class: "chart-label tap bare", type: "button" }, row.source);
   label.addEventListener("click", () => {
     frame.onDrill(row.source, null);
   });

@@ -47,24 +47,14 @@
   height: 48px;
 }
 
-.row {
+.tbody .row {
   position: absolute;
   top: 0;
   left: 0;
+  display: grid;
   width: 100%;
+  border-radius: 0;
   border-bottom: 1px solid var(--border);
-  cursor: pointer;
-}
-
-.row:hover {
-  background: var(--surface-1);
-}
-
-/* Selection: a fill step plus an accent edge, so it never relies on fill
- * alone (the step is subtle by design in both themes). */
-.row[aria-selected="true"] {
-  background: var(--surface-2);
-  box-shadow: inset 3px 0 0 var(--accent);
 }
 
 .th,
@@ -77,6 +67,10 @@
 
 .th {
   padding: 0;
+  color: var(--text-muted);
+  font-size: var(--text-label);
+  font-weight: 600;
+  letter-spacing: var(--tracking-label);
 }
 
 /* The selection checkbox owns the row's left inset; the name is the first
@@ -92,28 +86,19 @@
   font-weight: 600;
 }
 
-/* one-look: a column head that sorts, drawn as the head of the table, not as a button. */
-.th-button {
+/* Beats the shared `.tap`: the sort mark sits beside the head's symbol. */
+.thead .th-button {
   display: flex;
   gap: var(--space-1);
   align-items: center;
   width: 100%;
   height: 48px;
   padding: 0 var(--space-2);
-  border: 0;
-  background: none;
-  color: var(--text-muted);
-  font: inherit;
-  font-size: var(--text-label);
-  font-weight: 600;
-  letter-spacing: var(--tracking-label);
-  text-align: left;
-  cursor: pointer;
 }
 
-.th-button:hover,
-.th[aria-sort="ascending"] .th-button,
-.th[aria-sort="descending"] .th-button {
+.th:hover,
+.th[aria-sort="ascending"],
+.th[aria-sort="descending"] {
   color: var(--text);
 }
 
