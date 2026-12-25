@@ -122,7 +122,6 @@
 }
 
 .win-name {
-  font-size: var(--text-body);
   overflow-wrap: anywhere;
   text-align: left;
 }
