@@ -29,6 +29,7 @@ LIST = ROOT / "data/phone_off.json"
 ROLES = ("DIALER", "SMS", "ASSISTANT", "BROWSER", "HOME", "CALL_SCREENING", "CALL_REDIRECTION")
 SAVE_SECONDS = 20  # Android saves the switched-off state late: a reboot straight away lost it 4 times of 4
 BOOT_SECONDS = 420
+OWNER_SECONDS = 7200  # a phone that started fine is not broken because nobody has typed the code yet
 ASK_AGAIN = 60.0
 # What com.android.phone and SystemUI have and none of the 14 apps rehearsed on the emulator has.
 CORE = re.compile(r"flags=\[[^\]]* PERSISTENT |SharedUserSetting\{\S+ android\.")
@@ -100,20 +101,25 @@ def ill(phone: Phone) -> list[str]:
 
 
 def restart(phone: Phone) -> bool:
-    """Whether the phone started again and was unlocked in time."""
+    """Whether the phone started again and was unlocked in time. It gets OWNER_SECONDS for that while Android
+    and its lock screen run, but not when they keep crashing.
+    """
     old, asked, told = phone.sh("cat /proc/sys/kernel/random/boot_id"), -ASK_AGAIN, False
-    begin = time.monotonic()
-    while (waited := time.monotonic() - begin) < BOOT_SECONDS:
+    begin, limit, seen = time.monotonic(), BOOT_SECONDS, set()
+    while (waited := time.monotonic() - begin) < limit:
         state = phone.now(
-            "cat /proc/sys/kernel/random/boot_id; getprop sys.boot_completed; getprop sys.user.0.ce_available"
+            "cat /proc/sys/kernel/random/boot_id; getprop sys.boot_completed; "
+            "getprop sys.user.0.ce_available; pidof system_server com.android.systemui"
         )
-        boot, done, unlocked = (*state.splitlines(), "", "", "")[:3]
+        boot, done, unlocked, core = (*state.splitlines(), "", "", "", "")[:4]
         if boot == old and waited - asked >= ASK_AGAIN:
             phone.now("svc power reboot")
             asked = waited
         elif boot and boot != old and done == "1":
             if unlocked == "true":
                 return True
+            seen.add(core)
+            limit = OWNER_SECONDS if len(core.split()) == 2 and len(seen) <= 3 else BOOT_SECONDS
             if not told and not phone.unlock():
                 say("The phone is up. Unlock it now.")
             told = True
@@ -142,7 +148,7 @@ def trouble(phone: Phone, package: str) -> list[str]:
         return bad
     time.sleep(max(0, SAVE_SECONDS - (time.monotonic() - begin)))
     if not restart(phone):
-        return ["the phone did not come back in time"]
+        return ["the phone did not come back, or nobody unlocked it"]
     return ill(phone) or ([] if package in phone.packages("-d") else ["it was on again after the restart"])
 
 

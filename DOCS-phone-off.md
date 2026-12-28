@@ -72,6 +72,7 @@ It asks you all it needs first, and then you can walk off.
 3. It asks you what it can not know, like "Did a call work?".
 4. It turns off the app and waits 20 seconds.
 5. It starts the phone again, and you type your code.
+   It waits two hours for that when the phone looks fine.
 6. It checks the home screen, calls, texts, the `SOS` screen and the keyboard.
 7. A failed check makes the tool turn the app on again.
 

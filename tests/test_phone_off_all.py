@@ -139,6 +139,23 @@ def test_a_restart_types_the_code_once(clock):
     assert (phone_off.restart(phone), len(tries)) == (False, 1)
 
 
+@pytest.mark.parametrize(
+    ("core", "waits"),
+    [
+        (lambda _: "10 20", True),  # fine, and its owner is away
+        (lambda _: "10", False),  # no lock screen
+        (lambda now: f"10 {now}", False),  # the lock screen keeps crashing
+    ],
+)
+def test_only_a_healthy_phone_waits_long_for_its_owner(clock, core, waits):
+    phone, unlocked_at = Typed([]), phone_off.BOOT_SECONDS + 600
+    phone.now = lambda command: (
+        "" if "svc" in command else f"new\n1\n{'true' if clock[0] > unlocked_at else ''}\n{core(clock[0])}"
+    )
+    assert phone_off.restart(phone) == waits
+    assert clock[0] <= (unlocked_at + 5 if waits else phone_off.BOOT_SECONDS + 5)
+
+
 def test_a_second_window_does_not_touch_the_phone(run, tmp_path, capsys):
     phone = Typed([TIPS])
     with (tmp_path / "phone_off_all.lock").open("w") as first:
