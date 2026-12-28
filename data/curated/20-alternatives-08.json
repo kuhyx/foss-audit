@@ -47,16 +47,6 @@
       "effortReason": "Skinning work for a CC0 resource set, or learning a different rhythm game that has none of osu!'s beatmaps (checked 2026-11-22)",
       "lockIn": "Beatmaps, ranking and multiplayer live on ppy's servers; the NC licence only restricts commercial use"
     },
-    "codename-game/bash32": {
-      "names": [
-        "Docker Hub official bash:3.2 (bash 3.2.57 GPL-2.0-or-later, built by tianon/docker-bash, GPL-3.0, pushed 2026-11-10): already the base of this image, so the free base exists and is in use"
-      ],
-      "candidates": [],
-      "fit": "drop-in",
-      "effort": "S",
-      "effortReason": "Only the licence is missing: add LABEL org.opencontainers.image.licenses=\"GPL-2.0-or-later AND PSF-2.0\" and a source label to the two-line build in scripts/test_bash32.sh, or give codename-game a LICENSE (checked 2026-11-22)",
-      "lockIn": "None"
-    },
     "libfdk-aac": {
       "names": [
         "FFmpeg native AAC encoder",
@@ -180,7 +170,12 @@
         "Countly ly.count.android:sdk 26.1.6 (MIT, GitHub Countly/countly-sdk-android LICENSE, release 2026-09; fit good, effort M): analytics + crashes to a self-hosted Countly server",
         "Matomo matomo-sdk-android (BSD-3-Clause, GitHub matomo-org/matomo-sdk-android LICENSE, pushed 2026-09; fit partial, effort M): JitPack only, events to a self-hosted Matomo, no crash reports"
       ],
-      "candidates": ["ch.acra:acra-core", "ch.acra:acra-http", "ly.count.android:sdk", "com.github.matomo-org:matomo-sdk-android"],
+      "candidates": [
+        "ch.acra:acra-core",
+        "ch.acra:acra-http",
+        "ly.count.android:sdk",
+        "com.github.matomo-org:matomo-sdk-android"
+      ],
       "fit": "drop-in",
       "effort": "S",
       "effortReason": "Only consumer was an Android project that was removed; its artifacts were deleted from the Gradle cache on 2026-11-01; no replacement needed",
@@ -194,7 +189,12 @@
         "Countly ly.count.android:sdk 26.1.6 (MIT, GitHub Countly/countly-sdk-android LICENSE, release 2026-09; fit good, effort M): analytics + crashes to a self-hosted Countly server",
         "Matomo matomo-sdk-android (BSD-3-Clause, GitHub matomo-org/matomo-sdk-android LICENSE, pushed 2026-09; fit partial, effort M): JitPack only, events to a self-hosted Matomo, no crash reports"
       ],
-      "candidates": ["ch.acra:acra-core", "ch.acra:acra-http", "ly.count.android:sdk", "com.github.matomo-org:matomo-sdk-android"],
+      "candidates": [
+        "ch.acra:acra-core",
+        "ch.acra:acra-http",
+        "ly.count.android:sdk",
+        "com.github.matomo-org:matomo-sdk-android"
+      ],
       "fit": "drop-in",
       "effort": "S",
       "effortReason": "Only consumer was an Android project that was removed; its artifacts were deleted from the Gradle cache on 2026-11-01; no replacement needed",
@@ -208,7 +208,12 @@
         "Countly ly.count.android:sdk 26.1.6 (MIT, GitHub Countly/countly-sdk-android LICENSE, release 2026-09; fit good, effort M): analytics + crashes to a self-hosted Countly server",
         "Matomo matomo-sdk-android (BSD-3-Clause, GitHub matomo-org/matomo-sdk-android LICENSE, pushed 2026-09; fit partial, effort M): JitPack only, events to a self-hosted Matomo, no crash reports"
       ],
-      "candidates": ["ch.acra:acra-core", "ch.acra:acra-http", "ly.count.android:sdk", "com.github.matomo-org:matomo-sdk-android"],
+      "candidates": [
+        "ch.acra:acra-core",
+        "ch.acra:acra-http",
+        "ly.count.android:sdk",
+        "com.github.matomo-org:matomo-sdk-android"
+      ],
       "fit": "drop-in",
       "effort": "S",
       "effortReason": "Only consumer was an Android project that was removed; its artifacts were deleted from the Gradle cache on 2026-11-01; no replacement needed",

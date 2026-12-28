@@ -15,6 +15,7 @@ from pathlib import Path
 
 from foss_audit.cited_terms import cited_item, is_elf
 from foss_audit.exec_wrapper import wrapper_item
+from foss_audit.flatpak_appstream import license_and_homepage, verdict
 from foss_audit.go_buildinfo import go_checkout
 from foss_audit.licenses import classify_text
 from foss_audit.local_bin_remove import bin_remove
@@ -109,11 +110,17 @@ def scan_flatpak() -> list[Item]:
     items = []
     for line in out.splitlines():
         app, _, version = line.partition("\t")
+        lic, homepage = license_and_homepage(app)
+        judged, reason = verdict(lic)
         items.append(
-            unknown(
-                app,
-                "flatpak",
+            Item(
+                name=app,
+                source="flatpak",
                 version=version or None,
+                verdict=judged,
+                license=lic,
+                reason=reason or f"{lic} (AppStream project_license)",
+                url=homepage,
                 removeCommand=f"flatpak uninstall {app}",
             )
         )
@@ -246,7 +253,9 @@ def scan_local_bin() -> list[Item]:
     if not root.is_dir():
         return []
     owners = script_owners()
-    found = [(p, classify_local_bin(p, owners)) for p in sorted(root.iterdir()) if p.exists()]
+    # __pycache__ is Python's bytecode of the scripts beside it, not a program.
+    entries = [p for p in sorted(root.iterdir()) if p.exists() and p.name != "__pycache__"]
+    found = [(p, classify_local_bin(p, owners)) for p in entries]
     items = [(p, bin_remove(i, p, owners.get(str(p)), HOME)) for p, i in found if i is not None]
     for p, item in items:
         item.version = item.version or version_from_link(p)

@@ -58,7 +58,7 @@ CUSTOM = re.compile(r"^custom:?$")
 FREE_TEXT = re.compile(
     r"\b(MIT|BSD|Apache|GPL|LGPL|AGPL|MPL|Mozilla|ISC|PSF|Python Software|Unlicense"
     r"|MS-PL|MS-RL|Microsoft Public License|Microsoft Reciprocal License"
-    r"|Zlib|Artistic|EPL|Eclipse|CC0|Public Domain|0BSD|BlueOak|WTFPL|GNU|General Public"
+    r"|Zlib|Artistic|EPL(?:v[12])?|Eclipse|CC0|Public Domain|0BSD|BlueOak|WTFPL|GNU|General Public"
     r"|Python-2\.0|TCL|OFL|Open Font License|CC[ -]BY(?![ -]NC)|Unicode-3\.0|Unicode-DFS"
     r"|CDLA-Permissive|bzip2-1\.0\.6|Apache-?2|MPL-?2|GPLv[23]|LGPLv[23]|wxWindows|ODC-By"
     r"|ASLv2|Bouncy Castle|Zope Public|ZPL|Historical Permission Notice|PSFL|Expat"

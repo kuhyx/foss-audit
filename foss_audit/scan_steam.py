@@ -28,6 +28,7 @@ STEAM_APPS = Path.home() / ".local/share/Steam/steamapps"
 COMPAT_TOOLS = STEAM_APPS.parent / "compatibilitytools.d"
 # The client's own trees: the library root and the ~/.steam symlink farm.
 CLIENT_DIRS = (STEAM_APPS.parent, Path.home() / ".steam")
+PACMAN_DB = Path("/var/lib/pacman/local")
 # The client item's version when ~/.local/share/Steam was deleted by hand and only ~/.steam is left.
 LINKS_ONLY = "data folder gone, only ~/.steam links left"
 NO_TOOL_LICENSE = "no license file shipped (proprietary unless curated)"
@@ -153,7 +154,12 @@ def client_version(root: Path) -> str | None:
 
 
 def client_item() -> list[Item]:
-    """The Steam client itself when its data tree is there (the curated `steam` verdict applies)."""
+    """The Steam client itself when its data tree is there (the curated `steam` verdict applies).
+
+    Not while pacman has `steam`: that package is the same client and has its own row.
+    """
+    if any(PACMAN_DB.glob("steam-[0-9]*")):
+        return []
     found = [d for d in CLIENT_DIRS if d.exists() or d.is_symlink()]
     if not found:
         return []

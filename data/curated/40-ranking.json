@@ -116,7 +116,6 @@
       "pacman:linux-firmware-amd",
       "aur:steamcmd",
       "local-bin:OpenMVS",
-      "docker:codename-game/bash32",
       "nuget-cache:microsoft.codecoverage",
       "maven-cache:org.json:json",
       "maven-cache:com.google.crypto.tink:tink",

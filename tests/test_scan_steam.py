@@ -24,6 +24,7 @@ def steam(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> Path:
     monkeypatch.setattr(steam_appinfo, "APPINFO", tmp_path / "appinfo.vdf")
     monkeypatch.setattr(scan_steam, "COMPAT_TOOLS", tmp_path / "compatibilitytools.d")
     monkeypatch.setattr(scan_steam, "CLIENT_DIRS", (tmp_path / "client-root", tmp_path / "dot-steam"))
+    monkeypatch.setattr(scan_steam, "PACMAN_DB", tmp_path / "no-pacman")
     return tmp_path
 
 
@@ -192,3 +193,13 @@ def test_placeholder_after_uninstall_is_not_an_item(steam: Path) -> None:
     (steam / "downloading" / "4").mkdir(parents=True)
     names = {i.name for i in scan_steam.scan_steam()}
     assert names == {"Installed", "Downloading", "Queued"}
+
+
+def test_client_has_one_row_while_pacman_has_it(steam: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    (steam / "client-root").mkdir()
+    db = steam / "pacman"
+    (db / "steam-native-runtime-1-1").mkdir(parents=True)
+    monkeypatch.setattr(scan_steam, "PACMAN_DB", db)
+    assert [i.name for i in scan_steam.client_item()] == ["steam"]
+    (db / "steam-1.0.0.87-3").mkdir()
+    assert scan_steam.client_item() == []

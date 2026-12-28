@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import shutil
+import subprocess
 from pathlib import Path
 
 from conftest import make_repo
@@ -131,3 +133,19 @@ def test_checkout_without_git_config_is_not_kuhys(tmp_path: Path) -> None:
 def test_identify_epl2_despite_its_gpl_clause() -> None:
     text = "Eclipse Public License - v 2.0\n...may be made available under the GNU General Public License..."
     assert own_license.identify(text) == "EPL-2.0"
+
+
+def test_sparse_checkout_reads_the_license_from_git(tmp_path: Path) -> None:
+    repo = tmp_path / "src/archive"
+    (repo / "tool/cli").mkdir(parents=True)
+    (repo / "bare").mkdir()
+    (repo / "tool/LICENSE").write_text("Permission is hereby granted, free of charge, to any person")
+    (repo / "tool/cli/run.py").write_text("print()\n")
+    (repo / "bare/other.py").write_text("print()\n")
+    remote = ["remote", "add", "origin", "https://github.com/kuhyx/archive"]
+    for command in (["init", "-q"], remote, ["add", "."]):
+        subprocess.run(["git", "-C", str(repo), *command], check=True)
+    shutil.rmtree(repo / "tool")
+    shutil.rmtree(repo / "bare")
+    assert own_license.license_for_path(repo / "tool/cli/run.py") == ("MIT", True)
+    assert own_license.license_for_path(repo / "bare/other.py") == ("", True)

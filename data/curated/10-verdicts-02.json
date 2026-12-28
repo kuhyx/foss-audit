@@ -139,11 +139,11 @@
       }
     ],
     "codename-game/bash32": [
-      "nonfree",
-      "Local test image built by codename-game/scripts/test_bash32.sh (FROM bash:3.2, apk add python3). It has no licence label and the repo (private, Sepci0/codename-game) has no LICENSE, so no licence is granted. Every layer is free: bash 3.2.57 GPL-2.0-or-later (shell.c in the GNU tarball), Alpine packages, python3 PSF-2.0; checked 2026-11-22",
+      "foss",
+      "Local test image (FROM bash:3.2, apk add python3), used by codename-game/scripts/test_bash32.sh. No file of the repo is in it, so the repo's missing LICENSE does not matter: bash 3.2.57 GPL-2.0-or-later, Alpine packages, python3 PSF-2.0 (docker history, checked 2026-12-28)",
       {
-        "homepage": "https://github.com/Sepci0/codename-game",
-        "license": "none declared; layers are bash 3.2.57 GPL-2.0-or-later, Alpine packages, python3 PSF-2.0"
+        "homepage": "https://hub.docker.com/_/bash",
+        "license": "GPL-2.0-or-later AND PSF-2.0"
       }
     ],
     "Gale": [

@@ -92,6 +92,53 @@
         "license": "IBM International License Agreement for Non-Warranted Programs",
         "version": "22.1.1"
       }
+    ],
+    "vrf": [
+      "foss",
+      "Source 2 Viewer command line (ValveResourceFormat): MIT, LICENSE of the repo and the shipped THIRD_PARTY_NOTICES.txt (checked 2026-12-28)",
+      {
+        "homepage": "https://github.com/ValveResourceFormat/ValveResourceFormat",
+        "license": "MIT"
+      }
+    ],
+    "pre-commit-placeholder-package": [
+      "foss",
+      "The empty package pre-commit itself writes into each Python hook environment (pre_commit/resources/empty_template_setup.py), so pre-commit's MIT licence (checked 2026-12-28)",
+      {
+        "homepage": "https://github.com/pre-commit/pre-commit",
+        "license": "MIT"
+      }
+    ],
+    "org.sonatype.forge:forge-parent": [
+      "foss",
+      "Build settings only, no code. Version 5 states no licence; the same file carries an Apache-2.0 header from version 10 on (repo1.maven.org, checked 2026-12-28)",
+      {
+        "license": "Apache-2.0 (stated from version 10 on)"
+      }
+    ],
+    "leetcode-coach": [
+      "foss",
+      "kuhy's own: built from leetcode_coach in github.com/kuhyx/utils, whose LICENSE is MIT; removed there on 2026-12-25 for the Dart program in leetcode-guard, so this is an old cached build",
+      {
+        "homepage": "https://github.com/kuhyx/utils",
+        "license": "MIT"
+      }
+    ],
+    "cleanup-plate/bash32": [
+      "foss",
+      "Local test image, the same image as codename-game/bash32: bash 3.2.57 GPL-2.0-or-later, Alpine packages and python3 PSF-2.0; no file of the repo is in it (docker history, checked 2026-12-28)",
+      {
+        "homepage": "https://hub.docker.com/_/bash",
+        "license": "GPL-2.0-or-later AND PSF-2.0"
+      }
+    ],
+    "Messenger": [
+      "foss",
+      "kuhy's own foss-messenger-client in ~/.local/lib, replaced by unified-messenger: all 19 of its Dart files are in that repo at a8fcbfd, whose LICENSE is AGPL-3.0-or-later (checked 2026-12-28)",
+      {
+        "homepage": "https://github.com/kuhyx/unified-messenger",
+        "license": "AGPL-3.0-or-later"
+      }
     ]
   }
 }

@@ -32,6 +32,7 @@ REPO_SLUG = re.compile(r"github\.com[/:]kuhyx/([\w.-]+?)(?:\.git)?(?=[/#?\s]|$)"
 MIN_HASHED_BYTES = 64
 MAX_HASHED_BYTES = 1 << 20
 SOURCE_EXT = re.compile(r"\.(sh|bash|py|dart|go|rs|c|cc|cpp|js|ts)$")
+PUBSPEC_NAME = re.compile(r"^name:\s*([\w-]+)", re.MULTILINE)
 COMPILED_EXT = re.compile(r"\.(dart|go|rs|c|cc|cpp)$")
 LICENSE_FILE = re.compile(r"(?i)^(licen[cs]e|copying)([.-].*)?$")
 # Distinctive phrase of each common license text. The phrase that appears
@@ -118,6 +119,20 @@ def declared_license(start: Path, stop: Path) -> str:
     return ""
 
 
+def committed_license(path: Path, root: Path) -> str:
+    """The nearest LICENSE file above a tracked `path` that a sparse checkout left off the disk.
+
+    ~/src/archive holds only a few folders on disk; the LICENSE of the others is in git alone.
+    """
+    tracked = {Path(rel) for rel in _ls_files(root)}
+    for directory in path.relative_to(root).parents:
+        files = sorted(p for p in tracked if p.parent == directory and LICENSE_FILE.match(p.name))
+        if files:
+            command = ["git", "-C", str(root), "show", f":{files[0].as_posix()}"]
+            return identify(subprocess.run(command, capture_output=True, text=True, check=True).stdout)
+    return ""
+
+
 def license_for_path(path: Path) -> tuple[str, bool]:
     """(license, own) for a file inside a checkout or package directory.
 
@@ -126,7 +141,8 @@ def license_for_path(path: Path) -> tuple[str, bool]:
     """
     root = repo_root(path.parent)
     if root is not None:
-        return declared_license(path.parent, root), is_kuhy_repo(root)
+        found = declared_license(path.parent, root) if path.parent.is_dir() else committed_license(path, root)
+        return found, is_kuhy_repo(root)
     package = next((p for p in [path.parent, *path.parents] if is_package(p)), None)
     return (declared_license(package, package) if package else ""), False
 
@@ -200,6 +216,7 @@ def tracked_by_name() -> dict[str, tuple[Path, ...]]:
     program is often built from `<name>/main.c` (imageviewer <- C/imageViewer/main.c).
     Only a directory holding source code counts: an Unreal asset in `.../UV/`
     once claimed Astral's ~/.local/bin/uv as kuhy's own unlicensed code.
+    A Flutter app's program carries the `name:` of its pubspec.yaml.
     """
     index: dict[str, list[Path]] = {}
     by_dir: dict[str, list[Path]] = {}
@@ -207,6 +224,10 @@ def tracked_by_name() -> dict[str, tuple[Path, ...]]:
         for rel in _ls_files(repo):
             path = Path(rel)
             index.setdefault(script_key(path.name), []).append(repo / rel)
+            if path.name == "pubspec.yaml" and (repo / rel).is_file():
+                named = PUBSPEC_NAME.search((repo / rel).read_text(errors="replace"))
+                if named:
+                    by_dir.setdefault(script_key(named.group(1)), []).append(repo / rel)
             if SOURCE_EXT.search(path.name):
                 # A top-level file's directory is the checkout: diskmap <- ~/src/diskmap/main.go.
                 folder = path.parent.name or repo.name

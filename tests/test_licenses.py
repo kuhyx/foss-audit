@@ -86,6 +86,7 @@ def test_tokens_drop_operators_and_filler() -> None:
         ("Download it with curl", "nonfree"),
         ("A SIP phone, terms on request", "nonfree"),
         ("SIL Open Font License, Version 1.1", "foss"),
+        ("EPLv2", "foss"),
         ("icons licensed under CC BY 4.0", "foss"),
         ("art licensed under CC BY-NC 4.0, all rights reserved", "nonfree"),
     ],
