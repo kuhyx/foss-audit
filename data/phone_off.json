@@ -25,7 +25,6 @@
     {"package": "com.google.android.contacts", "name": "Google Contacts", "job": "-a android.intent.action.INSERT -t vnd.android.cursor.dir/contact", "always": true, "ask": "The other contacts app shows your contacts."},
     {"package": "com.google.android.deskclock", "name": "Google Clock", "job": "-a android.intent.action.SET_ALARM", "always": true, "ask": "An alarm of the other clock app rang on this phone."},
     {"package": "com.google.android.apps.messaging", "name": "Google Messages", "job": "-a android.intent.action.SENDTO -d smsto:1", "always": true, "ask": "RCS chats are turned off in Google Messages, and the other app sent and received an SMS."},
-    {"package": "com.google.android.dialer", "name": "Google Phone", "job": "-a android.intent.action.DIAL -d tel:1", "always": true, "ask": "The other phone app made and took a call."},
     {"package": "com.google.android.inputmethod.latin", "name": "Gboard", "always": true, "ask": "You typed with the other keyboard, also at home with Focuser on."}
   ]
 }
