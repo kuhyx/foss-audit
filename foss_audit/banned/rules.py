@@ -1,4 +1,4 @@
-"""The ban list: `banned` in data/curated/ (30-banned.json), the one source every enforcement layer reads."""
+"""The ban list: `banned` in data/curated/ (30-banned.json on), the one source every enforcement layer reads."""
 
 from __future__ import annotations
 

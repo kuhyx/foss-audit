@@ -88,7 +88,7 @@ The app reads its facts from `app/assets/data` and needs no net.
 
 ## The tool bans some packages
 
-The `banned` key in `data/curated/30-banned.json` holds the one ban list.
+The `banned` key in `data/curated/30-banned.json` and `31-banned.json` holds the one ban list.
 The list holds rules for names and the names that skip the ban.
 For a blocked install, it names a path that needs no `torch`.
 The shims for `pip`, `uv`, `pipx`, `poetry`, and `pacman` read that list.

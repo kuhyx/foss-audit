@@ -30,7 +30,7 @@
 - `foss_audit/`: stdlib-only Python scanner and HTTP API (`DOCS-api-contract.md`)
 - `fixtures/e2e_scan.json`: small deterministic scan for the e2e (real rows + a 3-item npm @scope group + one unranked row)
 - `data/curated/`: hand-verified verdicts and FOSS alternatives (fnmatch globs; `null` means no alternative), split into
-  files of at most 15000 bytes (`10-verdicts-NN`, `20-alternatives-NN`, `30-banned`, `40-ranking`). `foss_audit/curated_files.py`
+  files of at most 15000 bytes (`10-verdicts-NN`, `20-alternatives-NN`, `3N-banned`, `40-ranking`). `foss_audit/curated_files.py`
   merges every `*.json` in filename order, so glob order (first match wins) runs across files; a full file gets a new
   `-NN` part rather than growing past the cap
 - `packaging/7zip-norar/`: Arch's 7zip without the non-free unRAR files; `makepkg -si` in a copy of the folder. On a new

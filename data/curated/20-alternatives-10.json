@@ -22,7 +22,7 @@
       ],
       "fit": "good",
       "effort": "M",
-      "effortReason": "Measured 2026-12-28 on 100 public group photos with a handwritten code pasted in: PP-OCRv5 en read 80 codes, PP-OCRv6 small 78, ML Kit 38, Tesseract 14. book-guard left ML Kit on 2026-11-02 (464e480); only pielgrzymka still uses it (lib/app/eyes.dart); it also ships for iPhone, where Apple's Vision reads text. Not yet timed on a phone",
+      "effortReason": "Measured 2026-12-28 on 100 public group photos with a handwritten code pasted in: PP-OCRv5 en read 80 codes, PP-OCRv6 small 78, ML Kit 38, Tesseract 14. book-guard left ML Kit on 2026-11-02 (464e480); pielgrzymka, the last user, on 2026-12-28 (3d95058); its iPhone half uses Apple's Vision and was never built. Not yet timed on a phone",
       "lockIn": "None; the app grows by about 28 MB (ONNX Runtime 36 MB + models 13 MB, less ML Kit's 21 MB)",
       "onlySource": "maven-cache"
     },
