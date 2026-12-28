@@ -2,6 +2,8 @@
   "banned": {
     "_comment": "One list for every enforcement layer (pip/uv/pipx/poetry/pacman shims, the Claude Bash hook, the pacman hook, the scan). A match is refused unless ~/.config/foss-audit/approvals.log has a line for that exact name from the last hour (written only by `python -m foss_audit.banned approve NAME` in a real terminal). Add rules only with `python -m foss_audit.banned ban GLOB --reason TEXT`; names compare lower-case with - _ . treated alike.",
     "patterns": [
+      {"glob": "mcr.microsoft.com/playwright/python", "reason": "The image holds Google Chrome for Testing with closed Widevine; replaced by Playwright from uv with /usr/bin/chromium (kuhy, 2026-12-28)"},
+      {"glob": "ms-playwright/chromium-[0-9]*", "reason": "Playwright's download is Google Chrome for Testing with closed Widevine; replaced by /usr/bin/chromium (ungoogled-chromium), passed as executable_path (kuhy, 2026-12-28)"},
       {"glob": "org.vinegarhq.Sober", "reason": "closed-source Roblox player; replaced by Stud io.github.catpieleaf.Stud (kuhy, 2026-12-28)"},
       {"glob": "android-ndk-*", "reason": "Google's Android SDK License is non-free; replaced by foss-android-sdk, scripts/foss_android_sdk.sh and foss_android_ndk.sh (kuhy, 2026-12-24)"},
       {"glob": "android-ndk", "reason": "Google's Android SDK License is non-free; replaced by foss-android-sdk, scripts/foss_android_sdk.sh and foss_android_ndk.sh (kuhy, 2026-12-24)"},
