@@ -31,7 +31,7 @@
       ],
       "fit": "good",
       "effort": "M",
-      "effortReason": "Only app-store and todoImplementer declared firebase-messaging 26.0.3; both dropped it on 2026-12-28. On an emulator the note shows in 20.5 s (p90, asleep too). osm-transit-planner still pulls this one through geolocator",
+      "effortReason": "Only app-store and todoImplementer declared firebase-messaging 26.0.3; both dropped it on 2026-12-28. On an emulator the note shows in 20.5 s (p90, asleep too). osm-transit-planner, the last to pull it (through geolocator), dropped it the same day (884e25d)",
       "lockIn": "Google's push servers and the phone's Play services deliver each message; an own stream costs a permanent notification and some battery",
       "onlySource": "maven-cache"
     },
@@ -47,7 +47,7 @@
       ],
       "fit": "good",
       "effort": "M",
-      "effortReason": "Only app-store and todoImplementer declared firebase-messaging 26.0.3; both dropped it on 2026-12-28. On an emulator the note shows in 20.5 s (p90, asleep too). osm-transit-planner still pulls this one through geolocator",
+      "effortReason": "Only app-store and todoImplementer declared firebase-messaging 26.0.3; both dropped it on 2026-12-28. On an emulator the note shows in 20.5 s (p90, asleep too). osm-transit-planner, the last to pull it (through geolocator), dropped it the same day (884e25d)",
       "lockIn": "Google's push servers and the phone's Play services deliver each message; an own stream costs a permanent notification and some battery",
       "onlySource": "maven-cache"
     },
@@ -117,7 +117,7 @@
     },
     "com.google.android.gms:play-services-location": {
       "names": [
-        "Own plugin platform_location 0.1.2 in ~/src/utils (MIT, AOSP LocationManager), already in umbrella, workout_app and pielgrzymka; the iPhone keeps geolocator_apple (MIT) (fit good, effort S)",
+        "Own plugin platform_location 0.2.0 in ~/src/utils (MIT, AOSP LocationManager; the Geolocation API in a browser), in umbrella, workout_app, pielgrzymka and osm-transit-planner; the iPhone keeps geolocator_apple (MIT) (fit good, effort S)",
         "AOSP android.location.LocationManager / androidx.core LocationManagerCompat (Apache-2.0, part of the platform): GPS + network provider, no fused provider (fit good, effort M)",
         "microG org.microg.gms:play-services-location 0.3.6.244735 (Apache-2.0 per Maven pom; fit partial, effort M): FusedLocationProviderClient API that needs microG GmsCore on the phone to return fixes",
         "geolocator forceLocationManager: true (MIT, Baseflow/flutter-geolocator LICENSE, pushed 2026-11-05): uses LocationManager at runtime but still links play-services-location (fit partial, effort S)"
@@ -127,7 +127,7 @@
       ],
       "fit": "good",
       "effort": "S",
-      "effortReason": "pielgrzymka left geolocator on 2026-12-28 (3d95058). osm-transit-planner still has it (pubspec.yaml); platform_location lacks the heading and web side that app needs (checked 2026-12-28)",
+      "effortReason": "Done 2026-12-28: pielgrzymka (3d95058) and osm-transit-planner (884e25d) left geolocator, the last two that had it. The new APK of osm-transit-planner names no com.google.android.gms class",
       "lockIn": "Fused provider battery/accuracy tuning; Wi-Fi/cell fixes need a network provider (Pixel ships Google's)",
       "onlySource": "maven-cache"
     },
