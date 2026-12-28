@@ -1,0 +1,48 @@
+{
+  "alternatives": {
+    "android system image android-*/google_apis_playstore/*": {
+      "names": [
+        "android-37.0/default (AOSP, no Google apps), installed beside it: good for every app test (fit good, effort S)",
+        "Nothing for debloat_rehearsal: it rehearses switching Google's apps off, so it needs an image that has them"
+      ],
+      "candidates": [],
+      "fit": "partial",
+      "effort": "S",
+      "effortReason": "Two AVDs use it: pixel6a_phone_apks (one image.sysdir.1 line to change) and debloat_rehearsal (checked 2026-12-28)",
+      "lockIn": "Google Mobile Services and the Play Store",
+      "onlySource": "user-app"
+    },
+    "mcr.microsoft.com/playwright/python": {
+      "names": [
+        "The image's own Firefox (MPL-2.0) or WebKit (LGPL/BSD) instead of its Chrome: p.firefox.launch(); the closed files stay in the image (fit partial, effort S)",
+        "Own image: python:3.14-slim + pip playwright (Apache-2.0) + playwright install --with-deps firefox: no Chrome, no Widevine (fit good, effort S)",
+        "No container: Playwright on this PC with executable_path=/usr/bin/chromium (ungoogled-chromium, BSD-3-Clause), as herosi does (fit good, effort S)"
+      ],
+      "candidates": [
+        "ungoogled-chromium-bin"
+      ],
+      "fit": "good",
+      "effort": "S",
+      "effortReason": "v1.66.1-noble holds Google Chrome for Testing with Widevine; only stopped containers wkm1-4 and wkmx of 2026-12-23 use it (checked 2026-12-28)",
+      "lockIn": "None",
+      "onlySource": "docker"
+    },
+    "org.vinegarhq.Sober": {
+      "names": [
+        "Stud 2.1.4 (AGPL-3.0, CatPieLeaf/Stud, released 2026-12-24, flathub io.github.catpieleaf.Stud): the macOS Roblox client on Rosemary 0.6.1 (GPL-3.0) (fit good, effort S)",
+        "Quadra 0.55.1 (MIT, QuadraHQ/Quadra, released 2026-12-22, flathub org.quadrahq.Quadra): also on Rosemary (fit good, effort S)",
+        "Mocktail 1.0.4 (Apache-2.0, komaruworld/mocktail, pushed 2026-12-05, flathub space.bigrat.mocktail): the Android client, as Sober runs it (fit good, effort S)"
+      ],
+      "candidates": [
+        "io.github.catpieleaf.Stud",
+        "org.quadrahq.Quadra",
+        "space.bigrat.mocktail"
+      ],
+      "fit": "good",
+      "effort": "S",
+      "effortReason": "One flatpak and a new login; none tried here yet (checked 2026-12-28)",
+      "lockIn": "Roblox itself is closed and stays so in each of them",
+      "onlySource": "flatpak"
+    }
+  }
+}

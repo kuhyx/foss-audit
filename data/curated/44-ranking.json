@@ -1,0 +1,38 @@
+{
+  "ranking": {
+    "reasons": {
+      "maven-cache:com.google.firebase:firebase-messaging": "Comes with firebase-messaging in app-store and todoImplementer: an own connection or UnifiedPush, good fit, M",
+      "maven-cache:com.google.firebase:firebase-common": "Comes with firebase-messaging in app-store and todoImplementer: an own connection or UnifiedPush, good fit, M",
+      "maven-cache:com.google.firebase:firebase-installations": "Comes with firebase-messaging in app-store and todoImplementer: an own connection or UnifiedPush, good fit, M",
+      "maven-cache:com.google.firebase:firebase-installations-interop": "Comes with firebase-messaging in app-store and todoImplementer: an own connection or UnifiedPush, good fit, M",
+      "maven-cache:com.google.firebase:firebase-iid-interop": "Comes with firebase-messaging in app-store and todoImplementer: an own connection or UnifiedPush, good fit, M",
+      "maven-cache:com.google.firebase:firebase-measurement-connector": "Comes with firebase-messaging in app-store and todoImplementer: an own connection or UnifiedPush, good fit, M",
+      "maven-cache:com.google.android.gms:play-services-cloud-messaging": "Comes with firebase-messaging in app-store and todoImplementer: an own connection or UnifiedPush, good fit, M",
+      "maven-cache:com.google.android.gms:play-services-stats": "Comes with firebase-messaging in app-store and todoImplementer: an own connection or UnifiedPush, good fit, M",
+      "maven-cache:org.jetbrains.kotlinx:kotlinx-coroutines-play-services": "Comes with firebase-messaging in app-store and todoImplementer: an own connection or UnifiedPush, good fit, M",
+      "maven-cache:com.google.mlkit:face-detection": "Counts faces in pielgrzymka: YuNet on ONNX Runtime, good fit, M",
+      "maven-cache:com.google.android.gms:play-services-mlkit-face-detection": "Counts faces in pielgrzymka: YuNet on ONNX Runtime, good fit, M",
+      "maven-cache:com.google.android.gms:play-services-mlkit-text-recognition": "Reads the handwritten code in pielgrzymka: PP-OCRv5 on ONNX Runtime, good fit, M",
+      "maven-cache:com.google.android.gms:play-services-mlkit-text-recognition-chinese": "Reads the handwritten code in pielgrzymka: PP-OCRv5 on ONNX Runtime, good fit, M",
+      "maven-cache:com.google.android.gms:play-services-mlkit-text-recognition-common": "Reads the handwritten code in pielgrzymka: PP-OCRv5 on ONNX Runtime, good fit, M",
+      "maven-cache:com.google.android.gms:play-services-mlkit-text-recognition-devanagari": "Reads the handwritten code in pielgrzymka: PP-OCRv5 on ONNX Runtime, good fit, M",
+      "maven-cache:com.google.android.gms:play-services-mlkit-text-recognition-japanese": "Reads the handwritten code in pielgrzymka: PP-OCRv5 on ONNX Runtime, good fit, M",
+      "maven-cache:com.google.android.gms:play-services-mlkit-text-recognition-korean": "Reads the handwritten code in pielgrzymka: PP-OCRv5 on ONNX Runtime, good fit, M",
+      "maven-cache:com.google.mlkit:common": "Reads the handwritten code in pielgrzymka: PP-OCRv5 on ONNX Runtime, good fit, M",
+      "maven-cache:com.google.mlkit:text-recognition": "Reads the handwritten code in pielgrzymka: PP-OCRv5 on ONNX Runtime, good fit, M",
+      "maven-cache:com.google.mlkit:text-recognition-bundled-common": "Reads the handwritten code in pielgrzymka: PP-OCRv5 on ONNX Runtime, good fit, M",
+      "maven-cache:com.google.mlkit:text-recognition-chinese": "Reads the handwritten code in pielgrzymka: PP-OCRv5 on ONNX Runtime, good fit, M",
+      "maven-cache:com.google.mlkit:text-recognition-devanagari": "Reads the handwritten code in pielgrzymka: PP-OCRv5 on ONNX Runtime, good fit, M",
+      "maven-cache:com.google.mlkit:text-recognition-japanese": "Reads the handwritten code in pielgrzymka: PP-OCRv5 on ONNX Runtime, good fit, M",
+      "maven-cache:com.google.mlkit:text-recognition-korean": "Reads the handwritten code in pielgrzymka: PP-OCRv5 on ONNX Runtime, good fit, M",
+      "maven-cache:com.google.mlkit:vision-common": "Reads the handwritten code in pielgrzymka: PP-OCRv5 on ONNX Runtime, good fit, M",
+      "maven-cache:com.google.mlkit:vision-interfaces": "Reads the handwritten code in pielgrzymka: PP-OCRv5 on ONNX Runtime, good fit, M",
+      "maven-cache:com.google.android.odml:image": "ML Kit's image wrapper: leaves with ML Kit, S",
+      "maven-cache:com.google.android.gms:play-services-location": "geolocator in pielgrzymka: own platform_location, good fit, S",
+      "user-app:android system image android-37.0/google_apis_playstore/x86_64 [~/sdk/foss-android-sdk]": "Two emulators use it; the debloat rehearsal needs Google's apps: partial fit, S",
+      "flatpak:org.vinegarhq.Sober": "Closed Roblox player: Stud, Quadra or Mocktail are free, good fit, S",
+      "docker:mcr.microsoft.com/playwright/python": "Image with Chrome and Widevine, only stopped containers use it: good fit, S",
+      "browser-cache:ms-playwright/chromium-1260": "Chrome for Testing with Widevine: the installed ungoogled-chromium, good fit, S"
+    }
+  }
+}

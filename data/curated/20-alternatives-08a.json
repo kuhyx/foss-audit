@@ -1,0 +1,180 @@
+{
+  "alternatives": {
+    "com.google.firebase:firebase-messaging": {
+      "names": [
+        "Own connection: app-store's foreground service holds one HTTP event stream and wakes kuhy's other apps by a broadcast only his signature may send; no new library, no other app on the phone (fit good, effort M)",
+        "UnifiedPush connector 3.3.6 (Apache-2.0, released 2026-11-18) + ntfy Android app and ntfy server 2.39.0 (both Apache-2.0): one more app on the phone, which kuhy turned down for ksiegowosc on 2026-12-10 (fit good, effort M)",
+        "No push: app-store keeps its look every 15 minutes (fit partial, effort S); todoImplementer cannot, its note must show in 30 s"
+      ],
+      "candidates": [
+        "org.unifiedpush.android:connector",
+        "io.heckel.ntfy"
+      ],
+      "fit": "good",
+      "effort": "M",
+      "effortReason": "Only app-store and todoImplementer declare firebase-messaging 26.0.3 (one Push.kt each, 71 and 100 lines); all else here comes with it (checked 2026-12-28)",
+      "lockIn": "Google's push servers and the phone's Play services deliver each message; an own stream costs a permanent notification and some battery",
+      "onlySource": "maven-cache"
+    },
+    "com.google.firebase:firebase-common": {
+      "names": [
+        "Own connection: app-store's foreground service holds one HTTP event stream and wakes kuhy's other apps by a broadcast only his signature may send; no new library, no other app on the phone (fit good, effort M)",
+        "UnifiedPush connector 3.3.6 (Apache-2.0, released 2026-11-18) + ntfy Android app and ntfy server 2.39.0 (both Apache-2.0): one more app on the phone, which kuhy turned down for ksiegowosc on 2026-12-10 (fit good, effort M)",
+        "No push: app-store keeps its look every 15 minutes (fit partial, effort S); todoImplementer cannot, its note must show in 30 s"
+      ],
+      "candidates": [
+        "org.unifiedpush.android:connector",
+        "io.heckel.ntfy"
+      ],
+      "fit": "good",
+      "effort": "M",
+      "effortReason": "Only app-store and todoImplementer declare firebase-messaging 26.0.3 (one Push.kt each, 71 and 100 lines); all else here comes with it (checked 2026-12-28)",
+      "lockIn": "Google's push servers and the phone's Play services deliver each message; an own stream costs a permanent notification and some battery",
+      "onlySource": "maven-cache"
+    },
+    "com.google.firebase:firebase-installations": {
+      "names": [
+        "Own connection: app-store's foreground service holds one HTTP event stream and wakes kuhy's other apps by a broadcast only his signature may send; no new library, no other app on the phone (fit good, effort M)",
+        "UnifiedPush connector 3.3.6 (Apache-2.0, released 2026-11-18) + ntfy Android app and ntfy server 2.39.0 (both Apache-2.0): one more app on the phone, which kuhy turned down for ksiegowosc on 2026-12-10 (fit good, effort M)",
+        "No push: app-store keeps its look every 15 minutes (fit partial, effort S); todoImplementer cannot, its note must show in 30 s"
+      ],
+      "candidates": [
+        "org.unifiedpush.android:connector",
+        "io.heckel.ntfy"
+      ],
+      "fit": "good",
+      "effort": "M",
+      "effortReason": "Only app-store and todoImplementer declare firebase-messaging 26.0.3 (one Push.kt each, 71 and 100 lines); all else here comes with it (checked 2026-12-28)",
+      "lockIn": "Google's push servers and the phone's Play services deliver each message; an own stream costs a permanent notification and some battery",
+      "onlySource": "maven-cache"
+    },
+    "com.google.firebase:firebase-installations-interop": {
+      "names": [
+        "Own connection: app-store's foreground service holds one HTTP event stream and wakes kuhy's other apps by a broadcast only his signature may send; no new library, no other app on the phone (fit good, effort M)",
+        "UnifiedPush connector 3.3.6 (Apache-2.0, released 2026-11-18) + ntfy Android app and ntfy server 2.39.0 (both Apache-2.0): one more app on the phone, which kuhy turned down for ksiegowosc on 2026-12-10 (fit good, effort M)",
+        "No push: app-store keeps its look every 15 minutes (fit partial, effort S); todoImplementer cannot, its note must show in 30 s"
+      ],
+      "candidates": [
+        "org.unifiedpush.android:connector",
+        "io.heckel.ntfy"
+      ],
+      "fit": "good",
+      "effort": "M",
+      "effortReason": "Only app-store and todoImplementer declare firebase-messaging 26.0.3 (one Push.kt each, 71 and 100 lines); all else here comes with it (checked 2026-12-28)",
+      "lockIn": "Google's push servers and the phone's Play services deliver each message; an own stream costs a permanent notification and some battery",
+      "onlySource": "maven-cache"
+    },
+    "com.google.firebase:firebase-iid-interop": {
+      "names": [
+        "Own connection: app-store's foreground service holds one HTTP event stream and wakes kuhy's other apps by a broadcast only his signature may send; no new library, no other app on the phone (fit good, effort M)",
+        "UnifiedPush connector 3.3.6 (Apache-2.0, released 2026-11-18) + ntfy Android app and ntfy server 2.39.0 (both Apache-2.0): one more app on the phone, which kuhy turned down for ksiegowosc on 2026-12-10 (fit good, effort M)",
+        "No push: app-store keeps its look every 15 minutes (fit partial, effort S); todoImplementer cannot, its note must show in 30 s"
+      ],
+      "candidates": [
+        "org.unifiedpush.android:connector",
+        "io.heckel.ntfy"
+      ],
+      "fit": "good",
+      "effort": "M",
+      "effortReason": "Only app-store and todoImplementer declare firebase-messaging 26.0.3 (one Push.kt each, 71 and 100 lines); all else here comes with it (checked 2026-12-28)",
+      "lockIn": "Google's push servers and the phone's Play services deliver each message; an own stream costs a permanent notification and some battery",
+      "onlySource": "maven-cache"
+    },
+    "com.google.firebase:firebase-measurement-connector": {
+      "names": [
+        "Own connection: app-store's foreground service holds one HTTP event stream and wakes kuhy's other apps by a broadcast only his signature may send; no new library, no other app on the phone (fit good, effort M)",
+        "UnifiedPush connector 3.3.6 (Apache-2.0, released 2026-11-18) + ntfy Android app and ntfy server 2.39.0 (both Apache-2.0): one more app on the phone, which kuhy turned down for ksiegowosc on 2026-12-10 (fit good, effort M)",
+        "No push: app-store keeps its look every 15 minutes (fit partial, effort S); todoImplementer cannot, its note must show in 30 s"
+      ],
+      "candidates": [
+        "org.unifiedpush.android:connector",
+        "io.heckel.ntfy"
+      ],
+      "fit": "good",
+      "effort": "M",
+      "effortReason": "Only app-store and todoImplementer declare firebase-messaging 26.0.3 (one Push.kt each, 71 and 100 lines); all else here comes with it (checked 2026-12-28)",
+      "lockIn": "Google's push servers and the phone's Play services deliver each message; an own stream costs a permanent notification and some battery",
+      "onlySource": "maven-cache"
+    },
+    "com.google.android.gms:play-services-cloud-messaging": {
+      "names": [
+        "Own connection: app-store's foreground service holds one HTTP event stream and wakes kuhy's other apps by a broadcast only his signature may send; no new library, no other app on the phone (fit good, effort M)",
+        "UnifiedPush connector 3.3.6 (Apache-2.0, released 2026-11-18) + ntfy Android app and ntfy server 2.39.0 (both Apache-2.0): one more app on the phone, which kuhy turned down for ksiegowosc on 2026-12-10 (fit good, effort M)",
+        "No push: app-store keeps its look every 15 minutes (fit partial, effort S); todoImplementer cannot, its note must show in 30 s"
+      ],
+      "candidates": [
+        "org.unifiedpush.android:connector",
+        "io.heckel.ntfy"
+      ],
+      "fit": "good",
+      "effort": "M",
+      "effortReason": "Only app-store and todoImplementer declare firebase-messaging 26.0.3 (one Push.kt each, 71 and 100 lines); all else here comes with it (checked 2026-12-28)",
+      "lockIn": "Google's push servers and the phone's Play services deliver each message; an own stream costs a permanent notification and some battery",
+      "onlySource": "maven-cache"
+    },
+    "com.google.android.gms:play-services-stats": {
+      "names": [
+        "Own connection: app-store's foreground service holds one HTTP event stream and wakes kuhy's other apps by a broadcast only his signature may send; no new library, no other app on the phone (fit good, effort M)",
+        "UnifiedPush connector 3.3.6 (Apache-2.0, released 2026-11-18) + ntfy Android app and ntfy server 2.39.0 (both Apache-2.0): one more app on the phone, which kuhy turned down for ksiegowosc on 2026-12-10 (fit good, effort M)",
+        "No push: app-store keeps its look every 15 minutes (fit partial, effort S); todoImplementer cannot, its note must show in 30 s"
+      ],
+      "candidates": [
+        "org.unifiedpush.android:connector",
+        "io.heckel.ntfy"
+      ],
+      "fit": "good",
+      "effort": "M",
+      "effortReason": "Only app-store and todoImplementer declare firebase-messaging 26.0.3 (one Push.kt each, 71 and 100 lines); all else here comes with it (checked 2026-12-28)",
+      "lockIn": "Google's push servers and the phone's Play services deliver each message; an own stream costs a permanent notification and some battery",
+      "onlySource": "maven-cache"
+    },
+    "org.jetbrains.kotlinx:kotlinx-coroutines-play-services": {
+      "names": [
+        "Own connection: app-store's foreground service holds one HTTP event stream and wakes kuhy's other apps by a broadcast only his signature may send; no new library, no other app on the phone (fit good, effort M)",
+        "UnifiedPush connector 3.3.6 (Apache-2.0, released 2026-11-18) + ntfy Android app and ntfy server 2.39.0 (both Apache-2.0): one more app on the phone, which kuhy turned down for ksiegowosc on 2026-12-10 (fit good, effort M)",
+        "No push: app-store keeps its look every 15 minutes (fit partial, effort S); todoImplementer cannot, its note must show in 30 s"
+      ],
+      "candidates": [
+        "org.unifiedpush.android:connector",
+        "io.heckel.ntfy"
+      ],
+      "fit": "good",
+      "effort": "M",
+      "effortReason": "Only app-store and todoImplementer declare firebase-messaging 26.0.3 (one Push.kt each, 71 and 100 lines); all else here comes with it (checked 2026-12-28)",
+      "lockIn": "Google's push servers and the phone's Play services deliver each message; an own stream costs a permanent notification and some battery",
+      "onlySource": "maven-cache"
+    },
+    "com.google.mlkit:face-detection": {
+      "names": [
+        "YuNet face_detection_yunet_2026may (MIT, opencv/opencv_zoo) on com.microsoft.onnxruntime:onnxruntime-android 1.32.0 (MIT): finds faces of 10 to 300 px; Apple's Vision on the iPhone (fit good, effort M)",
+        "org.opencv:opencv 5.1.0 (Apache-2.0, released 2026-11-10) with the same model: decoding is built in, but the AAR is 148 MB for all ABIs (fit good, effort M)",
+        "android.media.FaceDetector (AOSP, Apache-2.0): in the platform, but frontal faces only (fit partial, effort S)"
+      ],
+      "candidates": [
+        "com.microsoft.onnxruntime:onnxruntime-android",
+        "org.opencv:opencv"
+      ],
+      "fit": "good",
+      "effort": "M",
+      "effortReason": "Only pielgrzymka uses it, to count faces (lib/app/eyes.dart); it also ships for iPhone. Not yet tried on its photos (checked 2026-12-28)",
+      "lockIn": "None; small faces in front of a monument need a check on real photos",
+      "onlySource": "maven-cache"
+    },
+    "com.google.android.gms:play-services-mlkit-face-detection": {
+      "names": [
+        "YuNet face_detection_yunet_2026may (MIT, opencv/opencv_zoo) on com.microsoft.onnxruntime:onnxruntime-android 1.32.0 (MIT): finds faces of 10 to 300 px; Apple's Vision on the iPhone (fit good, effort M)",
+        "org.opencv:opencv 5.1.0 (Apache-2.0, released 2026-11-10) with the same model: decoding is built in, but the AAR is 148 MB for all ABIs (fit good, effort M)",
+        "android.media.FaceDetector (AOSP, Apache-2.0): in the platform, but frontal faces only (fit partial, effort S)"
+      ],
+      "candidates": [
+        "com.microsoft.onnxruntime:onnxruntime-android",
+        "org.opencv:opencv"
+      ],
+      "fit": "good",
+      "effort": "M",
+      "effortReason": "Only pielgrzymka uses it, to count faces (lib/app/eyes.dart); it also ships for iPhone. Not yet tried on its photos (checked 2026-12-28)",
+      "lockIn": "None; small faces in front of a monument need a check on real photos",
+      "onlySource": "maven-cache"
+    }
+  }
+}

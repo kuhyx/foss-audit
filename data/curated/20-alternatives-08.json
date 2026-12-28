@@ -200,25 +200,6 @@
       "effortReason": "Only consumer was an Android project that was removed; its artifacts were deleted from the Gradle cache on 2026-11-01; no replacement needed",
       "lockIn": "None",
       "onlySource": "maven-cache"
-    },
-    "com.google.android.gms:play-services-stats": {
-      "names": [
-        "Nothing needed: Only consumer was an Android project that was removed; its artifacts were deleted from the Gradle cache on 2026-11-01; internal stats helper of play-services-measurement. If analytics or crash reporting is ever wanted again:",
-        "ACRA ch.acra:acra-core 5.14.2 (Apache-2.0, GitHub ACRA/acra LICENSE, release 2026-10; fit good, effort S): crash reports only, posts to your own endpoint or mail",
-        "Countly ly.count.android:sdk 26.1.6 (MIT, GitHub Countly/countly-sdk-android LICENSE, release 2026-09; fit good, effort M): analytics + crashes to a self-hosted Countly server",
-        "Matomo matomo-sdk-android (BSD-3-Clause, GitHub matomo-org/matomo-sdk-android LICENSE, pushed 2026-09; fit partial, effort M): JitPack only, events to a self-hosted Matomo, no crash reports"
-      ],
-      "candidates": [
-        "ch.acra:acra-core",
-        "ch.acra:acra-http",
-        "ly.count.android:sdk",
-        "com.github.matomo-org:matomo-sdk-android"
-      ],
-      "fit": "drop-in",
-      "effort": "S",
-      "effortReason": "Only consumer was an Android project that was removed; its artifacts were deleted from the Gradle cache on 2026-11-01; no replacement needed",
-      "lockIn": "None",
-      "onlySource": "maven-cache"
     }
   }
 }
