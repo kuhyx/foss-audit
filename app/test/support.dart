@@ -107,6 +107,9 @@ const adsGame = InstalledApp(id: 'org.ads.game', label: 'Ads Game', installer: '
 const checked = InstalledApp(id: 'org.checked', label: 'Checked');
 const camera = InstalledApp(id: 'com.vendor.camera', label: 'Camera', system: true);
 const radio = InstalledApp(id: 'com.vendor.radio', label: 'Radio Service', system: true, launchable: false);
+
+/// Like Gmail after `pm disable-user`: still in the system image, never runs. Not one of [phoneApps].
+const offMail = InstalledApp(id: 'com.vendor.mail', label: 'Off Mail', system: true, off: true);
 const ownFree = InstalledApp(id: 'com.kuhy.free', label: 'Own Free');
 const ownBare = InstalledApp(id: 'com.kuhy.bare', label: 'Own Bare');
 const ownNew = InstalledApp(id: 'com.kuhy.unborn', label: 'Own New');
@@ -178,6 +181,7 @@ class FakeAndroid {
               'installer': app.installer,
               'system': app.system,
               'launchable': app.launchable,
+              'off': app.off,
             },
         ];
       case 'uninstall':

@@ -97,6 +97,7 @@ class AuditRow extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             spacing: 6,
             children: [
+              if (item.off) Mark(Icons.power_settings_new, 'Switched off', color: ink),
               if (item.own) Mark(Icons.person, 'Own app', color: ink),
               if (item.toReplace && alternative == null)
                 Mark(Icons.warning_amber, 'Not researched yet', color: ink ?? context.statusColors.warning),

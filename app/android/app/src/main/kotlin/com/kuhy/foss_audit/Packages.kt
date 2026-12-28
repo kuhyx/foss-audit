@@ -44,6 +44,7 @@ class Packages(private val manager: PackageManager) {
             "installer" to installer(info.packageName),
             "system" to (app.flags and SYSTEM != 0),
             "launchable" to launchable,
+            "off" to !app.enabled,
         )
     }
 

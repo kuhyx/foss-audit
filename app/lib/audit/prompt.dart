@@ -77,10 +77,10 @@ String _shortRow(Item item) {
 
 bool _fits(String prompt) => utf8.encode(prompt).length <= maxPromptBytes;
 
-/// Everything that is not plain FOSS gets a prompt.
+/// Everything that is not plain FOSS and still runs gets a prompt.
 List<Item> promptable(Iterable<Item> items) => [
   for (final item in items)
-    if (item.verdict != Verdict.foss) item,
+    if (item.verdict != Verdict.foss && !item.off) item,
 ];
 
 /// One prompt for all of [items], worked through one at a time: the fullest one of at most [maxPromptBytes].

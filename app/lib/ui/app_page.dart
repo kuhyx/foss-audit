@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:design_system/design_system.dart';
 import 'package:foss_audit/audit/model.dart';
+import 'package:foss_audit/audit/prompt.dart';
 import 'package:foss_audit/controller.dart';
 import 'package:foss_audit/ui/marks.dart';
 import 'package:material_ui/material_ui.dart';
@@ -49,7 +50,7 @@ class AppPage extends StatelessWidget {
   );
 
   List<Widget> _actions(BuildContext context, Item item) => [
-    if (item.verdict != Verdict.foss)
+    if (promptable([item]).isNotEmpty)
       IconButton(
         tooltip: 'Prompt',
         onPressed: () => controller.copyPrompt([item]),
@@ -89,6 +90,7 @@ class AppPage extends StatelessWidget {
             ],
           ),
         ),
+        if (item.off) const Mark(Icons.power_settings_new, 'Switched off', size: 24),
         if (item.own) const Mark(Icons.person, 'Own app', size: 24),
       ],
     );

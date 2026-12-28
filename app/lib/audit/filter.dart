@@ -27,7 +27,7 @@ class Filter {
   /// Only apps with a named alternative.
   final bool hasAlternative;
 
-  /// Also Android's background parts, which have no icon.
+  /// Also Android's background parts, which have no icon, and switched-off apps.
   final bool background;
 
   /// True when it hides rows; showing the background parts only adds some.

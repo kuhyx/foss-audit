@@ -106,7 +106,7 @@ class FilterBar extends StatelessWidget {
             children: const [Icon(Icons.eco, size: 18)],
           ),
           GlyphChip(
-            spoken: 'Background system apps',
+            spoken: 'Background and switched-off apps',
             selected: filter.background,
             onTap: () => set(filter.toggleBackground()),
             children: const [Icon(Icons.settings, size: 18)],

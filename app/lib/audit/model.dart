@@ -85,6 +85,7 @@ class InstalledApp {
     this.installer = '',
     this.system = false,
     this.launchable = true,
+    this.off = false,
   });
 
   factory InstalledApp.fromMap(Map<Object?, Object?> map) => InstalledApp(
@@ -94,6 +95,7 @@ class InstalledApp {
     installer: map['installer']! as String,
     system: map['system']! as bool,
     launchable: map['launchable']! as bool,
+    off: map['off']! as bool,
   );
 
   final String id;
@@ -106,6 +108,9 @@ class InstalledApp {
 
   /// Has an icon in the launcher.
   final bool launchable;
+
+  /// Switched off in Android's settings or with adb: it can not run. Without root a system app can not go further.
+  final bool off;
 }
 
 /// One audited app.
@@ -143,11 +148,13 @@ class Item {
   String get id => app.id;
   String get name => app.label;
 
-  /// Not fully free and not kuhy's own: the apps that are worth replacing.
-  bool get toReplace => verdict != Verdict.foss && !own;
+  bool get off => app.off;
 
-  /// A background part of Android with no icon: hidden until asked for.
-  bool get background => app.system && !app.launchable;
+  /// Not fully free, not kuhy's own and not switched off: the apps that are worth replacing.
+  bool get toReplace => verdict != Verdict.foss && !own && !off;
+
+  /// A background part of Android with no icon, or a switched-off app: hidden until asked for.
+  bool get background => off || (app.system && !app.launchable);
 
   bool get hasCandidates => alternative?.candidates.isNotEmpty ?? false;
 

@@ -68,7 +68,7 @@ class AuditController extends ChangeNotifier {
     }
   }
 
-  /// What the summary counts: all apps, without Android's background parts unless they are shown.
+  /// What the summary counts: all apps, without background parts and switched-off apps unless they are shown.
   List<Item> get counted => Filter(background: _filter.background).apply(_items ?? const []);
 
   /// The list's rows.

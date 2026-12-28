@@ -100,6 +100,15 @@ void main() {
     expect(audited([closedChat]).single.easyWin, isFalse);
   });
 
+  test('a switched-off app is nothing to replace: hidden, not counted, no prompt', () {
+    final items = audited([closedChat, offMail]);
+    final off = items.singleWhere((item) => item.off);
+    expect((off.id, off.verdict, off.toReplace, off.background), (offMail.id, Verdict.nonfree, false, true));
+    expect(ids(const Filter().apply(items)), [closedChat.id]);
+    expect(ids(const Filter(background: true).apply(items)), [closedChat.id, offMail.id]);
+    expect(ids(promptable(items)), [closedChat.id]);
+  });
+
   test('a drop-in alternative is an easy win, a partial one is not', () {
     Item withFit(Fit fit) => Item(
       app: closedChat,
