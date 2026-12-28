@@ -134,7 +134,7 @@
     "com.google.android.gms:play-services-mlkit-text-recognition*": {
       "names": [
         "PP-OCRv5 mobile models (Apache-2.0, RapidAI/RapidOCR 3.10.1, released 2026-12-08) on com.microsoft.onnxruntime:onnxruntime-android 1.32.0 (MIT): made for photos and handwriting too, shares the runtime with the face model (fit good, effort M)",
-        "Tesseract4Android 4.9.0 (Apache-2.0, released 2025-06-11), as in book-guard 464e480: made for print, and pielgrzymka's paper is handwritten (fit partial, effort M)"
+        "Tesseract4Android 4.9.0 (Apache-2.0, released 2025-06-11), as in book-guard 464e480: made for print; read 14 of 100 handwritten codes, PP-OCRv5 80 (fit none, effort M)"
       ],
       "candidates": [
         "com.microsoft.onnxruntime:onnxruntime-android",
@@ -142,8 +142,8 @@
       ],
       "fit": "good",
       "effort": "M",
-      "effortReason": "book-guard left ML Kit on 2026-11-02 (464e480); only pielgrzymka still uses it, to read a handwritten code (lib/app/eyes.dart); it also ships for iPhone, where Apple's Vision reads text. Not yet tried on its photos (checked 2026-12-28)",
-      "lockIn": "None",
+      "effortReason": "Measured 2026-12-28 on 100 public group photos with a handwritten code pasted in: PP-OCRv5 en read 80 codes, PP-OCRv6 small 78, ML Kit 38, Tesseract 14. book-guard left ML Kit on 2026-11-02 (464e480); only pielgrzymka still uses it (lib/app/eyes.dart); it also ships for iPhone, where Apple's Vision reads text. Not yet timed on a phone",
+      "lockIn": "None; the app grows by about 28 MB (ONNX Runtime 36 MB + models 13 MB, less ML Kit's 21 MB)",
       "onlySource": "maven-cache"
     }
   }
