@@ -49,7 +49,7 @@ def ask_code(phone: Phone) -> None:
         return
     phone.sims = phone.sh("getprop gsm.sim.state")
     for _ in range(3):
-        code = getpass.getpass("The phone's unlock code (only kept in memory; Enter = you unlock 25 times): ")
+        code = getpass.getpass("The phone's unlock code (only kept in memory; Enter = you unlock 24 times): ")
         if not code:
             return
         if phone.right_code(code):
@@ -190,7 +190,7 @@ def run(phone: Phone, serial: str, apps: list[dict[str, str]]) -> int:
 def watch() -> int:
     """Remind, and open the tool in a terminal once the phone hangs on a USB lead."""
     text = "Plug the phone into the PC with its USB lead. A window then opens and does the rest."
-    note = ["notify-send", "-u", "critical", "25 Google apps off", text]
+    note = ["notify-send", "-u", "critical", "24 Google apps off", text]
     while subprocess.run(note, check=False).returncode:  # right after the PC starts there is no desktop yet
         time.sleep(10)
     plugged = re.compile(rf"^{SERIAL}\s+device .*usb:", re.MULTILINE)

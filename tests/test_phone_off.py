@@ -200,12 +200,18 @@ def test_on_brings_an_app_back(run):
     assert phone.on == {MAPS}
 
 
-def test_the_list_holds_the_25_apps_once_each():
+def test_the_list_holds_the_24_apps_once_each():
     names = [app["package"] for app in json.loads(phone_off.LIST.read_text())["apps"]]
-    assert len(names) == len(set(names)) == 25
+    assert len(names) == len(set(names)) == 24
 
 
 def test_google_phone_can_not_be_turned_off():
     """Android moves every emergency call to its call screen, whatever the default phone app is."""
     names = {app["package"] for app in json.loads(phone_off.LIST.read_text())["apps"]}
     assert "com.google.android.dialer" not in names
+
+
+def test_google_messages_can_not_be_turned_off():
+    """It sends the RCS chats of kuhy's own phone app, which is linked to it."""
+    names = {app["package"] for app in json.loads(phone_off.LIST.read_text())["apps"]}
+    assert "com.google.android.apps.messaging" not in names

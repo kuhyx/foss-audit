@@ -1,7 +1,7 @@
 # `phone_off.py` turns off Google apps on a phone with no root
 
 kuhy has a Pixel phone with Android 17 and no root.
-He wants 25 of the Google apps on it gone.
+He wants 24 of the Google apps on it gone.
 An old script once broke his phone, and he had to wipe it.
 So this tool takes one app at a time.
 It checks the phone each time.
@@ -13,12 +13,12 @@ scripts/phone_off.py off PACKAGE --done
 scripts/phone_off.py on PACKAGE
 ```
 
-- The first line lists the 25 apps and puts the safe ones first.
+- The first line lists the 24 apps and puts the safe ones first.
 - `off` checks the phone, turns off the app and checks the phone again.
 - `--done` tells the tool that you did what it asked for.
 - `on` turns the app on again.
 
-## One command turns off all 25 apps
+## One command turns off all 24 apps
 
 ```sh
 scripts/phone_off_all.py
@@ -83,6 +83,13 @@ It asks you all it needs first, and then you can walk off.
 - With Google Phone off, an `SOS` call may have no screen at all.
 - So the list does not hold it, and the tool turns it down.
 - You can read this in `InCallController.java`, in `takeControl`.
+
+## Google Messages sends the `RCS` chats
+
+- Android lets just Google Messages send `RCS` chats.
+- So kuhy's own phone app asks Google Messages to send them.
+- Google Messages must stay on and hold the `SMS` job.
+- So the list does not hold it, and the tool turns it down.
 
 ## Focuser can hide the app you need
 
