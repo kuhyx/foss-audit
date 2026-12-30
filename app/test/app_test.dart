@@ -1,6 +1,7 @@
 // The whole app on a faked phone, driven like a user would.
 import 'dart:async';
 
+import 'package:design_system/design_system.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:foss_audit/main.dart' as app;
 import 'package:foss_audit/ui/audit_list.dart';
@@ -36,10 +37,10 @@ void main() {
 
   testWidgets('shows a spinner until the first scan is done', (tester) async {
     await open(tester, scan: false);
-    expect(find.byType(CircularProgressIndicator), findsOneWidget);
+    expect(find.byType(AppProgress), findsOneWidget);
     await controller.scan();
     await tester.pumpAndSettle();
-    expect(find.byType(CircularProgressIndicator), findsNothing);
+    expect(find.byType(AppProgress), findsNothing);
   });
 
   testWidgets('a failed scan shows the reason and Rescan recovers', (tester) async {

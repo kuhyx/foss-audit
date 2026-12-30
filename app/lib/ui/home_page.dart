@@ -1,5 +1,6 @@
 import 'dart:async';
 
+import 'package:design_system/design_system.dart';
 import 'package:foss_audit/controller.dart';
 import 'package:foss_audit/ui/audit_list.dart';
 import 'package:foss_audit/ui/filter_bar.dart';
@@ -90,7 +91,7 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
         ),
       );
     }
-    if (c.items == null) return const Center(child: CircularProgressIndicator(semanticsLabel: 'Scanning'));
+    if (c.items == null) return const Center(child: AppProgress(semanticsLabel: 'Scanning'));
     return switch (c.view) {
       AuditView.summary => SummaryView(controller: c),
       AuditView.list => Column(
