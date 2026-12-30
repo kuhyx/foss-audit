@@ -34,6 +34,7 @@ MAX_HASHED_BYTES = 1 << 20
 SOURCE_EXT = re.compile(r"\.(sh|bash|py|dart|go|rs|c|cc|cpp|js|ts)$")
 PUBSPEC_NAME = re.compile(r"^name:\s*([\w-]+)", re.MULTILINE)
 COMPILED_EXT = re.compile(r"\.(dart|go|rs|c|cc|cpp)$")
+SCRIPT_EXT = re.compile(r"\.(sh|bash|py|js|ts)$")
 LICENSE_FILE = re.compile(r"(?i)^(licen[cs]e|copying)([.-].*)?$")
 # Distinctive phrase of each common license text. The phrase that appears
 # EARLIEST wins: a file's own license comes first, the licenses of bundled parts
@@ -316,10 +317,13 @@ def origin_of(script: Path) -> Path | None:
     # while the live ~/src/diskmap/main.go sits next to its LICENSE.
     # A live repo before the archive: system-maintenance/bin/hosts-file-monitor.sh (MIT) is
     # what gets installed, archive/scripts/... is the unlicensed copy it was moved from.
+    # A script that only shares its name is no source of a compiled program: speech.cpp's
+    # `speech` was once called kuhy's own because an archived repo has a speech.ts.
     elf = _is_elf(script)
+    named = tracked_by_name().get(script_key(script.name), ())
     candidates = tuple(
         sorted(
-            tracked_by_name().get(script_key(script.name), ()),
+            (c for c in named if not (elf and SCRIPT_EXT.search(c.name))),
             key=lambda c: (not c.exists(), _unlikely_source(script, c) if elf else 0, _archived(c)),
         )
     )

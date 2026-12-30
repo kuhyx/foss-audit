@@ -156,3 +156,13 @@ def test_a_binary_is_traced_to_a_compiled_source(tmp_path: Path, repo: Path) -> 
     built.write_text("#!/usr/bin/env python\n")
     assert own_license.origin_of(built) == script
     assert not own_license._is_elf(tmp_path / "gone")
+
+
+def test_a_binary_is_not_traced_to_a_script_of_the_same_name(tmp_path: Path, repo: Path) -> None:
+    track(repo, "src/core/speech.ts", "export {}\n")
+    pubspec = track(repo, "app/pubspec.yaml", "name: my_app\n")
+    for name, origin in (("speech", None), ("my_app", pubspec)):
+        built = tmp_path / "lib" / name
+        built.parent.mkdir(exist_ok=True)
+        built.write_bytes(b"\x7fELF" + b"\0" * 60)
+        assert own_license.origin_of(built) == origin

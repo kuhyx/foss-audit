@@ -164,6 +164,15 @@
         "homepage": "https://github.com/nomacs/nomacs",
         "license": "GPL-3.0-or-later"
       }
+    ],
+    "speech": [
+      "foss",
+      "speech.cpp by nyosegawa, not kuhy's code: ~/.local/share/speech.cpp/0.20.3 is the unpacked release file speech-0.20.3-linux-x64-vulkan.zip. LICENSE of github.com/nyosegawa/speech.cpp is the MIT text; the release has no copy of it (checked 2026-12-30)",
+      {
+        "homepage": "https://github.com/nyosegawa/speech.cpp",
+        "license": "MIT",
+        "version": "0.20.3"
+      }
     ]
   }
 }

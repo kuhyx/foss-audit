@@ -66,7 +66,7 @@ def test_unowned_bins(tmp_path: Path, roots: tuple[Path, Path]) -> None:
     write(local / "viewer", ELF)
     write(local / "claude-like", ELF + b"per Anthropic's Commercial Terms of Service")
     repo = make_repo(tmp_path / "src/dots")
-    track(repo, "top-level.sh", "#!/bin/sh\n")  # its directory is the checkout: dots
+    track(repo, "main.go", "package main\n")  # its directory is the checkout: dots
     write(local / "dots", ELF)  # built from the checkout's top level (diskmap <- ~/src/diskmap/main.go)
     track(repo, "bin/guard.sh", "#!/bin/sh\n")
     track(repo, "C/viewer/main.c", "int main(void) { return 0; }\n")
@@ -76,7 +76,7 @@ def test_unowned_bins(tmp_path: Path, roots: tuple[Path, Path]) -> None:
     track(repo, "Content/UV/x.uasset", "asset\n")
     by = {i.name: i for i in scan_unowned.scan_unowned_bins()}
     assert (by.pop("uv").own, by["viewer"].own) == (False, True)
-    assert by.pop("dots").reason == f"built from {repo / 'top-level.sh'}"
+    assert by.pop("dots").reason == f"built from {repo / 'main.go'}"
     assert set(by) == {"BuildPatchTool", "discord", "pacman", "ffmpeg", "night-lockdown.sh", "guard"} | {
         "viewer",
         "claude-like",
