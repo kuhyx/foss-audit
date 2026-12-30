@@ -15,8 +15,6 @@ import { html } from "../render/dom.ts";
 import { GLYPH } from "../render/glyph.ts";
 import "./copy-button.ts";
 
-const PROMPT_LABEL = "Copy Claude prompt: one per selected item";
-const SCRIPT_LABEL = "Copy remove commands: a shell script for every selected item (not run)";
 // The first click only arms the run button; a second click within ARM_MS runs it.
 export const ARM_MS = 5000;
 
@@ -36,9 +34,9 @@ function checkedWithRemoves(): Promise<RemovableItem[]> {
 }
 
 // The commands are fetched when a copy button is used, for whatever is checked at that moment; nothing is ever run.
-function copyButton(label: string, build: () => Promise<string>): CopyButton {
+function copyButton({ spoken, build }: { spoken: string; build: () => Promise<string> }): CopyButton {
   const button = document.createElement("copy-button");
-  button.setAttribute("label", label);
+  button.setAttribute("label", spoken);
   button.build = build;
   return button;
 }
@@ -87,8 +85,14 @@ export class SelectionBar extends StoreElement {
     clear.addEventListener("click", () => {
       clearSelection();
     });
-    const prompt = copyButton(PROMPT_LABEL, async () => fitPrompt(await checkedWithRemoves(), buildSelectionPrompt));
-    const script = copyButton(SCRIPT_LABEL, async () => buildRemoveScript(await checkedWithRemoves()));
+    const prompt = copyButton({
+      spoken: "Copy Claude prompt: one per selected item",
+      build: async () => fitPrompt(await checkedWithRemoves(), buildSelectionPrompt),
+    });
+    const script = copyButton({
+      spoken: "Copy remove commands: a shell script for every selected item (not run)",
+      build: async () => buildRemoveScript(await checkedWithRemoves()),
+    });
     const run = html("button", { class: "btn run-remove", type: "button" });
     run.addEventListener("click", () => {
       this.#runClicked();

@@ -29,16 +29,18 @@ class AppPage extends StatelessWidget {
             _header(context, item),
             const SizedBox(height: AppSpacing.lg),
             _line(VerdictMark(item.verdict), item.reason),
-            if (item.license.isNotEmpty) _line(const Mark(Icons.description, 'Licence', size: 20), item.license),
-            _line(const Mark(Icons.download, 'Source', size: 20), item.source),
-            if (item.url.isNotEmpty) _line(const Mark(Icons.link, 'Home page', size: 20), item.url, link: item.url),
+            if (item.license.isNotEmpty)
+              _line(const Mark(Icons.description, spoken: 'Licence', size: 20), item.license),
+            _line(const Mark(Icons.download, spoken: 'Source', size: 20), item.source),
+            if (item.url.isNotEmpty)
+              _line(const Mark(Icons.link, spoken: 'Home page', size: 20), item.url, link: item.url),
             if (item.alternative case final alternative?) ..._alternative(context, alternative),
             if (item.toReplace && item.alternative == null)
               Padding(
                 padding: const EdgeInsets.only(top: AppSpacing.lg),
                 child: Mark(
                   Icons.warning_amber,
-                  'Alternatives: not researched yet',
+                  spoken: 'Alternatives: not researched yet',
                   size: 32,
                   color: context.statusColors.warning,
                 ),
@@ -90,8 +92,8 @@ class AppPage extends StatelessWidget {
             ],
           ),
         ),
-        if (item.off) const Mark(Icons.power_settings_new, 'Switched off', size: 24),
-        if (item.own) const Mark(Icons.person, 'Own app', size: 24),
+        if (item.off) const Mark(Icons.power_settings_new, spoken: 'Switched off', size: 24),
+        if (item.own) const Mark(Icons.person, spoken: 'Own app', size: 24),
       ],
     );
   }
@@ -128,8 +130,8 @@ class AppPage extends StatelessWidget {
           onTap: () => _open(candidate.url),
           child: ListTile(
             leading: candidate.installed
-                ? Mark(Icons.task_alt, 'Installed', size: 24, color: context.statusColors.success)
-                : const Mark(Icons.eco, 'Alternative', size: 24),
+                ? Mark(Icons.task_alt, spoken: 'Installed', size: 24, color: context.statusColors.success)
+                : const Mark(Icons.eco, spoken: 'Alternative', size: 24),
             title: Text(candidate.name),
             subtitle: Text(Uri.parse(candidate.url).host, style: muted),
             trailing: const Icon(Icons.open_in_new, size: 18),

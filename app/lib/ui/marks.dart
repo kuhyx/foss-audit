@@ -35,7 +35,7 @@ class VerdictMark extends StatelessWidget {
 
 /// A muted icon with a spoken name.
 class Mark extends StatelessWidget {
-  const Mark(this.icon, this.spoken, {this.color, this.size = 16, super.key});
+  const Mark(this.icon, {required this.spoken, this.color, this.size = 16, super.key});
 
   final IconData icon;
   final String spoken;

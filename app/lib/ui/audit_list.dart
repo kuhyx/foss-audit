@@ -17,7 +17,9 @@ class AuditList extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (items.isEmpty) {
-      return Center(child: Mark(Icons.block, 'Nothing here', size: 48, color: Theme.of(context).colorScheme.outline));
+      return Center(
+        child: Mark(Icons.block, spoken: 'Nothing here', size: 48, color: Theme.of(context).colorScheme.outline),
+      );
     }
     return RefreshIndicator(
       onRefresh: controller.scan,
@@ -97,10 +99,10 @@ class AuditRow extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             spacing: 6,
             children: [
-              if (item.off) Mark(Icons.power_settings_new, 'Switched off', color: ink),
-              if (item.own) Mark(Icons.person, 'Own app', color: ink),
+              if (item.off) Mark(Icons.power_settings_new, spoken: 'Switched off', color: ink),
+              if (item.own) Mark(Icons.person, spoken: 'Own app', color: ink),
               if (item.toReplace && alternative == null)
-                Mark(Icons.warning_amber, 'Not researched yet', color: ink ?? context.statusColors.warning),
+                Mark(Icons.warning_amber, spoken: 'Not researched yet', color: ink ?? context.statusColors.warning),
               VerdictMark(item.verdict, color: ink),
             ],
           ),
@@ -118,7 +120,7 @@ class AuditRow extends StatelessWidget {
     children: [
       Mark(
         item.hasInstalledCandidate ? Icons.task_alt : Icons.eco,
-        item.hasInstalledCandidate ? 'Alternative installed' : 'Alternatives',
+        spoken: item.hasInstalledCandidate ? 'Alternative installed' : 'Alternatives',
         size: 14,
         color: ink,
       ),

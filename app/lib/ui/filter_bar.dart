@@ -94,11 +94,11 @@ class FilterBar extends StatelessWidget {
             ),
           GlyphChip(
             word: 'Own',
-            spoken: switch (filter.own) {
-              null => 'Own apps: shown',
-              true => 'Own apps: only',
-              false => 'Own apps: hidden',
-            },
+            spoken: filter.own == null
+                ? 'Own apps: shown'
+                : filter.own!
+                ? 'Own apps: only'
+                : 'Own apps: hidden',
             selected: filter.own != null,
             onTap: () => set(filter.nextOwn()),
             children: [Icon(filter.own == false ? Icons.person_off : Icons.person, size: 18)],
@@ -137,10 +137,10 @@ class FilterBar extends StatelessWidget {
             ),
         ]),
         _strip([
-          for (final MapEntry(:key, value: (icon, spoken)) in _sorts.entries)
+          for (final MapEntry(:key, value: (icon, word)) in _sorts.entries)
             GlyphChip(
-              spoken: 'Sort: $spoken${_direction(key)}',
-              word: spoken,
+              spoken: 'Sort: $word${_direction(key)}',
+              word: word,
               demo: AppDemo.sort,
               selected: controller.sort?.key == key,
               onTap: () => controller.sortBy(key),
