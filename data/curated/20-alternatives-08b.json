@@ -57,7 +57,7 @@
       ],
       "fit": "good",
       "effort": "S",
-      "effortReason": "Only wake-alarm brought it, through mobile_scanner 7.5.1. The swap to ZXing on CameraX is done on its branch zxing-code-camera (70a8b2a, 2026-12-30) and reads QR codes and bar codes on an emulator; not merged yet, not tried on a phone. The APK shrinks from 27.9 MB to 21.0 MB",
+      "effortReason": "Only wake-alarm brought it, through mobile_scanner 7.5.1. It reads them with ZXing on CameraX since 70a8b2a (2026-12-30), tested with QR codes and bar codes on an emulator, not yet on a phone. The APK shrinks from 27.9 MB to 21.0 MB",
       "lockIn": "None: a saved code is the plain text of the barcode",
       "onlySource": "maven-cache"
     },
@@ -72,7 +72,7 @@
       ],
       "fit": "good",
       "effort": "S",
-      "effortReason": "Only wake-alarm brought it, through mobile_scanner 7.5.1. The swap to ZXing on CameraX is done on its branch zxing-code-camera (70a8b2a, 2026-12-30) and reads QR codes and bar codes on an emulator; not merged yet, not tried on a phone. The APK shrinks from 27.9 MB to 21.0 MB",
+      "effortReason": "Only wake-alarm brought it, through mobile_scanner 7.5.1. It reads them with ZXing on CameraX since 70a8b2a (2026-12-30), tested with QR codes and bar codes on an emulator, not yet on a phone. The APK shrinks from 27.9 MB to 21.0 MB",
       "lockIn": "None: a saved code is the plain text of the barcode",
       "onlySource": "maven-cache"
     }
