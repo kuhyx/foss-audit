@@ -12,14 +12,6 @@ export const VIEW_LABELS: Readonly<Record<View, string>> = {
   wins: "Easy wins",
 };
 
-export const VIEW_HINTS: Readonly<Record<View, string>> = {
-  summary:
-    "Headline free / not-free split and a stacked bar per source; click a bar to open the table filtered to it",
-  table:
-    "Every installed item with search, verdict, source and flag filters, sortable columns and a detail panel",
-  wins: "Non-free items whose drop-in or good FOSS alternative is already installed, with a copyable remove command",
-};
-
 export const SHORTCUTS: readonly (readonly [string, string])[] = [
   ["/", "focus search"],
   ["↑ ↓", "move the selected row (table focused)"],

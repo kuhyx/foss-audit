@@ -59,6 +59,8 @@ class FilterBar extends StatelessWidget {
 
   final AuditController controller;
 
+  static const _verdictWords = {Verdict.foss: 'Free', Verdict.partial: 'Partly', Verdict.nonfree: 'Non-free'};
+
   static const _sorts = {
     SortKey.name: (Icons.sort_by_alpha, 'Name'),
     SortKey.verdict: (Icons.balance, 'Freedom'),
@@ -77,6 +79,7 @@ class FilterBar extends StatelessWidget {
           for (final verdict in Verdict.values)
             GlyphChip(
               spoken: verdict.label,
+              word: _verdictWords[verdict]!,
               selected: filter.verdicts.contains(verdict),
               onTap: () => set(filter.toggle(verdict)),
               children: [
@@ -90,6 +93,7 @@ class FilterBar extends StatelessWidget {
               ],
             ),
           GlyphChip(
+            word: 'Own',
             spoken: switch (filter.own) {
               null => 'Own apps: shown',
               true => 'Own apps: only',
@@ -101,12 +105,14 @@ class FilterBar extends StatelessWidget {
           ),
           GlyphChip(
             spoken: 'Has an alternative',
+            word: 'Alternatives',
             selected: filter.hasAlternative,
             onTap: () => set(filter.toggleAlternative()),
             children: const [Icon(Icons.eco, size: 18)],
           ),
           GlyphChip(
             spoken: 'Background and switched-off apps',
+            word: 'Background',
             selected: filter.background,
             onTap: () => set(filter.toggleBackground()),
             children: const [Icon(Icons.settings, size: 18)],
@@ -114,6 +120,8 @@ class FilterBar extends StatelessWidget {
           if (filter.source case final source?)
             GlyphChip(
               spoken: 'Source: $source',
+              word: 'Source',
+              demo: AppDemo.close,
               selected: true,
               onTap: () => set(filter.withoutSource()),
               children: [Text(source), const Icon(Icons.close, size: 16)],
@@ -121,6 +129,8 @@ class FilterBar extends StatelessWidget {
           if (filter.active)
             GlyphChip(
               spoken: 'Reset',
+              word: 'Reset',
+              demo: AppDemo.undo,
               selected: false,
               onTap: () => set(Filter(background: filter.background)),
               children: const [Icon(Icons.restart_alt, size: 18)],
@@ -130,6 +140,8 @@ class FilterBar extends StatelessWidget {
           for (final MapEntry(:key, value: (icon, spoken)) in _sorts.entries)
             GlyphChip(
               spoken: 'Sort: $spoken${_direction(key)}',
+              word: spoken,
+              demo: AppDemo.sort,
               selected: controller.sort?.key == key,
               onTap: () => controller.sortBy(key),
               children: [
@@ -165,6 +177,8 @@ class FilterBar extends StatelessWidget {
 class GlyphChip extends StatelessWidget {
   const GlyphChip({
     required this.spoken,
+    required this.word,
+    this.demo = AppDemo.filter,
     required this.selected,
     required this.onTap,
     required this.children,
@@ -172,26 +186,34 @@ class GlyphChip extends StatelessWidget {
   });
 
   final String spoken;
+
+  /// The one word of the bubble, drawn over [demo].
+  final String word;
+  final AppDemo demo;
   final bool selected;
   final VoidCallback onTap;
   final List<Widget> children;
 
   @override
-  Widget build(BuildContext context) => Semantics(
-    label: spoken,
-    button: true,
-    selected: selected,
-    excludeSemantics: true,
-    onTap: onTap,
-    child: FilterChip(
+  Widget build(BuildContext context) => AppTip(
+    word: word,
+    demo: demo,
+    child: Semantics(
+      label: spoken,
+      button: true,
       selected: selected,
-      showCheckmark: false,
-      onSelected: (_) => onTap(),
-      // Icons in the label follow the label's ink, on and off.
-      label: Builder(
-        builder: (context) => IconTheme.merge(
-          data: IconThemeData(color: DefaultTextStyle.of(context).style.color),
-          child: Row(mainAxisSize: MainAxisSize.min, spacing: 6, children: children),
+      excludeSemantics: true,
+      onTap: onTap,
+      child: FilterChip(
+        selected: selected,
+        showCheckmark: false,
+        onSelected: (_) => onTap(),
+        // Icons in the label follow the label's ink, on and off.
+        label: Builder(
+          builder: (context) => IconTheme.merge(
+            data: IconThemeData(color: DefaultTextStyle.of(context).style.color),
+            child: Row(mainAxisSize: MainAxisSize.min, spacing: 6, children: children),
+          ),
         ),
       ),
     ),

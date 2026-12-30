@@ -17,3 +17,7 @@ kind = "tool"
 build = "scripts/build_site_app.sh"
 dist = "build/site"
 limits = "Cannot scan or uninstall: you paste pacman, rpm, pip or npm output and copy the commands. No Debian (dpkg has no licence field)."
+
+[one_word]
+content = ["src/lib/site/content.ts", "src/lib/claude-prompt.ts"]
+reason = "content.ts is the text of the documentation pages a visitor reads; claude-prompt.ts is the prompt sent to a model"

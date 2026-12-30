@@ -9,7 +9,7 @@
     "node": ">=24",
     "pnpm": ">=10"
   },
-  "packageManager": "pnpm@12.30.1",
+  "packageManager": "pnpm@12.31.0",
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
@@ -21,8 +21,8 @@
   "dependencies": {
     "@kuhyx/kuhy-credit": "github:kuhyx/utils#kuhy-credit-v0.3.0&path:/kuhy_credit/web",
     "@kuhyx/ts-core": "github:kuhyx/utils#ts_core-v0.2.0&path:/ts_core",
-    "@kuhyx/web-ui": "github:kuhyx/utils#web_ui-v0.7.0&path:/web_ui",
-    "astro": "7.5.3",
+    "@kuhyx/web-ui": "github:kuhyx/utils#web_ui-v0.9.0&path:/web_ui",
+    "astro": "7.5.4",
     "zod": "4.6.7"
   },
   "devDependencies": {
@@ -39,9 +39,9 @@
     "eslint-plugin-sonarjs": "4.2.3",
     "eslint-plugin-unicorn": "81.0.2",
     "jsdom": "31.3.0",
-    "pnpm": "12.30.1",
+    "pnpm": "12.31.0",
     "typescript": "6.0.3",
-    "typescript-eslint": "8.77.0",
+    "typescript-eslint": "8.79.0",
     "vitest": "5.1.2"
   }
 }

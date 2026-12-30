@@ -10,7 +10,7 @@
 import { SOURCES, VERDICTS } from "../schema.ts";
 import { VIEWS } from "../url-state.ts";
 import { VERDICT_HINTS, VERDICT_LABELS } from "../verdict.ts";
-import { SHORTCUTS, VIEW_HINTS, VIEW_LABELS } from "../views.ts";
+import { SHORTCUTS, VIEW_LABELS } from "../views.ts";
 
 export type Block =
   | { readonly code: string; readonly kind: "code"; readonly lang: string }
@@ -38,6 +38,14 @@ export interface Page {
   readonly path: string;
   readonly title: string;
 }
+
+const VIEW_HINTS: Readonly<Record<View, string>> = {
+  summary:
+    "Headline free / not-free split and a stacked bar per source; click a bar to open the table filtered to it",
+  table:
+    "Every installed item with search, verdict, source and flag filters, sortable columns and a detail panel",
+  wins: "Non-free items whose drop-in or good FOSS alternative is already installed, with a copyable remove command",
+};
 
 const verdicts: Page = {
   blocks: [
