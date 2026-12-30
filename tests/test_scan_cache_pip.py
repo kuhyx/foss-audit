@@ -14,6 +14,7 @@ from pathlib import Path
 import pytest
 
 from foss_audit import cache_common, scan_cache_pip, scan_cache_pip_used
+from foss_audit.model import Item
 from foss_audit.scan_cache_pip_meta import (
     FIELDS,
     Record,
@@ -220,3 +221,15 @@ def test_scan_pip_cache(
     assert closed.verdict == "nonfree"
     assert "fetch failed: https://pypi.org/pypi/closed/2.0/json" in closed.reason
     assert closed.url == "https://pypi.org/project/closed/"
+
+
+def test_a_build_of_kuhys_own_repo_is_his(tmp_path: Path) -> None:
+    built = {}
+    for name, remote in (("mine", "kuhyx/mine"), ("theirs", "someone/theirs")):
+        config = tmp_path / name / ".git/config"
+        config.parent.mkdir(parents=True)
+        config.write_text(f'[remote "origin"]\n\turl = https://github.com/{remote}\n')
+        built[name] = [tmp_path / name]
+    items = [Item(n, "pip-cache", "nonfree") for n in ("mine", "theirs", "unbuilt")]
+    scan_cache_pip.mark_own(items, built)
+    assert [i.own for i in items] == [True, False, False]

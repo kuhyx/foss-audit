@@ -156,6 +156,14 @@
         "version": "37.0",
         "homepage": "https://developer.android.com/studio/run/managing-avds"
       }
+    ],
+    "nomacs": [
+      "foss",
+      "Built on this machine from github.com/nomacs/nomacs at 20c3717e: ~/.local/bin/nomacs carries the same BuildID as ImageLounge/build/nomacs in ~/src/nomacs. LICENSE is the GPLv3 text and main.cpp says version 3 or later (checked 2026-12-30)",
+      {
+        "homepage": "https://github.com/nomacs/nomacs",
+        "license": "GPL-3.0-or-later"
+      }
     ]
   }
 }

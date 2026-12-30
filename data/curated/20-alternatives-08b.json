@@ -5,10 +5,12 @@
         "android-37.0/default (AOSP, no Google apps), installed beside it: good for every app test (fit good, effort S)",
         "Nothing for debloat_rehearsal: it rehearses switching Google's apps off, so it needs an image that has them"
       ],
-      "candidates": [],
+      "candidates": [
+        "android system image android-37.0/default/x86_64 [~/sdk/foss-android-sdk]"
+      ],
       "fit": "partial",
       "effort": "S",
-      "effortReason": "Two AVDs use it: pixel6a_phone_apks (one image.sysdir.1 line to change) and debloat_rehearsal (checked 2026-12-28)",
+      "effortReason": "pixel6a_phone_apks boots the default image since 2026-12-28. Only debloat_rehearsal still names the Play Store one, and the run it rehearsed finished on 2026-12-28 (checked 2026-12-30)",
       "lockIn": "Google Mobile Services and the Play Store",
       "onlySource": "user-app"
     },
@@ -43,6 +45,36 @@
       "effortReason": "One flatpak and a new login; none tried here yet (checked 2026-12-28)",
       "lockIn": "Roblox itself is closed and stays so in each of them",
       "onlySource": "flatpak"
+    },
+    "com.google.mlkit:barcode-scanning*": {
+      "names": [
+        "ZXing com.google.zxing:core 3.6.0 (Apache-2.0, released 2026-12-19) on CameraX (Apache-2.0): reads 1D and 2D codes offline, already in foss-phone-suite's camera (fit good, effort S)",
+        "zxing-cpp io.github.zxing-cpp:android 3.2.3 (Apache-2.0, released 2026-12-28): takes a CameraX frame as it is and turns it itself; adds a native library per ABI (fit good, effort S)",
+        "flutter_zxing 4.2.0 (MIT, released 2026-12-09): a ready Flutter preview on zxing-cpp; brings camera and image_picker, and compiles C++ in every build (fit good, effort S)"
+      ],
+      "candidates": [
+        "com.google.zxing:core"
+      ],
+      "fit": "good",
+      "effort": "S",
+      "effortReason": "Only wake-alarm brings it, through mobile_scanner 7.5.1 (4d2908d, 2026-12-29): one screen, code_camera.dart, uses it (checked 2026-12-30)",
+      "lockIn": "None: a saved code is the plain text of the barcode",
+      "onlySource": "maven-cache"
+    },
+    "com.google.android.gms:play-services-mlkit-barcode-scanning": {
+      "names": [
+        "ZXing com.google.zxing:core 3.6.0 (Apache-2.0, released 2026-12-19) on CameraX (Apache-2.0): reads 1D and 2D codes offline, already in foss-phone-suite's camera (fit good, effort S)",
+        "zxing-cpp io.github.zxing-cpp:android 3.2.3 (Apache-2.0, released 2026-12-28): takes a CameraX frame as it is and turns it itself; adds a native library per ABI (fit good, effort S)",
+        "flutter_zxing 4.2.0 (MIT, released 2026-12-09): a ready Flutter preview on zxing-cpp; brings camera and image_picker, and compiles C++ in every build (fit good, effort S)"
+      ],
+      "candidates": [
+        "com.google.zxing:core"
+      ],
+      "fit": "good",
+      "effort": "S",
+      "effortReason": "Only wake-alarm brings it, through mobile_scanner 7.5.1 (4d2908d, 2026-12-29): one screen, code_camera.dart, uses it (checked 2026-12-30)",
+      "lockIn": "None: a saved code is the plain text of the barcode",
+      "onlySource": "maven-cache"
     }
   }
 }

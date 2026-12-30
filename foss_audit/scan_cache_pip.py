@@ -18,7 +18,8 @@ from foss_audit import cache_remove_pip, memo, progress
 from foss_audit.cache_common import SRC, CachedArtifact, CachedVersion, to_items
 from foss_audit.memo import NO_MEMO, Memo
 from foss_audit.model import Item
-from foss_audit.scan_cache_pip_meta import Record, known
+from foss_audit.own_license import is_kuhy_repo, repo_root
+from foss_audit.scan_cache_pip_meta import Record, known, norm
 from foss_audit.scan_cache_pip_net import resolve
 from foss_audit.scan_cache_pip_read import read_body, read_dist_dir, read_legacy
 from foss_audit.scan_cache_pip_used import checkouts, used_by
@@ -124,12 +125,21 @@ def artifacts(records: list[Record]) -> list[CachedArtifact]:
     return list(arts.values())
 
 
+def mark_own(items: list[Item], built: dict[str, list[Path]]) -> None:
+    """A distribution that one of kuhy's own ~/src repos builds is his, cached or not."""
+    for item in items:
+        roots = [repo_root(directory) for directory in built.get(norm(item.name), [])]
+        item.own = any(root is not None and is_kuhy_repo(root) for root in roots)
+
+
 def scan_pip_cache() -> list[Item]:
     """One Item per distribution in ~/.cache/pip and ~/.cache/uv, each with its remove command."""
     readings = Memo.for_source("pip-cache")
     records, _bad, where = read_all(readings)
     readings.save()
-    arts = artifacts(resolve(per_version(records), checkouts()))
+    built = checkouts()
+    arts = artifacts(resolve(per_version(records), built))
     items = to_items("pip-cache", arts, used_by())
+    mark_own(items, built)
     cache_remove_pip.fill(items, arts, where, UV_CACHE, SRC)
     return items

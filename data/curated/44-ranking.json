@@ -29,10 +29,13 @@
       "maven-cache:com.google.mlkit:vision-interfaces": "Reads the handwritten code in pielgrzymka: PP-OCRv5 on ONNX Runtime, good fit, M",
       "maven-cache:com.google.android.odml:image": "ML Kit's image wrapper: leaves with ML Kit, S",
       "maven-cache:com.google.android.gms:play-services-location": "geolocator in pielgrzymka and osm-transit-planner: own platform_location, good fit, S",
-      "user-app:android system image android-37.0/google_apis_playstore/x86_64 [~/sdk/foss-android-sdk]": "Two emulators use it; the debloat rehearsal needs Google's apps: partial fit, S",
+      "user-app:android system image android-37.0/google_apis_playstore/x86_64 [~/sdk/foss-android-sdk]": "Only the finished debloat rehearsal's emulator names it; the AOSP image is installed: partial fit, S",
       "flatpak:org.vinegarhq.Sober": "Closed Roblox player: Stud, Quadra or Mocktail are free, good fit, S",
       "docker:mcr.microsoft.com/playwright/python": "Image with Chrome and Widevine, only stopped containers use it: good fit, S",
-      "browser-cache:ms-playwright/chromium-1260": "Chrome for Testing with Widevine: the installed ungoogled-chromium, good fit, S"
+      "browser-cache:ms-playwright/chromium-1260": "Chrome for Testing with Widevine: the installed ungoogled-chromium, good fit, S",
+      "maven-cache:com.google.mlkit:barcode-scanning": "Reads wake-alarm's backup codes through mobile_scanner: ZXing on CameraX, good fit, S",
+      "maven-cache:com.google.mlkit:barcode-scanning-common": "Reads wake-alarm's backup codes through mobile_scanner: ZXing on CameraX, good fit, S",
+      "maven-cache:com.google.android.gms:play-services-mlkit-barcode-scanning": "Reads wake-alarm's backup codes through mobile_scanner: ZXing on CameraX, good fit, S"
     }
   }
 }

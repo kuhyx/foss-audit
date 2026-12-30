@@ -157,7 +157,7 @@
     },
     "ms-playwright/chromium-[0-9]*": {
       "names": [
-        "Point Playwright at the installed ungoogled-chromium-bin 158.0.8127.88 (/usr/bin/chromium; BSD-3-Clause per ungoogled-software/ungoogled-chromium LICENSE, last push 2026-12-09; Chromium itself BSD-3-Clause per chromium/src LICENSE) with executable_path= on herosi's chromium.launch*/launch_persistent_context calls: headed and headless, CDPSession still works, no Widevine (fit good, effort S)",
+        "Point Playwright at the installed ungoogled-chromium-bin 159.0.8154.58 (/usr/bin/chromium; BSD-3-Clause per ungoogled-software/ungoogled-chromium LICENSE, last push 2026-12-09; Chromium itself BSD-3-Clause per chromium/src LICENSE) with executable_path= on herosi's chromium.launch*/launch_persistent_context calls: headed and headless, CDPSession still works, no Widevine (fit good, effort S)",
         "Same with Arch's own chromium 159.0.8154.58 (extra, BSD-3-Clause): official package, but it conflicts with ungoogled-chromium-bin, which owns /usr/bin/chromium today (fit good, effort S)",
         "Playwright's patched Firefox (MPL-2.0; microsoft/playwright Apache-2.0, last push 2026-12-10) via playwright install firefox: fully free, but herosi's web_smoke.py drives a CDPSession, which is Chromium-only (fit partial, effort M)"
       ],
