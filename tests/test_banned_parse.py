@@ -27,6 +27,9 @@ def names(command: str, cwd: str = ".") -> list[str]:
         ("uv tool install cuda_bindings", ["cuda_bindings"]),
         ("uvx --from nvidia-cudnn-cu13 tool", ["nvidia-cudnn-cu13"]),
         ("uv run --with nvidia-nvtx,requests script.py", ["nvidia-nvtx", "requests"]),
+        ("uv run --with-editable .[randr,evening] --with pytest==9.2.0 pytest", ["pytest"]),
+        ("uv run --with requests[socks,security],nvidia-nvtx x.py", ["requests", "nvidia-nvtx"]),
+        ("uv run --with 'nvidia-nvtx>=2,<3,requests' x.py", ["nvidia-nvtx", "requests"]),
         ("pipx install cuda_bindings", ["cuda_bindings"]),
         ("pipx inject app nvidia-nvtx", ["nvidia-nvtx"]),
         ("pipx run cowsay hi", ["cowsay"]),
@@ -106,3 +109,9 @@ def test_helpers() -> None:
     assert parse.invocation([]) is None
     assert parse.invocation(["git", "status"]) is None
     assert parse.invocation(["uvx", "tool"]) == Invocation("uvx", ["tool"])
+
+
+def test_a_spec_with_two_extras_or_two_bounds_reaches_the_resolver_whole() -> None:
+    argv = ["run", "--with", "requests[socks,security]>=2,<3,nvidia-nvtx", "x.py"]
+    req = parse.request_for(parse.Invocation("uv", argv), ".")
+    assert req.specs == ["requests[socks,security]>=2,<3", "nvidia-nvtx"]

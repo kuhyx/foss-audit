@@ -93,6 +93,10 @@ VALUE_OPTS = frozenset(
     ]
 )
 SPEC_OPTS = frozenset({"--with", "--from", "--with-editable"})
+# As uv splits them: not inside `[extra,extra]`, nor before a version sign (`>=2,<3`). Split there, an extra
+# of `--with-editable .[randr,evening]` became a package that does not exist: each test run of that repo
+# rescanned the PC, asked the resolver and was then refused (card 86319f68, 8.5 min on a busy PC).
+SPEC_COMMA = re.compile(r",(?![^\[]*\])(?!\s*[!=<>~])")
 # Options whose value is a path the call reads: requirements files, editable dirs, the project dir.
 PATH_OPTS = {
     "-r": "files",
@@ -283,7 +287,7 @@ def parse_pip_like(manager: str, argv: list[str], cwd: str = ".") -> Request:
         elif key == "--torch-backend" and val == "cpu":
             req.indexes.append("torch-backend:cpu")
         elif key in SPEC_OPTS:
-            add_specs(req, val.split(","))
+            add_specs(req, SPEC_COMMA.split(val))
         elif key in PATH_OPTS:
             paths[PATH_OPTS[key]].append(val)
     files = paths["files"]
