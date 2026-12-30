@@ -22,7 +22,8 @@ describe("error-banner", () => {
     showScan("table", makeScan({ errors: [{ message: "not installed", source: "flatpak" }] }));
     const element = mount("error-banner");
     const banner = screen.getByRole("alert");
-    expect(banner).toHaveClass("banner");
+    expect(banner).toHaveClass("list-row", "is-warning");
+    expect(banner.parentElement).toHaveClass("card");
     expect(banner).toHaveTextContent("flatpak: not installed");
     const { scan } = store.getState();
     if (scan.kind !== "ready") throw new Error("not ready");

@@ -8,6 +8,20 @@ import { glyph, GLYPH } from "../render/glyph.ts";
 
 const RESCAN_FAILED = "Rescan failed: ";
 
+// The row's own sign: its tone colors it.
+function sign(): SVGSVGElement {
+  const namespace = "http://www.w3.org/2000/svg";
+  const svg = document.createElementNS(namespace, "svg");
+  const attributes = Object.entries({ "aria-hidden": "true", fill: "currentColor", viewBox: "0 0 24 24" });
+  for (const [name, value] of attributes) {
+    svg.setAttribute(name, value);
+  }
+  const path = document.createElementNS(namespace, "path");
+  path.setAttribute("d", "M1 21h22L12 2 1 21zm12-3h-2v-2h2v2zm0-4h-2v-4h2v4z");
+  svg.append(path);
+  return svg;
+}
+
 // ⚠ (or ⟳ ⚠ for a failed rescan) then the error itself, which is the backend's diagnostic (kept).
 function item(message: string): HTMLElement {
   const isRescan = message.startsWith(RESCAN_FAILED);
@@ -27,7 +41,8 @@ export class ErrorBanner extends StoreElement {
     const dismiss = html("button", { "aria-label": "Dismiss", class: "icon-btn", title: "Dismiss", type: "button" }, GLYPH.close);
     dismiss.addEventListener("click", dismissBanner);
     const list = html("ul", {}, ...messages.map((message) => item(message)));
-    this.replaceChildren(html("div", { class: "banner is-warning", role: "alert" }, list, dismiss));
+    const row = html("div", { class: "list-row is-warning", role: "alert" }, sign(), list, dismiss);
+    this.replaceChildren(html("div", { class: "card" }, row));
   }
 }
 
