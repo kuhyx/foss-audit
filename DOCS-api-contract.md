@@ -5,11 +5,16 @@ dev/preview server proxies `/api` to it, so the UI always fetches same-origin.
 
 ## `GET /api/scan[?refresh=1|full]`
 
-Never waits for a live scan. The last result is kept in memory and saved to
-`~/.cache/foss-audit/scan.json` (atomic rename); at startup it is loaded from
-there and a background rescan begins. `refresh=1` starts a background rescan
-(`full` also discards per-package memo entries) unless one is running, and
-returns at once. A cold scan takes ~30 s (the scanners run in parallel worker processes; one at a time it was ~70 s).
+- The server sends the last list at once and does not wait.
+- It keeps that list in `~/.cache/foss-audit/scan.json`.
+- It starts a new scan when it starts.
+- `refresh=1` starts a new scan too.
+- `refresh=full` also drops what the server knows of each package.
+- A plain call starts one when the last scan is 5 minutes old.
+- So the page soon shows what you took out in a shell.
+- The server counts the 5 minutes from the end of that scan.
+- It runs one scan at a time.
+- A full scan takes `~30 s`.
 
 - `200`: the last complete result (body below) plus `"scanning": bool`. Encoded once per result and gzipped when `Accept-Encoding` allows (items leave out `removeCommand` and `removeVia`, see `POST /api/remove`; 28 MB -> 5.5 MB, 2.3 MB -> 0.43 MB gzipped, ~2 ms per request); `index.html` starts this request before the bundle loads.
 - `202` `{"scanning": true}`: no result yet (first run, no `scan.json`).

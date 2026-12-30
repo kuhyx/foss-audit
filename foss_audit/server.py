@@ -3,7 +3,8 @@
 Binds 127.0.0.1 only. /api/scan never waits for a scan: it serves the last
 result (memory, saved in ~/.cache/foss-audit/scan.json) with `scanning` set
 while a background rescan runs, or 202 when there is none yet. A rescan starts
-at startup and on ?refresh=1|full unless one runs (cold ~30 s).
+at startup, on ?refresh=1|full, and on a plain request when the last one ended
+over STALE_AFTER_SEC ago, unless one runs (cold ~30 s).
 
 /api/scan items leave out removeCommand/removeVia (most of the bytes);
 POST /api/remove {"ids": [...]} returns them per id for the served result.
@@ -29,6 +30,7 @@ import argparse
 import json
 import sys
 import threading
+import time
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -47,6 +49,12 @@ DEFAULT_STORE = Path.home() / ".cache/foss-audit/scan.json"
 REFRESH_MODES = frozenset({"1", "full"})
 LOCAL_HOSTS = frozenset({"127.0.0.1", "localhost", "[::1]"})
 MAX_BODY = 16 * 1024 * 1024  # 12k ids are ~0.6 MB; this only stops a runaway client
+STALE_AFTER_SEC = 300  # what a terminal removed shows up on the next page load after this
+
+
+def uptime() -> float:
+    """Seconds since boot, sleep included (time.monotonic stops while the PC sleeps)."""
+    return time.clock_gettime(time.CLOCK_BOOTTIME)
 
 
 class ScanCache:
@@ -56,6 +64,8 @@ class ScanCache:
         self._lock = threading.Lock()
         self._served: EncodedScan | None = None
         self._scanning = False
+        self._ended = 0.0  # uptime() at the last rescan's end, also of one that crashed
+        self._again = False  # something was removed while a rescan ran: it may have missed that
         self._error: str | None = None
         self._scan_file = scan_file
         self._store = store
@@ -72,12 +82,15 @@ class ScanCache:
             self._start_rescan()
 
     def encoded(self, *, refresh: bool, full: bool = False) -> tuple[EncodedScan, bool] | None:
-        """The result to serve now and whether a rescan runs (None before the first); `refresh` starts one."""
+        """The result to serve now and whether a rescan runs (None before the first).
+
+        `refresh` starts one, and so does a last one that ended over STALE_AFTER_SEC ago.
+        """
         with self._lock:
             if self._scan_file is not None:
                 if refresh or self._served is None:
                     self._serve(load_scan_file(self._scan_file))
-            elif refresh:
+            elif refresh or self._stale():
                 self._start_rescan(full)
             return None if self._served is None else (self._served, self._scanning)
 
@@ -91,8 +104,10 @@ class ScanCache:
         return self._scan_file is None
 
     def rescan(self) -> None:
+        """Scan what is installed now: a rescan that already runs is followed by another."""
         with self._lock:
             if self._scan_file is None:
+                self._again = self._scanning
                 self._start_rescan()
 
     def removes(self, ids: list[str]) -> dict[str, dict[str, Any]]:
@@ -120,6 +135,11 @@ class ScanCache:
                 "error": self._error,
             }
 
+    def _stale(self) -> bool:
+        """False before the first rescan ends. Counted from the end: a scan on a busy PC can take
+        longer than STALE_AFTER_SEC, and the page that waited for it would start the next one."""
+        return self._ended > 0 and uptime() - self._ended > STALE_AFTER_SEC
+
     def _start_rescan(self, full: bool = False) -> None:
         if self._scanning:
             return
@@ -132,12 +152,19 @@ class ScanCache:
             result = run_scan(progress=self.progress, full=full)
         except Exception as exc:  # noqa: BLE001 - a crashed rescan keeps the old result
             with self._lock:
-                self._scanning, self._error = False, f"{type(exc).__name__}: {exc}"
+                self._error = f"{type(exc).__name__}: {exc}"
+                self._finish()
             return
         self._save(result)
         with self._lock:
             self._serve(result)
-            self._scanning = False
+            self._finish()
+
+    def _finish(self) -> None:
+        self._scanning, self._ended = False, uptime()
+        if self._again:
+            self._again = False
+            self._start_rescan()
 
     def _save(self, result: dict[str, Any]) -> None:
         if self._store is None:

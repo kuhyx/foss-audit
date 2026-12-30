@@ -83,6 +83,65 @@ def test_refresh_one_rescans_incrementally(fake: FakeScan, store: Path, serve: S
     assert fake.fulls == [False, False]
 
 
+def test_opening_the_page_rescans_once_the_last_scan_is_old(
+    fake: FakeScan, serve: Serve, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """2026-12-30: a script removed 37 items, and the page went on showing the scan from before it."""
+    clock = [1000.0]
+    monkeypatch.setattr(server, "uptime", lambda: clock[0])
+    cache = server.ScanCache()
+    cache.start()
+    base = serve(cache)
+    fake.release.set()
+    wait_until(lambda: get(f"{base}/api/scan/progress")[1]["scanning"] is False)
+    clock[0] += server.STALE_AFTER_SEC
+    assert get(f"{base}/api/scan")[1]["scanning"] is False  # still fresh
+    clock[0] += 1
+    fake.release.clear()
+    get(f"{base}/api/scan/progress")
+    assert fake.calls == 1  # polling the progress never scans
+    status, body = get(f"{base}/api/scan")
+    assert (status, body["n"], body["scanning"]) == (200, 1, True)  # the old result at once
+    fake.release.set()
+    wait_until(lambda: get(f"{base}/api/scan")[1]["n"] == 2)
+    assert get(f"{base}/api/scan")[1]["scanning"] is False  # fresh again: no loop
+    assert fake.fulls == [False, False]
+
+
+def test_a_scan_slower_than_the_age_limit_does_not_start_the_next_one(
+    fake: FakeScan, serve: Serve, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    clock = [1000.0]
+    monkeypatch.setattr(server, "uptime", lambda: clock[0])
+    cache = server.ScanCache()
+    cache.start()
+    base = serve(cache)
+    assert fake.started.wait(10)
+    clock[0] += 2 * server.STALE_AFTER_SEC
+    fake.release.set()
+    wait_until(lambda: get(f"{base}/api/scan/progress")[1]["scanning"] is False)
+    assert get(f"{base}/api/scan")[1]["scanning"] is False  # the open page fetches the new result
+    assert fake.calls == 1
+
+
+@pytest.mark.parametrize("failure", [None, RuntimeError("expac exploded")])
+def test_a_removal_during_a_rescan_gets_a_rescan_of_its_own(
+    fake: FakeScan, serve: Serve, failure: Exception | None
+) -> None:
+    fake.failure = failure
+    cache = server.ScanCache()
+    cache.start()
+    base = serve(cache)
+    assert fake.started.wait(10)
+    cache.rescan()
+    cache.rescan()
+    assert fake.calls == 1
+    fake.release.set()
+    wait_until(lambda: fake.calls == 2)
+    wait_until(lambda: get(f"{base}/api/scan/progress")[1]["scanning"] is False)
+    assert fake.calls == 2  # one follow-up covers both
+
+
 def test_a_crashed_rescan_keeps_the_old_result_and_reports_the_error(
     fake: FakeScan, store: Path, serve: Serve
 ) -> None:

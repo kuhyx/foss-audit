@@ -135,7 +135,7 @@ class Removal:
             job = Job(ids=list(dict.fromkeys(ids)))
             self._job = job
             snapshot = job.snapshot()
-        threading.Thread(target=self._run, args=(job, commands), daemon=True).start()
+        threading.Thread(target=self._run, args=(job, commands), name="removal", daemon=True).start()
         return snapshot
 
     def wait(self, timeout: float = 10.0) -> None:

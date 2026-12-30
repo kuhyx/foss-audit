@@ -131,10 +131,19 @@ def server_off_the_machine(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> N
 
 
 @pytest.fixture
-def fake(monkeypatch: pytest.MonkeyPatch) -> FakeScan:
+def fake(monkeypatch: pytest.MonkeyPatch) -> Iterator[FakeScan]:
+    """A removal's rescan ends with its test: a queued one would start later and call the next test's fake.
+
+    The rescan that runs is not waited for: on a busy disk its save takes over 10 s.
+    """
     scan = FakeScan()
     monkeypatch.setattr(server, "run_scan", scan)
-    return scan
+    yield scan
+    for thread in threading.enumerate():
+        if thread.name == "removal":
+            thread.join(10)
+    server.CACHE._again = False
+    scan.release.set()
 
 
 @pytest.fixture
