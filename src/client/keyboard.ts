@@ -1,4 +1,4 @@
-import { closeHelp, closeItem, toggleHelp } from "./actions.ts";
+import { closeHelp, closeItem, setView, toggleHelp } from "./actions.ts";
 import { searchInput } from "./shell.ts";
 import { store } from "./store.ts";
 
@@ -34,6 +34,8 @@ export const APP_KEYS: KeyboardActions = {
     else closeItem();
   },
   onFocusSearch(): void {
+    // The search box is part of the table view.
+    if (store.getState().url.view !== "table") setView("table");
     searchInput().focus();
   },
   onToggleHelp: toggleHelp,

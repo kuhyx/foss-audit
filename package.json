@@ -19,10 +19,10 @@
     "coverage": "vitest run --coverage"
   },
   "dependencies": {
-    "@kuhyx/kuhy-credit": "github:kuhyx/utils#kuhy-credit-v0.4.12&path:/kuhy_credit/web",
+    "@kuhyx/kuhy-credit": "github:kuhyx/utils#kuhy-credit-v0.4.13&path:/kuhy_credit/web",
     "@kuhyx/ts-core": "github:kuhyx/utils#ts_core-v0.2.0&path:/ts_core",
-    "@kuhyx/web-ui": "github:kuhyx/utils#web_ui-v0.12.0&path:/web_ui",
-    "astro": "7.5.4",
+    "@kuhyx/web-ui": "github:kuhyx/utils#web_ui-v0.13.0&path:/web_ui",
+    "astro": "7.5.5",
     "zod": "4.6.7"
   },
   "devDependencies": {

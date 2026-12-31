@@ -8,7 +8,7 @@
  * shortcut shows up here with no extra edit.
  */
 import { SOURCES, VERDICTS } from "../schema.ts";
-import { VIEWS } from "../url-state.ts";
+import { type View, VIEWS } from "../url-state.ts";
 import { VERDICT_HINTS, VERDICT_LABELS } from "../verdict.ts";
 import { SHORTCUTS, VIEW_LABELS } from "../views.ts";
 

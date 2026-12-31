@@ -8,6 +8,7 @@
  * crushing the cells.
  */
 .table-scroll {
+  padding-bottom: var(--actions-room);
   position: relative;
   flex: 1;
   min-height: 0;

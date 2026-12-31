@@ -7,7 +7,7 @@ import 'drive.dart';
 import 'support.dart';
 
 void main() {
-  group('app page', () {
+  group('item page', () {
     testWidgets('evidence, ratings and alternatives with working links', (tester) async {
       await open(tester);
       await press(tester, find.text('Closed Chat'));
@@ -41,7 +41,8 @@ void main() {
       await press(tester, find.text('Camera'));
       expect(find.bySemanticsLabel('Alternatives: not researched yet'), findsOneWidget);
       expect(find.byTooltip('Uninstall'), findsNothing);
-      await press(tester, find.byType(BackButton));
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
       controller.filter = controller.filter.withQuery('own bare');
       await tester.pumpAndSettle();
       await press(tester, find.text('Own Bare'));
@@ -67,7 +68,9 @@ void main() {
       await controller.scan();
       await tester.pumpAndSettle();
       expect(find.text('com.closed.chat'), findsNothing);
-      expect(find.byType(BackButton), findsOneWidget);
+      await tester.binding.handlePopRoute();
+      await tester.pumpAndSettle();
+      expect(find.byType(AuditRow), findsWidgets);
     });
   });
 

@@ -4,11 +4,11 @@ import 'package:design_system/design_system.dart';
 import 'package:foss_audit/controller.dart';
 import 'package:foss_audit/ui/audit_list.dart';
 import 'package:foss_audit/ui/filter_bar.dart';
-import 'package:foss_audit/ui/selection_bar.dart';
+import 'package:foss_audit/ui/selection_actions.dart';
 import 'package:foss_audit/ui/summary_view.dart';
 import 'package:material_ui/material_ui.dart';
 
-/// The one screen: search on top, the open tab, the tab bar.
+/// The one screen: the open tab and the tab bar; the page's buttons float in the corner.
 class HomePage extends StatefulWidget {
   const HomePage({required this.controller, super.key});
 
@@ -47,9 +47,16 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
       onPopInvokedWithResult: (popped, _) {
         if (!popped) c.clearSelection();
       },
-      child: Scaffold(
-        appBar: c.selected.isEmpty ? _searchBar() : SelectionBar(controller: c),
-        body: _body(context),
+      child: AppPage(
+        name: 'FOSS audit',
+        actions: c.selected.isEmpty ? [_rescan()] : selectionActions(c),
+        body: Stack(
+          children: [
+            Positioned.fill(child: _body(context)),
+            if (c.scanning && c.items != null)
+              const Positioned(top: 0, left: 0, right: 0, child: LinearProgressIndicator()),
+          ],
+        ),
         bottomNavigationBar: NavigationBar(
           labelBehavior: NavigationDestinationLabelBehavior.alwaysHide,
           selectedIndex: c.view.index,
@@ -67,13 +74,8 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
   Widget _count(int count, IconData icon) =>
       Badge.count(count: count, maxCount: 9999, isLabelVisible: c.items != null, child: Icon(icon));
 
-  PreferredSizeWidget _searchBar() => AppBar(
-    title: c.view == AuditView.list ? SearchField(controller: c) : null,
-    actions: [IconButton(tooltip: 'Rescan', onPressed: c.scanning ? null : c.scan, icon: const Icon(Icons.refresh))],
-    bottom: c.scanning && c.items != null
-        ? const PreferredSize(preferredSize: Size.fromHeight(4), child: LinearProgressIndicator())
-        : null,
-  );
+  Widget _rescan() =>
+      IconButton(tooltip: 'Rescan', onPressed: c.scanning ? null : c.scan, icon: const Icon(Icons.refresh));
 
   Widget _body(BuildContext context) {
     final error = c.error;
@@ -94,13 +96,18 @@ class _HomePageState extends State<HomePage> with WidgetsBindingObserver {
     if (c.items == null) return const Center(child: AppProgress(semanticsLabel: 'Scanning'));
     return switch (c.view) {
       AuditView.summary => SummaryView(controller: c),
-      AuditView.list => Column(
-        children: [
-          FilterBar(controller: c),
-          Expanded(
-            child: AuditList(controller: c, items: c.rows),
-          ),
-        ],
+      AuditView.list => AuditList(
+        controller: c,
+        items: c.rows,
+        header: Column(
+          children: [
+            Padding(
+              padding: const EdgeInsets.all(AppSpacing.md),
+              child: SearchField(controller: c),
+            ),
+            FilterBar(controller: c),
+          ],
+        ),
       ),
       AuditView.wins => AuditList(controller: c, items: c.wins),
     };

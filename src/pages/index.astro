@@ -49,18 +49,7 @@ const isSiteApp = import.meta.env.SITE_APP;
   </main>
 
   <div class="app" hidden id="app">
-    <header class="top-bar topbar">
-      <h1><img alt="FOSS audit" class="logo" src={`${import.meta.env.BASE_URL}assets/logo/kuhy.svg`} /></h1>
-      <p class="scan-meta">
-        <span><span aria-label="host" class="muted">🖥</span> <span data-meta="host"></span></span>
-        <span><span aria-label="scanned" class="muted">🕒</span> <time data-meta="scanned"></time></span>
-        <span><span aria-label="took" class="muted">⏱</span> <span data-meta="took"></span></span>
-      </p>
-      <scan-progress variant="header"></scan-progress>
-      <input aria-label="Search name or id (typos ok), shortcut /" class="search" placeholder="⌕  /" type="search" />
-      {isSiteApp && <button aria-label="Your installed programs" class="btn btn-primary" id="paste-open" type="button">⧉ +</button>}
-      <button aria-label="Rescan" class="icon-btn" id="rescan" type="button">⟳</button>
-    </header>
+    <h1 class="sr-only">FOSS audit</h1>
     <error-banner></error-banner>
     <nav aria-label="Views" class="tabs">
       {
@@ -76,8 +65,19 @@ const isSiteApp = import.meta.env.SITE_APP;
     </nav>
     <div class="body">
       <main class="content">
-        <div class="view" data-view="summary" hidden><summary-view></summary-view></div>
+        <div class="view" data-view="summary" hidden>
+          <summary-view></summary-view>
+          <div class="scan-info">
+            <p class="scan-meta">
+              <span><span aria-label="host" class="muted">🖥</span> <span data-meta="host"></span></span>
+              <span><span aria-label="scanned" class="muted">🕒</span> <time data-meta="scanned"></time></span>
+              <span><span aria-label="took" class="muted">⏱</span> <span data-meta="took"></span></span>
+            </p>
+            <scan-progress variant="header"></scan-progress>
+          </div>
+        </div>
         <div class="view" data-view="table" hidden>
+          <input aria-label="Search name or id (typos ok), shortcut /" class="search" placeholder="⌕  /" type="search" />
           <filter-bar></filter-bar>
           <selection-bar></selection-bar>
           <removal-status></removal-status>
@@ -86,6 +86,10 @@ const isSiteApp = import.meta.env.SITE_APP;
         <div class="view" data-view="wins" hidden><easy-wins></easy-wins></div>
       </main>
       <detail-panel></detail-panel>
+    </div>
+    <div class="page-actions">
+      {isSiteApp && <button aria-label="Your installed programs" class="btn btn-primary" id="paste-open" type="button">⧉ +</button>}
+      <button aria-label="Rescan" class="icon-btn" id="rescan" type="button">⟳</button>
     </div>
     <help-overlay></help-overlay>
   </div>

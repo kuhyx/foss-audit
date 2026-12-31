@@ -3,30 +3,41 @@ import 'dart:async';
 import 'package:design_system/design_system.dart';
 import 'package:foss_audit/audit/model.dart';
 import 'package:foss_audit/controller.dart';
-import 'package:foss_audit/ui/app_page.dart';
+import 'package:foss_audit/ui/item_page.dart';
 import 'package:foss_audit/ui/marks.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// The rows of a tab. A tap opens the app's page; a long press starts ticking, then a tap ticks.
 class AuditList extends StatelessWidget {
-  const AuditList({required this.controller, required this.items, super.key});
+  const AuditList({required this.controller, required this.items, this.header, super.key});
 
   final AuditController controller;
   final List<Item> items;
 
+  /// What scrolls away above the rows: the search and the filters.
+  final Widget? header;
+
   @override
   Widget build(BuildContext context) {
-    if (items.isEmpty) {
-      return Center(
-        child: Mark(Icons.block, spoken: 'Nothing here', size: 48, color: Theme.of(context).colorScheme.outline),
-      );
-    }
+    final empty = Center(
+      child: Mark(Icons.block, spoken: 'Nothing here', size: 48, color: Theme.of(context).colorScheme.outline),
+    );
+    final header = this.header;
+    if (items.isEmpty && header == null) return empty;
+    final above = header == null ? 0 : 1;
     return RefreshIndicator(
       onRefresh: controller.scan,
       child: ListView.builder(
         physics: const AlwaysScrollableScrollPhysics(),
-        itemCount: items.length,
-        itemBuilder: (context, index) => _row(context, items[index]),
+        padding: AppPage.room,
+        itemCount: above + (items.isEmpty ? 1 : items.length),
+        itemBuilder: (context, index) {
+          if (index < above) return header!;
+          if (items.isEmpty) {
+            return Padding(padding: const EdgeInsets.only(top: AppSpacing.xl), child: empty);
+          }
+          return _row(context, items[index - above]);
+        },
       ),
     );
   }
@@ -42,7 +53,7 @@ class AuditList extends StatelessWidget {
           : () => unawaited(
               Navigator.of(context).push(
                 MaterialPageRoute<void>(
-                  builder: (_) => AppPage(controller: controller, id: item.id),
+                  builder: (_) => ItemPage(controller: controller, id: item.id),
                 ),
               ),
             ),

@@ -1,24 +1,36 @@
 /*
- * Page frame: header, banner, view nav, and the content/panel split.
+ * Page frame: banner, view nav, the content/panel split and the floating actions.
  *
  * The app is exactly one viewport tall; only the table body, the summary and
- * the panel scroll, so the header and nav never leave the screen.
+ * the panel scroll, so the nav never leaves the screen.
  */
 .app {
   display: flex;
   flex-direction: column;
   height: 100vh;
+
+  /* What the scrollers leave free at their end for the floating .page-actions. */
+  --actions-room: calc(48px + 2 * var(--space-3) + env(safe-area-inset-bottom));
 }
 
-.topbar {
+/* The app fills the viewport itself: the room is inside its scrollers, not under it. */
+body:has(.app:not([hidden])) {
+  padding-bottom: 0;
+}
+
+/* Summary and the scan's facts scroll as one. */
+.view[data-view="summary"]:not([hidden]) {
+  display: block;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.scan-info {
+  display: flex;
   flex-wrap: wrap;
   gap: var(--space-2) var(--space-4);
-}
-
-.topbar .logo {
-  width: 32px;
-  height: 32px;
-  display: block;
+  padding: 0 var(--space-4) var(--actions-room);
 }
 
 .scan-meta {
@@ -29,9 +41,9 @@
 }
 
 .search {
-  flex: 0 1 26rem;
-  min-width: 14rem;
-  margin-left: auto;
+  flex: none;
+  max-width: 26rem;
+  margin: var(--space-2) var(--space-4) 0;
 }
 
 error-banner ul {

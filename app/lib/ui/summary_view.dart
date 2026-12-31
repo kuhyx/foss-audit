@@ -27,7 +27,7 @@ class SummaryView extends StatelessWidget {
     }
     final bySize = sources.entries.toList()..sort((a, b) => b.value.length.compareTo(a.value.length));
     return ListView(
-      padding: const EdgeInsets.all(AppSpacing.md),
+      padding: const EdgeInsets.all(AppSpacing.md) + AppPage.room,
       children: [
         Row(
           spacing: AppSpacing.sm,

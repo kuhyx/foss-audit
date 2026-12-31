@@ -17,7 +17,7 @@ from cdp import Browser
 
 SIZES = [(3840, 2160), (2560, 1440), (1920, 1080), (1366, 768), (390, 844)]
 CONTROLS = {
-    "header": "header",
+    "actions": ".page-actions",
     "tabs": ".tabs",
     "search": 'input[aria-label^="Search"]',
     "first row": ".table-scroll .tr.row",

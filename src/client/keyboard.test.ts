@@ -81,6 +81,12 @@ describe("APP_KEYS", () => {
     expect(document.activeElement).not.toBe(input);
   });
 
+  it("shows the table view, which holds the search box", () => {
+    store.set({ url: { ...store.getState().url, view: "summary" } });
+    APP_KEYS.onFocusSearch();
+    expect(store.getState().url.view).toBe("table");
+  });
+
   it("focuses the search box and toggles help", () => {
     APP_KEYS.onFocusSearch();
     expect(document.activeElement).toBe(document.querySelector("input"));

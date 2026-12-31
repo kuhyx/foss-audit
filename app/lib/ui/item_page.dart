@@ -8,8 +8,8 @@ import 'package:foss_audit/ui/marks.dart';
 import 'package:material_ui/material_ui.dart';
 
 /// One app in full: the evidence for its verdict, each alternative with a link, and the work an own one takes.
-class AppPage extends StatelessWidget {
-  const AppPage({required this.controller, required this.id, super.key});
+class ItemPage extends StatelessWidget {
+  const ItemPage({required this.controller, required this.id, super.key});
 
   final AuditController controller;
   final String id;
@@ -20,11 +20,12 @@ class AppPage extends StatelessWidget {
     builder: (context, _) {
       final item = controller.items!.where((item) => item.id == id).firstOrNull;
       // Uninstalled from outside while its page is open.
-      if (item == null) return Scaffold(appBar: AppBar());
-      return Scaffold(
-        appBar: AppBar(actions: _actions(context, item)),
+      if (item == null) return const AppPage(body: SizedBox.shrink());
+      return AppPage(
+        name: item.name,
+        actions: _actions(context, item),
         body: ListView(
-          padding: const EdgeInsets.fromLTRB(AppSpacing.md, 0, AppSpacing.md, AppSpacing.xl),
+          padding: const EdgeInsets.fromLTRB(AppSpacing.md, AppSpacing.md, AppSpacing.md, 0) + AppPage.room,
           children: [
             _header(context, item),
             const SizedBox(height: AppSpacing.lg),

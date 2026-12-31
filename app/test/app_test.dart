@@ -133,7 +133,7 @@ void main() {
     expect(rows(tester), isNot(contains('Off Mail')));
     await press(tester, chip('Background and switched-off apps'));
     final mail = find.widgetWithText(AuditRow, 'Off Mail');
-    await tester.scrollUntilVisible(mail, 100, scrollable: find.byType(Scrollable).last);
+    await tester.scrollUntilVisible(mail, 100, scrollable: find.byType(Scrollable).first);
     expect(tester.getSemantics(mail).label, contains('Switched off'));
     expect(find.descendant(of: mail, matching: find.byIcon(Icons.warning_amber)), findsNothing);
     await press(tester, mail);
@@ -200,7 +200,8 @@ void main() {
   testWidgets('nothing overflows on a small phone with big letters', (tester) async {
     await open(tester, size: const Size(320, 568), textScale: 2);
     await press(tester, find.text('Closed Chat'));
-    await press(tester, find.byType(BackButton));
+    await tester.binding.handlePopRoute();
+    await tester.pumpAndSettle();
     await tab(tester, Icons.bar_chart);
     await tab(tester, Icons.bolt);
     expect(tester.takeException(), isNull);
