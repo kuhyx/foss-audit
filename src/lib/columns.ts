@@ -15,7 +15,9 @@ export interface Column {
   readonly id: string;
   readonly sortKey: (item: Item) => SortKey;
   readonly text: (item: Item) => string;
-  /** One-word hover name of the header glyph (`title`; textgate allows one word, see DOCS-ui-contract.md). */
+  /**
+  One-word hover name of the header glyph (`title`; textgate allows one word, see DOCS-ui-contract.md).
+  */
   readonly tip?: string;
 }
 

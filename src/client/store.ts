@@ -97,7 +97,7 @@ export function createStore(initial: AppState = initialState()): Store {
   };
 }
 
-export const store: Store = createStore();
+export const store = createStore();
 
 export function resetStore(): void {
   store.set(initialState());

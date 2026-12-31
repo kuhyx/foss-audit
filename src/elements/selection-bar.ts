@@ -34,7 +34,7 @@ function checkedWithRemoves(): Promise<RemovableItem[]> {
 }
 
 // The commands are fetched when a copy button is used, for whatever is checked at that moment; nothing is ever run.
-function copyButton({ spoken, build }: { spoken: string; build: () => Promise<string> }): CopyButton {
+function copyButton({ build, spoken }: { build: () => Promise<string>; spoken: string; }): CopyButton {
   const button = document.createElement("copy-button");
   button.setAttribute("label", spoken);
   button.build = build;
@@ -86,12 +86,12 @@ export class SelectionBar extends StoreElement {
       clearSelection();
     });
     const prompt = copyButton({
-      spoken: "Copy Claude prompt: one per selected item",
       build: async () => fitPrompt(await checkedWithRemoves(), buildSelectionPrompt),
+      spoken: "Copy Claude prompt: one per selected item",
     });
     const script = copyButton({
-      spoken: "Copy remove commands: a shell script for every selected item (not run)",
       build: async () => buildRemoveScript(await checkedWithRemoves()),
+      spoken: "Copy remove commands: a shell script for every selected item (not run)",
     });
     const run = html("button", { class: "btn run-remove", type: "button" });
     run.addEventListener("click", () => {

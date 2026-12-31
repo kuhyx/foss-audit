@@ -45,7 +45,7 @@ afterEach(() => {
 describe("uninstall", () => {
   it("posts only the ids, follows the run, then unchecks what went and reloads the scan", async () => {
     const mock = stub({ "/api/uninstall": [respond({ job: job() }, 202), respond({ job: job({ current: "pacman:a", done: 1 }) }), respond({ job: DONE })] });
-    store.set({ selection: { anchor: null, ids: new Set(["pacman:a", "nuget-cache:x", "pipx:keep"]) } });
+    store.set({ selection: { anchor: null, ids: new Set(["nuget-cache:x", "pacman:a", "pipx:keep"]) } });
     await startRemoval(["pacman:a", "nuget-cache:x"]);
     const [, init] = mock.mock.calls[0] ?? [];
     expect(init?.method).toBe("POST");

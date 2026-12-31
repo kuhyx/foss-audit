@@ -11,7 +11,7 @@ import "../../styles/site-app.css";
   </div>
   <ul>
     {
-      COMMANDS.map(({ icon, command }) => (
+      COMMANDS.map(({ command, icon }) => (
         <li>
           <code class="kind">{icon}</code>
           <copy-button command={command} label={`Copy the ${icon} command`} />

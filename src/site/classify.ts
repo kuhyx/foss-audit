@@ -8,7 +8,7 @@ const PYODIDE = "/apps/shared/pyodide/";
 
 interface Pyodide {
   FS: { mkdirTree: (path: string) => void; writeFile: (path: string, text: string) => void };
-  globals: { get: (name: string) => (...args: string[]) => string };
+  globals: { get: (name: string) => (...arguments_: string[]) => string };
   runPython: (code: string) => void;
 }
 

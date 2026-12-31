@@ -11,7 +11,9 @@ export interface Result {
 
 export interface Saved extends Result {
   readonly generatedAt: string;
-  /** Parsed rows per kind of paste, so a second kind adds to the first. */
+  /**
+  Parsed rows per kind of paste, so a second kind adds to the first.
+  */
   readonly rows: Readonly<Record<string, unknown>>;
 }
 
@@ -26,7 +28,9 @@ export function readSaved(): null | Saved {
   }
 }
 
-/** False when the browser refuses (storage full or blocked). */
+/**
+False when the browser refuses (storage full or blocked).
+*/
 export function writeSaved(saved: null | Saved): boolean {
   try {
     if (saved === null) localStorage.removeItem(KEY);
@@ -52,12 +56,14 @@ function scanBody(shown: Result, generatedAt: string, isSample: boolean): unknow
   };
 }
 
-/** What the backend would answer for `path`, from the saved paste or else the sample. */
+/**
+What the backend would answer for `path`, from the saved paste or else the sample.
+*/
 export async function answer(path: string, body: string, sample: () => Promise<Result>): Promise<Response> {
   const saved = readSaved();
   const shown = saved ?? (await sample());
   const generatedAt = saved?.generatedAt ?? new Date().toISOString();
-  const route = path.split("?")[0];
+  const route = path.split("?", 1)[0];
   if (route === "/api/scan") return reply(scanBody(shown, generatedAt, saved === null));
   if (route === "/api/remove") {
     const { ids } = JSON.parse(body) as { ids: string[] };
