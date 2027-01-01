@@ -127,6 +127,7 @@
 }
 
 .segment {
+  /* wcag-ok: an SVG path draws no outline ring; the stroke on :focus-visible below is its ring. */
   outline: none;
 }
 

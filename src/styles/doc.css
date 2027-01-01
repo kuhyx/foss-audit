@@ -56,3 +56,12 @@
 .app-boot #home {
   display: none;
 }
+
+/* A link that stands alone is a 44 px target (WCAG 2.5.5); one inside a sentence is not. */
+.doc li > a,
+.doc .back > a {
+  display: inline-block;
+  min-width: 44px;
+  min-height: 44px;
+  align-content: center;
+}

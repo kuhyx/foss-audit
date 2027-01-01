@@ -198,21 +198,22 @@ class GlyphChip extends StatelessWidget {
   Widget build(BuildContext context) => AppTip(
     word: word,
     demo: demo,
-    child: Semantics(
-      label: spoken,
-      button: true,
-      selected: selected,
-      excludeSemantics: true,
-      onTap: onTap,
-      child: FilterChip(
-        selected: selected,
-        showCheckmark: false,
-        onSelected: (_) => onTap(),
-        // Icons in the label follow the label's ink, on and off.
-        label: Builder(
-          builder: (context) => IconTheme.merge(
-            data: IconThemeData(color: DefaultTextStyle.of(context).style.color),
-            child: Row(mainAxisSize: MainAxisSize.min, spacing: 6, children: children),
+    // The chip's own node stays: it is the one that says the keyboard reaches it.
+    child: MergeSemantics(
+      child: Semantics(
+        label: spoken,
+        child: FilterChip(
+          selected: selected,
+          showCheckmark: false,
+          onSelected: (_) => onTap(),
+          // Icons in the label follow the label's ink, on and off.
+          label: ExcludeSemantics(
+            child: Builder(
+              builder: (context) => IconTheme.merge(
+                data: IconThemeData(color: DefaultTextStyle.of(context).style.color),
+                child: Row(mainAxisSize: MainAxisSize.min, spacing: 6, children: children),
+              ),
+            ),
           ),
         ),
       ),
