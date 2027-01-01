@@ -16,6 +16,9 @@ What "remove" means differs by source, so does the score:
 
 from __future__ import annotations
 
+import re
+
+from foss_audit.drop_cache_use import users
 from foss_audit.drop_common import DAY, Facts, clamp, curve, day, find_use, mentioned, usable, use_weight
 from foss_audit.drop_tools import normalise
 from foss_audit.model import Item
@@ -28,6 +31,7 @@ DATA = frozenset({"hf-models", "docker", "toolchain", "steam", "wine", "app-home
 CONDA_CORE = frozenset({"conda", "python", "mamba", "libmamba", "libmambapy", "pip", "conda-libmamba-solver"})
 CACHE_FREE = 95
 CACHE_REFETCHED = 80
+CACHE_IN_USE = 50
 # (days since the project last changed, score): dropping a live project's dependency breaks it.
 PROJECT_CURVE = ((0, 5), (30, 12), (90, 22), (180, 35), (365, 50), (730, 60))
 PRIOR = 0.85
@@ -37,15 +41,19 @@ MENTIONED = 0.35
 OWN = 0.7
 DANGLING = 97
 DEPENDENCY_LIMIT = 3
+# "~/src/app via a → b"; not "stale: no ~/src project reaches it".
+VIA_PROJECT = re.compile(r"~/src/[\w.-]+")
 
 
 def _projects(item: Item) -> list[str]:
-    return [p for p in item.requiredBy if p.startswith("~/")]
+    """The ~/src projects that need `item`: by name, or (maven) through another dependency."""
+    named = [p for p in item.requiredBy if p.startswith("~/")]
+    return named or sorted(set(VIA_PROJECT.findall(item.removeVia or "")))
 
 
 def _edits_project(item: Item) -> bool:
     command = item.removeCommand or ""
-    return "cd ~/src" in command or command.startswith(("sed -i", "uv pip uninstall", "(cd "))
+    return "cd ~/src" in command or command.startswith(("sed -i", "uv pip uninstall", "(cd ", "${EDITOR"))
 
 
 def _project_score(item: Item, facts: Facts) -> tuple[int, str]:
@@ -56,9 +64,9 @@ def _project_score(item: Item, facts: Facts) -> tuple[int, str]:
     latest = max((facts.projects.get(p, 0.0) for p in projects), default=0.0)
     names = ", ".join(projects[:3]) + (" …" if len(projects) > 3 else "")
     if not latest:
-        return round(curve(PROJECT_CURVE, 0)), f"{names} declares it"
+        return round(curve(PROJECT_CURVE, 0)), f"{names} needs it"
     idle = (facts.now - latest) / DAY
-    return round(curve(PROJECT_CURVE, idle)), f"{names} declares it; last change {day(latest)}"
+    return round(curve(PROJECT_CURVE, idle)), f"{names} needs it; last change {day(latest)}"
 
 
 def _cache_score(item: Item, facts: Facts) -> tuple[int, str]:
@@ -66,6 +74,9 @@ def _cache_score(item: Item, facts: Facts) -> tuple[int, str]:
         # maven artifacts the Android Gradle Plugin brings: the scan withholds the command.
         return DEPENDENCY_LIMIT, f"no remove command: {item.removeVia.split(': ', 1)[0]}"
     if item.source in ("pre-commit-cache", "aur-build") or not _edits_project(item):
+        building = users(item.removeCommand, facts.cache_used)
+        if building:
+            return CACHE_IN_USE, f"{', '.join(building[:3])} builds from it: broken until its next fetch"
         projects = _projects(item)
         if not projects:
             return CACHE_FREE, "cache only: nothing names it, a build fetches it again if ever needed"

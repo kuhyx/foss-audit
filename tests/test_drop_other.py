@@ -176,3 +176,14 @@ def test_bracketed_names_and_toolchains():
     assert "waydroid" in used[1]
     toolchain = other("toolchain", "python (pyenv)")
     assert not drop_other.score(toolchain, facts(running={"python"}))[1].startswith("running")
+
+
+def test_a_cache_item_a_project_reaches_through_another_dependency_is_not_free():
+    edit = "${EDITOR:-vi} +85 ~/src/app/build.gradle.kts; rm -rf ~/.gradle/x"
+    item = other("maven-cache", removeCommand=edit, removeVia="~/src/app via a:b → a:logger")
+    got, why = drop_other.score(item, facts(projects={"~/src/app": NOW - DAY}))
+    assert got < 15
+    assert why.startswith("~/src/app needs it")
+    via = "stale: no ~/src project reaches it"
+    stale = other("maven-cache", removeCommand="rm -rf ~/.gradle/x", removeVia=via)
+    assert drop_other.score(stale, facts())[0] == drop_other.CACHE_FREE

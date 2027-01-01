@@ -49,6 +49,7 @@ class Facts:
     tool_programs: dict[str, list[str]] = field(default_factory=dict)
     projects: dict[str, float] = field(default_factory=dict)
     conda_needed: dict[str, list[str]] = field(default_factory=dict)
+    cache_used: dict[str, set[str]] = field(default_factory=dict)
     now: float = 0.0
 
 

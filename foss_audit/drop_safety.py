@@ -14,7 +14,16 @@ from __future__ import annotations
 
 import time
 
-from foss_audit import drop_build, drop_common, drop_live, drop_other, drop_refs, drop_tools, drop_usage
+from foss_audit import (
+    drop_build,
+    drop_cache_use,
+    drop_common,
+    drop_live,
+    drop_other,
+    drop_refs,
+    drop_tools,
+    drop_usage,
+)
 from foss_audit.drop_common import Facts, clamp, find_use, mentioned, usable, use_weight
 from foss_audit.drop_pacman_db import Package, closure, optional_for, read_local_db
 from foss_audit.model import Item
@@ -68,6 +77,7 @@ def gather() -> Facts:
         tool_programs=drop_tools.tool_programs(),
         projects=drop_tools.project_activity(),
         conda_needed=drop_tools.conda_dependents(),
+        cache_used=drop_cache_use.used_folders(),
         now=time.time(),
     )
 
