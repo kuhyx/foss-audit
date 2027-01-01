@@ -8,8 +8,8 @@
 - test: `pnpm run test`
 - nightly: `scripts/nightly.sh`
 - test-changed: `scripts/test_changed.sh`
-- coverage: n/a: dropped (kuhy, 2026-11-27)
-- coverage-gaps: n/a: dropped (kuhy, 2026-11-27)
+- coverage: `pnpm run coverage --coverage.reporter=lcov --coverage.reporter=text-summary`
+- coverage-gaps: `coverage-gaps coverage/lcov.info`
 - dependency freshness: `scripts/check_dependency_freshness.sh package.json`
 - backend setup: `python3 -m venv .venv && .venv/bin/pip install -e '.[dev]'`
 - backend test: `.venv/bin/python -m pytest -q`
