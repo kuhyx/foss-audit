@@ -17,7 +17,7 @@ import { commandButton } from "../render/command.ts";
 import { html } from "../render/dom.ts";
 import { fitMark, glyph, GLYPH } from "../render/glyph.ts";
 import { verdictBadge } from "../render/verdict-badge.ts";
-import { warningPill } from "../render/warning-pill.ts";
+import { warningMark } from "../render/warning-mark.ts";
 
 function fitRank(item: Item): number {
   return item.alternative === null ? FITS.length : FITS.indexOf(item.alternative.fit);
@@ -59,7 +59,7 @@ function card(item: Item): HTMLElement {
   const installed = html(
     "p",
     { class: "win-alt" },
-    html("span", { "aria-label": "Already installed", class: "pill is-success" }, "📦"),
+    html("span", { "aria-label": "Already installed", role: "img" }, "📦"),
     " ",
     alt?.installed.join(", "),
   );
@@ -72,7 +72,7 @@ function card(item: Item): HTMLElement {
       : html(
           "p",
           { class: "warning-line" },
-          warningPill(),
+          warningMark(),
           glyph(GLYPH.requiredBy, "Required by these; removing it is not a one-command job:"),
           " ",
           item.requiredBy.join(", "),

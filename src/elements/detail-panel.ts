@@ -23,7 +23,7 @@ import { buildButton, commandButton } from "../render/command.ts";
 import { html } from "../render/dom.ts";
 import { effortMark, fitMark, glyph, GLYPH, named, rankMark, yesNoMark } from "../render/glyph.ts";
 import { verdictBadge } from "../render/verdict-badge.ts";
-import { warningPill } from "../render/warning-pill.ts";
+import { warningMark } from "../render/warning-mark.ts";
 
 function icon(symbol: string): Child {
   return html("span", { "aria-hidden": "true", class: "icon" }, symbol);
@@ -99,7 +99,7 @@ function alternativeSection(item: Item, totals: RankTotals): HTMLElement {
       : html(
           "p",
           { "aria-label": "Already installed", class: "installed-line" },
-          html("span", { class: "pill is-success" }, icon("📦")),
+          icon("📦"),
           " ",
           [...new Set(alt.installed)].join(", "),
         );
@@ -138,7 +138,7 @@ function requiredSection(item: Item): HTMLElement {
     "req-heading",
     isCached ? "Used by" : "Required by",
     icon(GLYPH.requiredBy),
-    html("p", { "aria-label": spokenCount, class: "warning-line", role: "img" }, warningPill(), numberFormat.format(count)),
+    html("p", { "aria-label": spokenCount, class: "warning-line", role: "img" }, warningMark(), numberFormat.format(count)),
     html("ul", { class: "req-list" }, ...item.requiredBy.map((name) => html("li", {}, html("code", {}, name)))),
   );
 }
@@ -158,11 +158,11 @@ function removeBody(fetched: RemoveFetch, id: string): Node[] {
     return [html("p", { "aria-label": "Loading the remove command…", class: "muted", "data-testid": "remove-loading", role: "img" }, GLYPH.rescan)];
   }
   if (fetched.kind === "error") {
-    return [html("p", { "aria-label": `Could not load the remove command: ${fetched.message}`, class: "warning-line", role: "alert" }, warningPill(), GLYPH.remove)];
+    return [html("p", { "aria-label": `Could not load the remove command: ${fetched.message}`, class: "warning-line", role: "alert" }, warningMark(), GLYPH.remove)];
   }
   const info = fetched.infos.get(id);
   if (info === undefined) {
-    return [html("p", { "aria-label": "No remove command", class: "warning-line", role: "alert" }, warningPill(), GLYPH.empty)];
+    return [html("p", { "aria-label": "No remove command", class: "warning-line", role: "alert" }, warningMark(), GLYPH.empty)];
   }
   const button = commandButton(info.removeCommand);
   return info.removeVia === "" ? [button] : [button, html("p", { class: "muted", "data-testid": "remove-via" }, info.removeVia)];

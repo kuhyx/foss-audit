@@ -40,7 +40,7 @@ const BADGES: readonly (readonly ["dangling" | "loose" | "own", string])[] = [
 function nameCell(item: Item): (Node | string)[] {
   const cell: (Node | string)[] = [item.name];
   for (const [flag, spoken] of BADGES) {
-    if (item[flag]) cell.push(" ", named(flag, spoken, "pill is-info"));
+    if (item[flag]) cell.push(" ", named(flag, spoken, "muted"));
   }
   return cell;
 }

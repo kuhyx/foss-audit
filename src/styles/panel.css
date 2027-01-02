@@ -81,7 +81,8 @@
   align-items: baseline;
 }
 
-.warning-line > .pill {
+.warning-mark {
+  color: var(--warning);
   margin-right: var(--space-2);
 }
 
